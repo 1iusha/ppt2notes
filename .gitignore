@@ -21,3 +21,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# 成品样张：允许入库
+!examples/**

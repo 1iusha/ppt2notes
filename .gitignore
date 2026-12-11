@@ -1,0 +1,23 @@
+# 课程资料与产出物：不要入库（课件版权属任课教师）
+raw/
+src/
+slides/
+course/
+out/*
+!out/.gitkeep
+
+# 课件文件本身
+*.ppt
+*.pptx
+*.pptm
+
+# 讲义产物（含课件原文与答案，按需自行决定是否公开）
+*-p*.png
+*.pdf
+
+# Python / 系统
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/

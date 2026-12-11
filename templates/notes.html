@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>【课程名】 · 知识点与例题</title>
+<style>
+  /* ===== 页面基础：A4 + 微软雅黑，改字体只改这一处 ===== */
+  @page { size: A4; margin: 15mm 13mm 14mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei","微软雅黑",sans-serif; color:#1b1d23; font-size:10.3pt;
+         line-height:1.63; margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  h1,h2,h3,h4 { margin:0; font-weight:700; }
+  p { margin:1.4mm 0; }
+  ul,ol { margin:1.4mm 0; padding-left:5.6mm; }
+  li { margin:0.9mm 0; }
+  b,strong { color:#12291f; }
+  sup, sub { white-space: nowrap; }            /* 防上标被折行 */
+
+  /* ===== 封面 ===== */
+  .cover { height:248mm; display:flex; flex-direction:column; justify-content:center; padding:0 6mm; }
+  .cover .kicker { font-size:10pt; letter-spacing:3px; color:#2f6f5e; }
+  .cover h1 { font-size:29pt; line-height:1.32; margin:8mm 0 6mm; color:#12291f; }
+  .cover .rule { height:3px; width:46mm; background:#2f8f6e; margin:8mm 0; }
+  .cover .sub { font-size:12.2pt; color:#43544c; }
+  .cover .meta { font-size:9.5pt; color:#6b7280; line-height:2; margin-top:6mm; }
+  .cover .tip { margin-top:10mm; padding:5mm 6mm; background:#f1f8f4; border-left:3px solid #2f8f6e;
+                font-size:9.5pt; color:#33453c; }
+
+  /* ===== 学习时长四格（封面用）===== */
+  .durwrap { margin-top:8mm; }
+  .durhead { font-size:9pt; letter-spacing:2px; color:#2f6f5e; font-weight:700; margin-bottom:2.6mm; }
+  .durrow { display:flex; gap:3mm; }
+  .durcell { flex:1; border:1px solid #dcebe3; background:#f7faf8; border-radius:2mm; padding:3mm 2.6mm; }
+  .durcell .dn { font-size:20pt; font-weight:700; color:#1c5a45; line-height:1; }
+  .durcell .du { font-size:8.6pt; color:#2f6f5e; margin-left:1mm; }
+  .durcell .dl { display:block; font-size:8.2pt; color:#5b6b62; margin-top:1.8mm; line-height:1.45; }
+  .durtotal { margin-top:2.8mm; padding:2.6mm 3.2mm; background:#eef7f2; border-left:3px solid #2f8f6e;
+              font-size:9pt; color:#2f4a3f; line-height:1.7; }
+
+  /* ===== 章节 ===== */
+  .page { page-break-before:always; }                 /* 只在需要强制翻页处加，加太密会出现半空页 */
+  h2.sec { font-size:15.5pt; color:#12291f; margin:0 0 4mm; padding-bottom:2.4mm; border-bottom:2px solid #2f8f6e; }
+  h2.sec .idx { color:#2f8f6e; margin-right:3mm; }
+  h3.sub { font-size:11.6pt; color:#12291f; margin:4.6mm 0 2mm; padding-left:2.6mm; border-left:4px solid #2f8f6e; }
+  h4 { font-size:10.2pt; color:#2f6f5e; margin:3mm 0 1.2mm; }
+
+  /* ===== 配课条（章首放视频课，别放到文末）===== */
+  .course { margin:0 0 2.4mm; padding:1.5mm 2.6mm; background:#eef7f2; border-left:3px solid #2f8f6e;
+            font-size:8.5pt; color:#2f4a3f; line-height:1.45; }
+  .course b { color:#1c5a45; }
+  .course .u { color:#2f6f5e; word-break:break-all; font-family:Consolas,monospace; font-size:8.2pt; }
+
+  /* ===== 内容块 ===== */
+  .box { background:#f7faf8; border:1px solid #dcebe3; border-radius:2mm; padding:2.5mm 3.4mm; margin:2.2mm 0; }
+  .box.key { background:#f0f8f3; border-color:#c3e2d2; }
+  .box.warn { background:#fff9f0; border-color:#f2dcc0; }
+  .box .t { font-weight:700; color:#2f6f5e; font-size:9.6pt; margin-bottom:0.8mm; }
+  .box.warn .t { color:#b45309; }
+
+  /* ===== 表格 ===== */
+  table { width:100%; border-collapse:collapse; margin:2.2mm 0; font-size:9.2pt; }
+  th,td { border:1px solid #d5e2db; padding:1.4mm 2mm; vertical-align:top; }
+  th { background:#e9f4ee; color:#12291f; text-align:left; }
+
+  /* ===== 例题卡 ===== */
+  .qa { margin:2.2mm 0 2.4mm; padding-bottom:1.6mm; border-bottom:1px dashed #dbe6e0; }
+  .qa .q { font-weight:700; color:#12291f; }
+  .qa .ans { color:#1a7f4b; font-weight:700; }
+
+  /* ===== 逻辑代数上划线：单变量用 .n，多字符取反用 .bar ===== */
+  .n { text-decoration: overline; padding:0 0.5px; }
+  .bar { display:inline-block; border-top:1.5px solid #1b1d23; padding:1.2px 1.5px 0 1.5px; line-height:1.2; }
+
+  .two { display:flex; gap:5mm; }
+  .two > div { flex:1; }
+  .mono { font-family:Consolas,"Cascadia Mono",monospace; font-size:9.5pt; }
+  .foot { margin-top:5mm; font-size:8.4pt; color:#8a92a3; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- ========== 封面 ========== -->
+<div class="cover">
+  <div class="kicker">【课程名】· 课程复习讲义</div>
+  <h1>【课程名】<br>知识点精讲 · 例题精解</h1>
+  <div class="rule"></div>
+  <div class="sub">每章开头配视频课 · 按 N 章课件（共 X 页）＋【作业汇总文件名】整理</div>
+  <div class="meta">覆盖：【第 1 章 xxx（页数）· 第 2 章 xxx（页数）……】</div>
+  <div class="tip">
+    <b>用法：</b>每章开头先给配套视频课，再看「知识地图 → 核心结论 → 易错点」，然后做「课件同源例题」。最后一节是作业清单和速记。
+  </div>
+
+  <div class="durwrap">
+    <div class="durhead">学完这一整份要多久</div>
+    <div class="durrow">
+      <div class="durcell"><span class="dn">60</span><span class="du">分钟</span><span class="dl">通读 N 章知识点<br>（正文页数 × 5 min）</span></div>
+      <div class="durcell"><span class="dn">85</span><span class="du">分钟</span><span class="dl">动手做 M 道例题<br>（约 4 min/题）</span></div>
+      <div class="durcell"><span class="dn">30</span><span class="du">分钟</span><span class="dl">刷速记 + 对作业题号</span></div>
+      <div class="durcell"><span class="dn">180</span><span class="du">分钟</span><span class="dl">配套视频课<br>（可选）</span></div>
+    </div>
+    <div class="durtotal">
+      <b>不含视频：约 3 小时</b>（一遍过，够应付作业）　·　<b>连视频一起：约 6 小时</b>（够应付期末）
+    </div>
+  </div>
+</div>
+
+<!-- ========== 00 课程地图 ========== -->
+<div class="page">
+<h2 class="sec"><span class="idx">00</span>课程地图与资料清单</h2>
+<table>
+  <tr><th style="width:8%">章</th><th style="width:28%">标题</th><th style="width:10%">课件页数</th><th>本章核心</th></tr>
+  <tr><td>1</td><td>【标题】</td><td>【N】</td><td>【一句话核心】</td></tr>
+</table>
+<div class="box key">
+  <div class="t">这门课就 N 条主线</div>
+  【用一句话把全书串起来】
+</div>
+<div class="box warn">
+  <div class="t">资料缺口</div>
+  【课件缺哪章、作业却要交哪章，必须在这里写清楚，不要假装完整】
+</div>
+</div>
+
+<!-- ========== 01 第 1 章 ========== -->
+<div class="page">
+<h2 class="sec"><span class="idx">01</span>第 1 章　【标题】</h2>
+<div class="course"><b>配套课程｜【主题】：</b>【课程名 + 讲次 + 平台】—— <span class="u">https://…</span></div>
+
+<h3 class="sub">1.1　【小节】</h3>
+<ul>
+  <li>【知识点：一句话结论 + 为什么】</li>
+</ul>
+<div class="box warn">
+  <div class="t">易错点</div>
+  <ul><li>【最常见的一个错法】</li></ul>
+</div>
+
+<h3 class="sub">1.2　课件同源例题</h3>
+<div class="qa">
+  <div class="q">例 1　【题目原文】</div>
+  <p><span class="ans">解：</span>【关键步骤 1 → 关键步骤 2 → 答案，答案加粗】</p>
+</div>
+</div>
+
+<!-- ========== 最后一节：作业 + 速记 ========== -->
+<div class="page">
+<h2 class="sec"><span class="idx">02</span>作业清单与考前速记</h2>
+<h3 class="sub">2.1　作业对照</h3>
+<table>
+  <tr><th style="width:12%">章</th><th style="width:18%">页码</th><th>题号</th></tr>
+  <tr><td>第 1 章</td><td>【P】</td><td>【题号】</td></tr>
+</table>
+
+<div class="two">
+<div>
+<h4>必背公式</h4>
+<ul><li>【公式】</li></ul>
+</div>
+<div>
+<h4>一考就错</h4>
+<ol><li>【陷阱】</li></ol>
+</div>
+</div>
+
+<div class="box key">
+  <div class="t">一句话总结</div>
+  【把整门课压成一句因果链】
+</div>
+<div class="foot">本讲义由 N 章课件（X 页）＋作业汇总解析生成 · 例题答案为逐题补写</div>
+</div>
+
+</body>
+</html>

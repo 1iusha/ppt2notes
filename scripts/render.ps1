@@ -7,6 +7,10 @@
   .\render.ps1 -Html ".\out\notes.html" -Preview -Dpi 100
 
 .NOTES
+  渲染前先过一道 LaTeX 残留闸门：HTML 里还有 \frac、\[ \] 这类命令就直接报错退出，
+  因为 Edge 无头不执行 JS，公式引擎不会生效，打出来就是反斜杠乱码。
+  遇到闸门报错就去跑 scripts\fixmath.py。
+
   残页判定：某页文字块的最低 y 值小于 -ResidualY（默认 300pt）即视为"只有一两行"的残页，
   说明上一章内容被挤出去了，需要压缩上一页或把该处 .page 降级。
 #>
@@ -27,6 +31,16 @@ $Pdf = [IO.Path]::GetFullPath($Pdf)
 $dir = Split-Path -Parent $Pdf
 
 if (-not (Test-Path -LiteralPath $EdgePath)) { throw "找不到 Edge：$EdgePath" }
+
+# 0) LaTeX 残留闸门（必过）
+#    Edge 无头打印不执行 JS，MathJax/KaTeX 一律不生效，\[ \frac{a}{b} \] 会原样印成反斜杠。
+#    这里先拦住，逼着回头跑 fixmath.py，而不是打出一份带乱码的 PDF 再返工。
+$raw = Get-Content -LiteralPath $html -Raw
+$gate = [regex]::Matches($raw, '\\\b(?:frac|dfrac|tfrac|text|textrm|textbf|mathrm|mathbf|mathit|mathsf|mathtt|operatorname|sqrt|overline|underline|bar|pmod|begin|end|left|right|quad|qquad|oplus|otimes|odot|times|cdot|div|pm|mp|le|leq|ge|geq|ne|neq|approx|equiv|sim|propto|to|rightarrow|leftarrow|Rightarrow|Leftrightarrow|land|wedge|lor|vee|lnot|neg|cap|cup|subset|supset|notin|in|emptyset|forall|exists|sum|prod|int|partial|nabla|infty|cdots|ldots|dots|alpha|beta|gamma|delta|theta|lambda|mu|pi|rho|sigma|omega|Delta|Sigma|Omega|Phi|Lambda)\b|\\[\[\]\(\)]|\^\{|_\{')
+if ($gate.Count -gt 0) {
+    $names = ($gate | ForEach-Object { $_.Value } | Sort-Object -Unique) -join ' '
+    throw "拒绝出 PDF：讲义里有 $($gate.Count) 处未渲染的 LaTeX（$names）。Edge 无头不跑 JS，这些会原样印进纸面。先跑： py -3.14 `"$PSScriptRoot\fixmath.py`" `"$html`""
+}
 
 # 找一个能 import fitz 的 Python
 if (-not $Python) {

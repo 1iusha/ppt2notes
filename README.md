@@ -51,7 +51,10 @@ Get-ChildItem course\src\*.pptx | ForEach-Object {
 # 2. 复制模板，按 digest 填内容
 Copy-Item .\templates\notes.html course\out\notes.html
 
-# 3. 渲染 PDF 并自检（页数 + 残页 + 页图）
+# 3. 公式清洗：写过 LaTeX 就必须跑；--check 只体检不改文件，有残留退出码 1
+py -3.14 .\scripts\fixmath.py course\out\notes.html
+
+# 4. 渲染 PDF 并自检（页数 + 残页 + 页图）
 .\scripts\render.ps1 -Html course\out\notes.html -Preview
 ```
 
@@ -87,9 +90,9 @@ course/
 |---|---|
 | `scripts/convert.ps1` | 批量 `.ppt` → `.pptx`（PowerPoint COM），可同时导出每页 PNG |
 | `scripts/extract.py` | 一个 pptx → 逐页 JSON：`no / title / text / tables / notes`，递归展开 group shape |
-| `scripts/fixmath.py` | 把 HTML 里的 `\(...\)` 行内 LaTeX 换成纯 HTML（Unicode 符号 + `sup`/`sub`），不依赖 MathJax |
-| `scripts/render.ps1` | Edge 无头打印 PDF，并用 PyMuPDF 做页数统计、残页检测、页图导出 |
-| `templates/notes.html` | 讲义骨架：A4 版式、章节结构、例题卡、配课条、上划线类，全部样式已调好 |
+| `scripts/fixmath.py` | LaTeX → 纯 HTML。行内 `\(..\)` 和整段 `\[..\]`、`$$..$$` 都认：`\frac` 转成真上下分式，`\oplus \times \le \to` 等转 Unicode，`^{}`/`_{}` 转 `sup`/`sub`。`--check` 只体检，有残留退出码 1 |
+| `scripts/render.ps1` | 打印前先过 LaTeX 残留闸门（有残留直接拒绝出 PDF），再用 Edge 无头打印，并用 PyMuPDF 做页数统计、残页检测、页图导出 |
+| `templates/notes.html` | 讲义骨架：A4 版式、章节结构、例题卡、配课条、上划线类、公式类（`.fml .fr .nu .de .sq`），全部样式已调好 |
 
 ---
 
@@ -106,8 +109,13 @@ course/
 | `.n` | 单字符上划线（`A` 的非） | `text-decoration:overline`，只适合**单个变量** |
 | `.bar` | 多字符上划线（`A+B` 整段取反） | `inline-block + border-top`，嵌套取反必须用它 |
 | `.durrow` / `.durcell` | 封面「学完要多久」四格 | 口径见下 |
+| `.fml` / `m.blk` | 独占一段的块公式（`\[...\]` 转出来的落点） | 上下留白一致，别在 `p` 里再套块级 span |
+| `.fr` > `.nu` / `.de` | 上下分式（分子 / 横线 / 分母） | `\frac{a}{b}` 的落点；嵌套超过两层就别用分式了 |
+| `.sq` | 根号内的上横线 | `\sqrt{a+b}` 的落点 |
 
-**公式一律不写 LaTeX**：Edge 没有 MathJax，`\(...\)` 会原样漏到 PDF 里。手写 `sup`/`sub`，或写完跑一次 `fixmath.py`。
+**公式优先手写成纯 HTML**：`sup`/`sub` 管上下标，`.n` / `.bar` 管取反，`⊕ × ≤ →` 直接用 Unicode 字符。
+图快写 LaTeX 也行，但**必须跑一次 `fixmath.py`**——Edge 无头打印不执行 JS，`MathJax`/`KaTeX` 一律不生效，
+`\[ \frac{a}{b} \]` 会原样印成反斜杠。`render.ps1` 已内置同样一道闸门，有残留会直接拒绝出 PDF。
 
 ---
 
@@ -128,7 +136,8 @@ course/
 
 | 坑 | 现象 | 解法 |
 |---|---|---|
-| LaTeX 不渲染 | PDF 里出现原样 `\(x\)` | 不写 LaTeX，或先跑 `fixmath.py` |
+| LaTeX 不渲染 | 纸上出现 `\[ \frac{...}{...} \]`、`\text{}` 原样文字 | 根因是 Edge 无头不跑 JS，加 MathJax 也没用。跑 `fixmath.py`；`render.ps1` 的闸门会拦住 |
+| 分式挤成一行 | `指令条数 × CPI / f` 不好读 | 用 `.fr/.nu/.de` 上下分式，`fixmath.py` 会自动生成 |
 | 上划线只盖住一个字母 | `(AB)·(CD)` 看似只反了 A | 多字符取反用 `.bar`，单变量才用 `.n` |
 | 上划线盖到上标 | `JQⁿ` 的 n 被划进横线读成 (JQ)ⁿ | 横线只包 `Q`，`<sup>n</sup>` 放在 span 外 |
 | 分页过密 | 出现只剩半页的残页 | 合并相邻小段，或把该处 `.page` 降级成普通 `div` |

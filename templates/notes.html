@@ -71,6 +71,16 @@
   .n { text-decoration: overline; padding:0 0.5px; }
   .bar { display:inline-block; border-top:1.5px solid #1b1d23; padding:1.2px 1.5px 0 1.5px; line-height:1.2; }
 
+  /* ===== 公式：首选手写 HTML；万一写了 LaTeX，必须先跑 scripts/fixmath.py ===== */
+  /* 这两个类就是 fixmath.py 的落点，别删：.fr = 上下分式，.sq = 根号上横线 */
+  .fml { margin:2.6mm 0; font-size:10.4pt; line-height:1.9; }
+  .m.blk { display:block; margin:2.6mm 0; }
+  .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center;
+        margin:0 1.2mm; line-height:1.28; }
+  .fr > .nu { border-bottom:1.1px solid #1b1d23; padding:0 1.8mm 0.5mm; }
+  .fr > .de { padding:0.5mm 1.8mm 0; }
+  .sq { border-top:1.1px solid #1b1d23; padding:0 1px; }
+
   .two { display:flex; gap:5mm; }
   .two > div { flex:1; }
   .mono { font-family:Consolas,"Cascadia Mono",monospace; font-size:9.5pt; }

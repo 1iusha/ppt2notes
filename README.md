@@ -56,7 +56,18 @@ py -3.14 .\scripts\fixmath.py course\out\notes.html
 
 # 4. 渲染 PDF 并自检（页数 + 残页 + 页图）
 .\scripts\render.ps1 -Html course\out\notes.html -Preview
+
+# 5. 独立技术复核：普通模型起草后，由高级模型按 references/technical-review.md 从零重算
+#    P0/P1 问题修完并复查后才交付；不得只审排版和措辞
 ```
+
+## 两段式交付：初稿与技术复核分开
+
+- **普通模型做初稿**：解析课件、写知识点和例题、排版、跑公式与残页自检。
+- **高级模型做技术复核**：每道例题独立重算、每段汇编排栈、核对概念前提和速记表，输出 P0/P1/P2 问题表。
+- **P0（答案/代码/公式错）与 P1（缺关键前提、会误导背诵）必须修完并复查**，再交付和推送。
+- 实际模型档位以用户或平台选择为准，不得把同模型复查包装成“高级模型复核”。当前环境无法指定高级模型时应明说；用户接受后才能用同模型独立上下文从零重算替代，并在交付说明里写清实际复核方式。
+- 复核清单和输出格式见 [`references/technical-review.md`](references/technical-review.md)。
 
 `render.ps1` 的输出长这样，`lowest_y` 过小的页就是「只有一两行」的残页，必须修：
 
@@ -93,6 +104,7 @@ course/
 | `scripts/fixmath.py` | LaTeX → 纯 HTML。行内 `\(..\)` 和整段 `\[..\]`、`$$..$$` 都认：`\frac` 转成真上下分式，`\oplus \times \le \to` 等转 Unicode，`^{}`/`_{}` 转 `sup`/`sub`。`--check` 只体检，有残留退出码 1 |
 | `scripts/render.ps1` | 打印前先过 LaTeX 残留闸门（有残留直接拒绝出 PDF），再用 Edge 无头打印，并用 PyMuPDF 做页数统计、残页检测、页图导出 |
 | `templates/notes.html` | 讲义骨架：A4 版式、章节结构、例题卡、配课条、上划线类、公式类（`.fml .fr .nu .de .sq`），全部样式已调好 |
+| `references/technical-review.md` | 独立技术复核规范：普通模型起草、高级模型复核，含必查清单、P0/P1/P2 分级和修订闭环 |
 
 ---
 

@@ -28,6 +28,10 @@
   .mono { font-family:Consolas,"Cascadia Mono",monospace; font-size:9.5pt; }
   .n { text-decoration: overline; padding:0 0.5px; }
   .bar { display:inline-block; border-top:1.5px solid #1b1d23; padding:1.2px 1.5px 0 1.5px; line-height:1.2; }
+  .fml { margin:2.6mm 0; font-size:10.4pt; line-height:1.9; }
+  .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 1.2mm; line-height:1.28; }
+  .fr > .nu { border-bottom:1.1px solid #1b1d23; padding:0 1.8mm 0.5mm; }
+  .fr > .de { padding:0.5mm 1.8mm 0; }
   sup, sub { white-space: nowrap; }
   .box { page-break-inside:avoid; background:#f7faf8; border:1px solid #dcebe3; border-radius:2mm; padding:2.5mm 3.4mm; margin:2.2mm 0; }
   .box.key { background:#f0f8f3; border-color:#c3e2d2; }
@@ -192,8 +196,8 @@
 </div>
 
 <h3 class="sub">1.5 性能指标（计算题常客）</h3>
-<p>\[ \text{CPU 时间} = \text{指令条数} \times \text{CPI} \times \text{时钟周期} = \frac{\text{指令条数} \times \text{CPI}}{f} \]</p>
-<p>\[ \text{MIPS} = \frac{\text{指令条数}}{\text{执行时间} \times 10^{6}} = \frac{f}{\text{CPI} \times 10^{6}} \]</p>
+<p class="fml">CPU 时间 = 指令条数 × CPI × 时钟周期 = <span class="fr"><span class="nu">指令条数 × CPI</span><span class="de">f</span></span>　（f 为主频，时钟周期 = 1/f）</p>
+<p class="fml">MIPS = <span class="fr"><span class="nu">指令条数</span><span class="de">执行时间 × 10<sup>6</sup></span></span> = <span class="fr"><span class="nu">f</span><span class="de">CPI × 10<sup>6</sup></span></span></p>
 <ul>
   <li><b>响应时间</b>（执行一个任务要多久）与<b>吞吐率</b>（单位时间完成多少任务）是两件事，改进其中一个可能牺牲另一个（如流水线加深）。</li>
   <li>主频提高不等于程序变快——CPI 可能变大（访存跟不上）。</li>
@@ -345,7 +349,7 @@
 
 <h3 class="sub">3.2 加法器与 ALU：整门课的硬件地基</h3>
 <p>一位全加器（FA）：输入 A、B、C<sub>in</sub>，输出 S、C<sub>out</sub>：</p>
-<p>\[ S = A \oplus B \oplus C_{in}, \qquad C_{out} = AB + (A \oplus B)\,C_{in} \]</p>
+<p class="fml">S = A ⊕ B ⊕ C<sub>in</sub>　　　　 C<sub>out</sub> = AB + (A ⊕ B) · C<sub>in</sub></p>
 <ul>
   <li><b>串行进位</b>（行波进位）：n 个 FA 串联，进位逐级传，延迟 O(n)。</li>
   <li><b>先行进位</b>（CLA）：用 <span class="mono">g=AB</span>（生成）、<span class="mono">p=A⊕B</span>（传递）并行算出各级进位，延迟降到 O(log n)。</li>

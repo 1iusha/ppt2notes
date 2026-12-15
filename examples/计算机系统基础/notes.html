@@ -43,6 +43,13 @@
   th,td { border:1px solid #d5e2db; padding:1.4mm 2mm; vertical-align:top; }
   th { background:#e9f4ee; color:#12291f; text-align:left; }
   .qa { margin:2.2mm 0 2.4mm; padding-bottom:1.6mm; border-bottom:1px dashed #dbe6e0; page-break-inside:avoid; }
+  @media print {
+    .operations { line-height:1.48; }
+    .operations .qa { margin:1.5mm 0; padding-bottom:1mm; }
+    .operations h3.sub { margin-top:3.2mm; }
+    .review { line-height:1.48; }
+    .review li { margin:0.6mm 0; }
+  }
   .qa .q { font-weight:700; color:#12291f; }
   .qa .ans { color:#1a7f4b; font-weight:700; }
   .two { display:flex; gap:5mm; }
@@ -145,18 +152,18 @@
 
 <table>
   <tr><th style="width:34%">现象（代码）</th><th style="width:30%">实际结果</th><th>要用哪章知识解释</th></tr>
-  <tr><td><span class="mono">sum(int a[], unsigned len)</span> 里写 <span class="mono">i &lt;= len-1</span>，传 <span class="mono">len=0</span></td><td>不循环 0 次，反而狂读越界</td><td>第 3 章无符号减法下溢 + 第 5 章 <span class="mono">jbe</span> 判据</td></tr>
+  <tr><td><span class="mono">sum(int a[], unsigned len)</span> 里写 <span class="mono">i &lt;= len-1</span>，传 <span class="mono">len=0</span></td><td>空输入仍进入循环；访问超过实际数组边界时，C 行为未定义</td><td>第 3 章无符号减法下溢 + 第 5 章 <span class="mono">jbe</span> 判据</td></tr>
   <tr><td><span class="mono">copyij</span> 与 <span class="mono">copyji</span>，算法完全一样</td><td>后者慢 <b>21 倍</b>（Pentium 4）</td><td>数组行优先存储 + 访问局部性</td></tr>
-  <tr><td><span class="mono">int x=65535; y=x*x;</span></td><td><span class="mono">y = −131071</span></td><td>第 4 章模 2<sup>n</sup> 运算、结果截断</td></tr>
-  <tr><td><span class="mono">(x&gt;y) == (-x&lt;-y)</span></td><td><span class="mono">x=INT_MIN</span> 时不成立</td><td>第 4 章取负溢出</td></tr>
-  <tr><td><span class="mono">malloc(count*sizeof(int))</span>，<span class="mono">count=2³⁰+1</span></td><td>申请到几字节，随后堆被写坏</td><td>第 4 章乘法溢出</td></tr>
-  <tr><td><span class="mono">double d=1.0;</span> 在另一个 .c 里，<span class="mono">int d=100;</span> 在本文件</td><td>打印 <span class="mono">d=0, x=1072693248</span></td><td>第 7 章强弱符号 + 第 3 章小端</td></tr>
+  <tr><td><span class="mono">int x=65535; y=x*x;</span></td><td>32 位 <span class="mono">int</span> 乘法溢出，C 行为未定义；机器积的低 32 位按补码读为 −131071</td><td>第 4 章模 2<sup>n</sup> 运算、结果截断</td></tr>
+  <tr><td><span class="mono">(x&gt;y) == (-x&lt;-y)</span></td><td>在 32 位补码 <span class="mono">int</span> 下，<span class="mono">x=INT_MIN</span> 时取负溢出，C 行为未定义</td><td>第 4 章取负溢出</td></tr>
+  <tr><td><span class="mono">malloc(count*sizeof(int))</span>，<span class="mono">count=2³⁰+1</span></td><td>若 <span class="mono">sizeof(int)=4</span>，32 位 <span class="mono">size_t</span> 的乘积回绕为 4，64 位时为 4,294,967,300。乘前检查 <span class="mono">count &lt;= SIZE_MAX / sizeof(int)</span></td><td>第 4 章乘法溢出</td></tr>
+  <tr><td>另一文件暂定定义 <span class="mono">double d;</span>，在函数内赋值 <span class="mono">d=1.0;</span>；本文件定义 <span class="mono">int d=100;</span></td><td>传统 <span class="mono">-fcommon</span> 和特定布局下可观察到 <span class="mono">d=0, x=1072693248</span>（见例 1-7）</td><td>第 7 章强弱符号 + 第 3 章小端</td></tr>
 </table>
 
 <div class="qa">
   <div class="q">例 1-1　<span class="mono">int x = 65535; int y = x * x;</span> 求 y。</div>
-  <p>65535² = 4 294 836 225，超出 int 上限 2 147 483 647。按模 2³² 截断：4 294 836 225 − 4 294 967 296 = <span class="ans">−131071</span>（即 <span class="mono">0xFFFE0001</span> 按补码解释：最高位为 1，值 = −(0x0001FFFF) = −131071）。<br>
-  <b>这里要分三层说，别混成一句话</b>：① <b>C 语言层面</b>，有符号乘法溢出是<b>未定义行为（UB）</b>，标准<b>不保证</b>按模回绕，编译器可以任意处置；② <b>无符号</b>运算才是标准保证的"模 2<sup>n</sup> 回绕"；③ <b>机器指令层面</b>，<span class="mono">imull</span> 只写回低 32 位、高位丢弃并置 OF，所以"−131071"是<b>特定编译器 + 32 位 int 下的实际观察结果</b>，不是 C 标准给的答案。答题写"模 2<sup>n</sup> 截断"可以，但别写成"C 保证这样"。</p>
+  <p>65535² = 4 294 836 225，超出 32 位补码 int 上限 2 147 483 647。按模 2³² 截断：4 294 836 225 − 4 294 967 296 = <span class="ans">−131071</span>（即 <span class="mono">0xFFFE0001</span> 按补码解释：最高位为 1，值 = −(0x0001FFFF) = −131071）。<br>
+  <b>C 的答案</b>：若 <span class="mono">int</span> 为 32 位，乘法溢出，行为未定义（UB）。无符号整数运算按模 2<sup>n</sup> 进行。若实际执行双或三操作数 <span class="mono">imull</span>，则写回低 32 位；完整积无法由低位符号扩展得到时，OF 和 CF 置 1。</p>
 </div>
 
 <div class="qa">
@@ -228,16 +235,16 @@
 
 <div class="qa">
   <div class="q">例 1-6　<span class="mono">double fun(int i)</span> 的函数体是 <span class="mono">volatile double d[1]={3.14}; volatile long a[2]; a[i]=1073741824; return d[0];</span>，问 <span class="mono">fun(0)…fun(4)</span> 的返回值。</div>
-  <p><span class="mono">3.14 / 3.14 / 3.1399998664856 / 2.00000061035156 / 3.14（然后栈被破坏，进程异常终止）</span>。<br>
-  <b>原因</b>：下标是 <span class="mono">i</span>（<b>不是</b> <span class="mono">a[1]</span>）。<span class="mono">a</span> 紧挨在 <span class="mono">d</span> 前面，所以 <span class="mono">a[2]</span> 正好压在 <span class="mono">d</span> 的低 4 字节、<span class="mono">a[3]</span> 压在高 4 字节，写进去的 <span class="mono">0x40000000</span> 把 double 的位模式改了（3.14 = <span class="mono">0x40091EB851EB851F</span>；i=2 时低 4 字节被替成 0x40000000 → <span class="mono">0x40091EB840000000</span> = 3.1399998664856；i=3 时高 4 字节被替 → <span class="mono">0x4000000051EB851F</span> = 2.00000061035156），于是"3.14"变成另外两个浮点数；<span class="mono">a[4]</span> 已经越出 <span class="mono">d</span>，<span class="mono">d[0]</span> 本身没被改（仍返回 3.14），但踩坏了更上面的栈内容，返回时进程崩掉。<b>本质：数组无边界检查 + 栈帧内变量布局已知 + IEEE 754 位模式。</b><br>
-  <b>前提必须写清</b>：越界写是<b>未定义行为</b>，上面这串返回值只在"32 位 long、变量恰好这样相邻、该编译器这样排布栈帧"时成立，换机器、换优化级别都会变——它演示的是原理，不是可移植结果。</p>
+  <p><span class="mono">fun(0)</span> 和 <span class="mono">fun(1)</span> 返回 <span class="mono">d[0]</span> 的初值 3.14。<br>
+  <b>边界</b>：<span class="mono">a</span> 只有两个元素，从 <span class="mono">i=2</span> 起越界写，C 行为未定义，即使数组声明了 <span class="mono">volatile</span>。<br>
+  <b>防御</b>：访问前检查 <span class="mono">0 &lt;= i &amp;&amp; i &lt; 2</span>，非法下标走错误处理路径。</p>
 </div>
 
 <div class="qa">
   <div class="q">例 1-7　<span class="mono">main.c</span> 里有 <span class="mono">int d=100; int x=200;</span>，<span class="mono">p1.c</span> 里有 <span class="mono">double d; void p1(){ d=1.0; }</span>，<span class="mono">main</span> 调用 <span class="mono">p1()</span> 后打印 <span class="mono">d</span> 和 <span class="mono">x</span>，结果？</div>
   <p>输出 <span class="ans">d = 0, x = 1072693248</span>（<b>在这一套环境下</b>，见下面的前提）。<br>
-  <b>三步推理</b>：① <span class="mono">main.c</span> 的 <span class="mono">int d=100</span> 是强符号，<span class="mono">p1.c</span> 的 <span class="mono">double d</span> 是暂定定义，在 <span class="mono">-fcommon</span> 下进 COMMON 段、按"强符号优先"被丢弃，链接器只保留那个 4 字节的 d；② <span class="mono">p1()</span> 却按 8 字节 double 往里写 1.0；③ 1.0 的机器码是 <span class="mono">0x3FF0000000000000</span>，<b>小端</b>存放后低 4 字节 <span class="mono">0x00000000</span> 落在 d（打印 0），高 4 字节 <span class="mono">0x3FF00000</span> 落到紧邻的 x（= 1072693248）。<br>
-  <b>三个前提，缺一个结果就变</b>：① GCC 用传统 <span class="mono">-fcommon</span>（<b>GCC 10 起默认 <span class="mono">-fno-common</span></b>，那就会直接报 <span class="mono">multiple definition</span>，连运行都到不了）；② 小端机器；③ d 与 x 恰好相邻且 x 在 d 之后。<b>所以这题该写的结论是"强弱符号会静默选中一个定义"，而不是背死 d=0、x=1072693248。</b></p>
+  <b>三步推理</b>：① <span class="mono">main.c</span> 的 <span class="mono">int d=100</span> 是强符号，<span class="mono">p1.c</span> 的 <span class="mono">double d</span> 是暂定定义，在 <span class="mono">-fcommon</span> 下生成 COMMON 符号，被普通全局定义 <span class="mono">int d=100</span> 覆盖；② <span class="mono">p1()</span> 却按 8 字节 double 往里写 1.0；③ 1.0 的机器码是 <span class="mono">0x3FF0000000000000</span>，<b>小端</b>存放后低 4 字节 <span class="mono">0x00000000</span> 落在 d（打印 0），高 4 字节 <span class="mono">0x3FF00000</span> 落到紧邻的 x（= 1072693248）。<br>
+  <b>三个前提，缺一个结果就变</b>：① GCC 用传统 <span class="mono">-fcommon</span>（<b>GCC 10 起默认 <span class="mono">-fno-common</span></b>，那就会直接报 <span class="mono">multiple definition</span>，连运行都到不了）；② 小端机器；③ d 与 x 恰好相邻且 x 在 d 之后。<b>这是题设布局下的机器级推导</b>。两个翻译单元对同一外部对象的类型不兼容，C 行为未定义；工具链也可能就类型、大小或对齐差异报警。</p>
 </div>
 
 <div class="foot">计算机系统基础 · 01 第 1 章 · 作业：无单独布置，以课件 P67–P70 的 11 道练习题为准</div>
@@ -268,7 +275,7 @@
   <tr><td>移码</td><td>补码的符号位取反（= X + 2<sup>n−1</sup>）</td><td>保持大小顺序，用于<b>浮点数阶码</b>，便于比较阶的大小</td></tr>
 </table>
 <p><b>易错</b>：上面这个"X + 2<sup>n−1</sup>"是<b>偏置取 2<sup>n−1</sup> 的教科书移码</b>。IEEE 754 的阶码虽然也是偏置编码，但偏置是 <b>127 / 1023（= 2<sup>k−1</sup>−1）</b>，比 2<sup>k−1</sup> 少 1，<b>不能直接套"补码符号位取反"</b>。记法：教科书移码看"符号位取反"，IEEE 阶码看"真值 + 偏置"，两条公式别混。</p>
-<p><b>速算</b>：负数的补码 = 原码"符号位不动，其余各位取反再加 1"；由补码求真值 = 取反加 1 再添负号。记两个特殊值：n 位补码的 <b>−2<sup>n−1</sup> 是 <span class="mono">1000…0</span></b>（如 8 位 −128 = <span class="mono">80H</span>），<b>−1 是 <span class="mono">1111…1</span></b>。</p>
+<p><b>速算</b>：原码可表示的负数转补码时，符号位不动，其余各位取反加 1。也可对负数 X 直接求 2<sup>n</sup> + X；最小负补码值没有同宽原码。负补码取反加 1 后按无符号读出绝对值，再加负号。记两个特殊值：n 位补码的 <b>−2<sup>n−1</sup> 是 <span class="mono">1000…0</span></b>（如 8 位 −128 = <span class="mono">80H</span>），<b>−1 是 <span class="mono">1111…1</span></b>。</p>
 
 <div class="qa">
   <div class="q">例 2-2　求 −128 的 8 位补码与移码；求 <span class="mono">0xF5</span> 作为 8 位补码的真值。</div>
@@ -278,8 +285,8 @@
 
 <h3 class="sub">2.3 C 语言整数与类型提升（送分也送命的考点）</h3>
 <ul>
-  <li>类型宽度：<span class="mono">char 1B · short 2B · int 4B · long 4B 或 8B · long long 8B</span>。<b>long 要看平台</b>：Linux / macOS 这类 <b>LP64</b> 下是 8B，Windows 的 <b>LLP64</b> 下仍是 4B——"64 位系统 long 就是 8 字节"是错的。</li>
-  <li><b>整型提升</b>：<span class="mono">char/short</span> 参与运算先转 <span class="mono">int</span>。<b>算术转换不是简单"取等级高的"</b>，还要看有符号类型能否表示无符号类型的全部值：<span class="mono">int</span> 与 <span class="mono">unsigned int</span> 相遇，<span class="mono">int</span> 被当成 <span class="mono">unsigned</span>；但在 LP64 下 <span class="mono">long</span>（8B）与 <span class="mono">unsigned int</span>（4B）相遇，是 <span class="mono">unsigned int</span> 被提升为 <span class="mono">long</span>，运算仍是<b>有符号</b>的。</li>
+  <li>常见 ILP32、LP64、LLP64 数据模型的类型宽度：<span class="mono">char 1B · short 2B · int 4B · long 4B 或 8B · long long 8B</span>。<b>long 要看平台</b>：Linux / macOS 这类 <b>LP64</b> 下是 8B，Windows 的 <b>LLP64</b> 下仍是 4B——"64 位系统 long 就是 8 字节"是错的。</li>
+  <li><b>整型提升</b>：<span class="mono">char/short</span> 等在需要整数提升时，若 <span class="mono">int</span> 能表示源类型的全部值就转为 <span class="mono">int</span>，否则转为 <span class="mono">unsigned int</span>。<b>算术转换不是简单"取等级高的"</b>，还要看有符号类型能否表示无符号类型的全部值：<span class="mono">int</span> 与 <span class="mono">unsigned int</span> 相遇，<span class="mono">int</span> 被当成 <span class="mono">unsigned</span>；但在 LP64 下 <span class="mono">long</span>（8B）与 <span class="mono">unsigned int</span>（4B）相遇，是 <span class="mono">unsigned int</span> 被提升为 <span class="mono">long</span>，运算仍是<b>有符号</b>的。</li>
   <li>于是 <span class="mono">-1 &lt; 0U</span> 为 <b>假</b>（−1 被解释成 4294967295）；<span class="mono">2147483647U &gt; -2147483647-1</span> 也为 <b>假</b>（右边被解释成 2147483648）。</li>
   <li>位运算 <span class="mono">&amp; | ^ ~ &lt;&lt; &gt;&gt;</span> 只对整型有效。<span class="mono">&gt;&gt;</span> 对无符号是逻辑右移（补 0）；<b>对负的有符号数是实现定义行为</b>——主流编译器（gcc/msvc）做算术右移（补符号位），C11/C17 标准并不保证，别当成跨平台铁律背。</li>
 </ul>
@@ -299,9 +306,9 @@
 <table>
   <tr><th style="width:22%">E 全 0 ／ 全 1</th><th style="width:34%">含义</th><th>值</th></tr>
   <tr><td>E 全 0，M 全 0</td><td>±0</td><td>+0 / −0</td></tr>
-  <tr><td>E 全 0，M ≠ 0</td><td>非规格化数</td><td>0.M × 2<sup>1−偏置</sup>（用于表示极接近 0 的数）</td></tr>
-  <tr><td>E 全 1，M 全 0</td><td>±∞</td><td>阶码上溢（浮点除以 0 也得到它，不报异常）</td></tr>
-  <tr><td>E 全 1，M ≠ 0</td><td>NaN</td><td>非法运算（0/0、∞−∞、√负数）</td></tr>
+  <tr><td>E 全 0，M ≠ 0</td><td>非规格化数</td><td>(−1)<sup>S</sup> × 0.M × 2<sup>1−偏置</sup>（用于表示极接近 0 的数）</td></tr>
+  <tr><td>E 全 1，M 全 0</td><td>±∞</td><td>就近舍入时的上溢结果；有限非零数除以零默认返回带符号无穷并置除零异常标志</td></tr>
+  <tr><td>E 全 1，M ≠ 0</td><td>NaN</td><td>无效运算的默认结果（如 0/0、∞−∞、√负数），同时置无效操作标志</td></tr>
 </table>
 <p><b>精度</b>：float 有效十进制约 7 位，double 约 16 位；float 可表示范围约 ±3.4×10<sup>38</sup>，最小规格化正数 1.18×10<sup>−38</sup>。</p>
 
@@ -313,8 +320,8 @@
 
 <div class="qa">
   <div class="q">例 2-5　为什么 <span class="mono">float f = 61.42;</span> 打印出来是 <span class="mono">61.419998</span>？</div>
-  <p>61.42 的二进制是无限循环小数，23 位尾数只能就近舍入，实际存的是 <span class="mono">61.4199981689453125</span>，所以 <span class="mono">printf("%.6f")</span> 打出 <span class="mono">61.419998</span>——<b>是变小了，不是 61.420002</b>。绝对误差约 1.83×10<sup>−6</sup>（相对误差约 3×10<sup>−8</sup>），所以从第 7 位有效数字开始就不准了（float 十进制有效位约 7 位）。<br>
-  <b>关于 <span class="mono">==</span> 别背绝对话</b>：浮点数<b>可以</b>用 <span class="mono">==</span>，只是不能拿它判断"两次近似计算的结果是否足够接近"。要不要用误差限、限设多大，取决于数据尺度和题目要求，没有统一的 <span class="mono">1e-6</span>：比较时一般同时看绝对与相对误差，例如 <span class="mono">fabs(a-b) &lt;= atol + rtol*fmax(fabs(a),fabs(b))</span>。同一个 <span class="mono">1e-6</span> 当<b>绝对</b>误差用，放在 10<sup>8</sup> 量级上比 float 自己的间隔（ULP ≈ 8）还小，等于要求逐位相等，太严；放在 10<sup>−9</sup> 量级上又比数据本身大几个数量级，随便两个数都算"相等"，太松。</p>
+  <p>61.42 的二进制是无限循环小数，23 位尾数只能就近舍入，实际存的是 <span class="mono">61.4199981689453125</span>，所以 <span class="mono">printf("%.6f")</span> 打出 <span class="mono">61.419998</span>——<b>是变小了，不是 61.420002</b>。绝对误差约 1.83×10<sup>−6</sup>（相对误差约 3×10<sup>−8</sup>），将存储值舍入至 7 位有效数字仍是 61.42000，打印位数会影响能否看出误差。<br>
+  <b>关于 <span class="mono">==</span> 别背绝对话</b>：浮点数<b>可以</b>用 <span class="mono">==</span>，只是不能拿它判断"两次近似计算的结果是否足够接近"。要不要用误差限、限设多大，取决于数据尺度和题目要求，没有统一的 <span class="mono">1e-6</span>：若输入可含无穷或 NaN，先判精确相等，再排除其余非有限输入。对有限值可同时看绝对与相对误差，例如 <span class="mono">fabs(a-b) &lt;= atol + rtol*fmax(fabs(a),fabs(b))</span>。同一个 <span class="mono">1e-6</span> 当<b>绝对</b>误差用，放在 10<sup>8</sup> 量级上比 float 自己的间隔（ULP ≈ 8）还小，等于要求逐位相等，太严；放在 10<sup>−9</sup> 量级上又比数据本身大几个数量级，随便两个数都算"相等"，太松。</p>
 </div>
 
 <h3 class="sub">2.5 非数值数据、宽度、大端小端、扩展与截断</h3>
@@ -332,7 +339,7 @@
 
 <div class="qa">
   <div class="q">例 2-7　<span class="mono">short si = -32768; unsigned short usi = si; int i = si; unsigned ui = usi;</span> 各是多少？</div>
-  <p><span class="mono">si = −32768</span>（<span class="mono">0x8000</span>）；<span class="mono">usi = 32768</span>（零扩展为 <span class="mono">0x00008000</span> 后按无符号解释）；<span class="mono">i = −32768</span>（符号扩展 <span class="mono">0xFFFF8000</span>）；<span class="mono">ui = 32768</span>。<b>关键：赋给更宽类型时补 0 还是补 1，取决于源类型是否有符号，而不是目标类型。</b></p>
+  <p><span class="mono">si = −32768</span>（<span class="mono">0x8000</span>）；<span class="mono">usi = 32768</span>（同宽无符号转换：−32768 mod 65536，编码 <span class="mono">0x8000</span>）；<span class="mono">i = −32768</span>（符号扩展 <span class="mono">0xFFFF8000</span>）；<span class="mono">ui = 32768</span>（从 <span class="mono">usi</span> 零扩展为 <span class="mono">0x00008000</span>）。<b>关键：赋给更宽类型时补 0 还是补 1，取决于源类型是否有符号，而不是目标类型。</b></p>
 </div>
 
 <div class="box key">
@@ -350,7 +357,7 @@
 <div class="foot">计算机系统基础 · 02 第 3 章 · 作业：课后习题 2、3、4、5、6、14、15、16、19（课件上印的页码 P87）</div>
 </div>
 <!-- ============ 03 第4章 ============ -->
-<div class="page">
+<div class="page operations">
 <h2 class="sec"><span class="idx">03</span>第 4 章　数据的基本运算</h2>
 
 <div class="course">
@@ -407,9 +414,9 @@
 <ul>
   <li><b>无符号乘法</b>：n 位 × n 位 → <b>2n 位</b>积；硬件用"移位 + 加"循环 n 次，每次看乘数最低位。溢出判据：<b>高 n 位全 0 才没溢出</b>（带符号则要求高 n 位全等于符号位）。</li>
   <li><b>原码一位乘</b>：符号单独异或，数值部分按无符号乘 —— 用于浮点尾数相乘。</li>
-  <li><b>Booth 补码乘法</b>：看乘数相邻两位 (y<sub>i</sub>, y<sub>i−1</sub>)：<b>01 加被乘数、10 减被乘数、00/11 不加</b>，然后整体算术右移一位。n 位补码乘 n 位补码，结果 2n 位。</li>
+  <li><b>Booth 补码乘法</b>：看乘数相邻两位 (y<sub>i</sub>, y<sub>i−1</sub>)：<b>01 加被乘数、10 减被乘数、00/11 不加</b>，然后整体算术右移一位。A 初始为 0，Q 存 n 位乘数，附加最低位初始为 0。A 和被乘数用 n+1 位，以便减去最小负被乘数；迭代 n 次，取 A、Q 拼接后的低 2n 位。</li>
   <li><b>除法</b>：恢复余数法（试减，不够减就加回来）→ 改进为<b>加减交替法</b>（余数为负时下一步改加）；原码除法符号单独处理；补码除法按"够减"规则定商。<b>除数为 0</b> 时触发<b>除零异常</b>（别记反：被除数为 0 而除数非 0 时商就是 0，不异常；但 <b>0/0 照样异常</b>，C 里整数除 0 也是未定义行为）。</li>
-  <li><b>编译器优化</b>（考读汇编时有用）：乘 2<sup>k</sup> = 左移 k 位；无符号除 2<sup>k</sup> = 逻辑右移；<b>带符号除 2<sup>k</sup> 要先修正</b>：<span class="mono">(x&lt;0 ? x+(1&lt;&lt;k)-1 : x) &gt;&gt; k</span>，对应汇编里的 <span class="mono">shr/sar + sarl $31</span> 组合。乘常数常被拆成 <span class="mono">lea</span> 几次移位相加。</li>
+  <li><b>编译器优化</b>（考读汇编时有用）：机器上左移 k 位可求乘 2<sup>k</sup> 后的低位；C 的移位需满足操作数与移位量的约束。无符号除以可表示的 2<sup>k</sup> 可用逻辑右移；带符号除以正的 2<sup>k</sup>，若 x 为负，先加偏置 2<sup>k</sup>−1，再算术右移 k 位，以得到向零截断的商。乘常数常被拆成 <span class="mono">lea</span> 几次移位相加。</li>
 </ul>
 
 <div class="qa">
@@ -423,10 +430,10 @@
 </div>
 
 <div class="qa">
-  <div class="q">例 3-4　<span class="mono">int a = 0x80000000; int b = a / -1;</span> 会发生什么？</div>
-  <p><b>分三层答，别答成"结果是 0x80000000"</b>：<br>
+  <div class="q">例 3-4　在 32 位补码 <span class="mono">int</span> 下，<span class="mono">int a = INT_MIN; int b = a / -1;</span> 会发生什么？</div>
+  <p><span class="mono">INT_MIN</span> 来自 <span class="mono">&lt;limits.h&gt;</span>。若用 <span class="mono">0x80000000</span> 初始化，32 位 <span class="mono">int</span> 下该常量是 <span class="mono">unsigned int</span>，C11/C17 的超范围转换可给出实现定义的结果或引发实现定义的信号。<br>
   ① <b>C 语言层面</b>：<span class="mono">INT_MIN / -1</span> 的数学结果 2<sup>31</sup> 无法用 int 表示，属<b>未定义行为</b>，标准不给结果；<br>
-  ② <b>真执行了 x86 <span class="mono">idiv</span> 时</b>：商溢出，CPU 触发 <b>#DE 除法异常</b>（Linux 上表现为 SIGFPE 崩溃），<b>不会正常返回一个 0x80000000 的商</b>；<br>
+  ② <b>真执行了以该值为被除数、−1 为除数的 32 位 <span class="mono">idiv</span> 时</b>：商溢出，CPU 触发 <b>#DE 除法异常</b>（Linux 上表现为 SIGFPE 崩溃），<b>不会正常返回一个 0x80000000 的商</b>；<br>
   ③ <b>编译器可能常量折叠或提前优化</b>，所以这段 C 并不保证一定生成 idiv、更不保证一定崩。<br>
   <b>可答的结论</b>：最小值除以 −1 是唯一会"商溢出"的整除，属 UB；考试写"x86 上用 idiv 会触发除法溢出异常"即可，别写"结果仍是 0x80000000"。</p>
 </div>
@@ -438,7 +445,7 @@
   <li><b>尾数加减</b>：定点加减，保留 <b>保护位 guard、舍入位 round、粘位 sticky</b> 三附加位。</li>
   <li><b>规格化</b>：左规（结果 0.0…1× 形式时左移、阶减）或右规（尾数溢出 1x.xx 时右移一位、阶加 1）。</li>
   <li><b>舍入</b>：IEEE 754 默认<b>就近舍入到偶数</b>（还有朝 0、朝 +∞、朝 −∞ 三种）。</li>
-  <li><b>判溢出</b>：阶码超上限 → ±∞（溢出）；阶码超下限 → 非规格化数或 0（下溢）。</li>
+  <li><b>判溢出</b>：上溢结果取决于舍入方向，就近舍入得到带符号无穷，向零舍入得到同号最大有限值。微小的结果可能舍入为非规格化数或 0；默认异常标志行为中，结果微小且不精确才置下溢标志。</li>
 </ol>
 <p>乘除：<b>尾数相乘除、阶码相加减</b>，再规格化 + 舍入 + 判溢出。</p>
 
@@ -461,9 +468,9 @@
 <div class="qa">
   <div class="q">例 3-8　编译器怎样把 <span class="mono">x / 4</span> 和 <span class="mono">x / 4U</span> 编成移位？</div>
   <p><span class="mono">unsigned</span>：直接 <span class="mono">shrl $2, %eax</span>，因为逻辑右移就是整除。<br>
-  <span class="mono">int</span>：不能直接算术右移（负数 −1>>2 = −1，而 −1/4 应为 0，C 要求<b>朝零舍入</b>），所以编译器生成<br>
+  <span class="mono">int</span>：不能直接算术右移（负数 −1>>2 = −1，而 −1/4 应为 0，C 要求<b>向零截断</b>），一种可用的 IA-32 指令序列是<br>
   <span class="mono">leal 3(%eax), %edx</span> ／ <span class="mono">testl %eax, %eax</span> ／ <span class="mono">cmovs %edx, %eax</span> ／ <span class="mono">sarl $2, %eax</span><br>
-  即"<b>负数先加 3 再算术右移</b>"，等价于 <span class="mono">(x + (x&gt;&gt;31 &amp; 3)) &gt;&gt; 2</span>。<b>考点：带符号除法不能用一次移位搞定，必须先做偏置修正。</b></p>
+  即"<b>负数先加 3 再算术右移</b>"，等价于 <span class="mono">(x + (x&gt;&gt;31 &amp; 3)) &gt;&gt; 2</span>。这个位运算等式采用 32 位补码和算术右移。对可为负的 x，这一步偏置将向负无穷取整改为向零截断。</p>
 </div>
 
 <div class="box key">
@@ -523,7 +530,7 @@
 </div>
 
 <h3 class="sub">4.4 机器指令格式与指令分类</h3>
-<p>IA-32 变长指令：<span class="mono">[前缀] 操作码(1~2B) [ModR/M] [SIB] [位移] [立即数]</span>。<span class="mono">ModR/M</span> 的 mod 字段决定"寄存器还是内存"、r/m 指定寄存器号或基址；<b>8 位还是 32 位操作由操作码最低位（w 位）决定</b>，x86-64 里改用 <span class="mono">REX.W</span> 前缀位——<b>w 不在 ModR/M 里</b>，别记串。</p>
+<p>IA-32 传统变长编码：<span class="mono">[前缀] 操作码(1~3B) [ModR/M] [SIB] [位移] [立即数]</span>。<span class="mono">ModR/M</span> 的 mod 字段区分寄存器与内存，r/m 参与选寄存器或寻址形式。部分操作码的低位 <b>w</b> 区分字节与非字节形式；非字节宽度还取决于操作数大小属性（如默认 32 位与 <span class="mono">0x66</span> 切换至 16 位）。x86-64 的 <span class="mono">REX.W</span> 对适用指令选择 64 位操作数。</p>
 <table>
   <tr><th style="width:16%">类别</th><th>代表指令</th><th style="width:30%">要点</th></tr>
   <tr><td>传送</td><td><span class="mono">MOV MOVSX MOVZX XCHG PUSH POP LEA</span></td><td>MOV 不能内存到内存；<b>符号扩展是 MOVSX、零扩展是 MOVZX</b>（AT&amp;T 写作 <span class="mono">movsbl/movzbl</span>，后面的 b/w/l 才是宽度）；LEA 只算地址不访问内存。<b>别写成 MOVS</b>——<span class="mono">MOVS</span> 本身是串传送指令</td></tr>
@@ -532,7 +539,7 @@
   <tr><td>控制转移</td><td><span class="mono">JMP Jcc SETcc CALL RET LOOP</span></td><td>Jcc 靠条件码；<b>jbe 用于无符号、jle 用于带符号</b></td></tr>
   <tr><td>浮点 / SIMD</td><td><span class="mono">FLD FILD FST FADD FMUL FDIV</span>；<span class="mono">movss/addps</span></td><td>x87 用栈式寄存器 ST(0)~ST(7)，P 后缀表示"操作后弹出"；SSE 用 XMM 寄存器做并行</td></tr>
 </table>
-<p><b>栈</b>：<span class="mono">push</span> 先 <span class="mono">esp−4</span> 再写，<span class="mono">pop</span> 先读再 <span class="mono">esp+4</span>；<b>x86 的栈向低地址增长</b>。</p>
+<p><b>栈</b>：IA-32 的 <span class="mono">pushl</span> 先将 ESP 减 4 再写，<span class="mono">popl</span> 先读再将 ESP 加 4；增减量取决于操作数大小。<b>x86 的栈向低地址增长</b>。</p>
 
 <div class="qa">
   <div class="q">例 4-2　<span class="mono">int x=0xF0; salw $2, %ax</span> 与 <span class="mono">sarw $1, %ax</span> 后 AX 的值（假设 AX 初值 0x00F0）。</div>
@@ -550,13 +557,13 @@
 <span class="mono">int sum(int a[], unsigned len) { int i, s = 0; for (i = 0; i &lt;= len - 1; i++) s += a[i]; return s; }</span><br>
 循环条件编译成：<span class="mono">cmpl %edx, %eax</span>（比较 i 与 len−1）→ <span class="mono">jbe .Lloop</span>（<b>无符号</b>小于等于则继续）。
 </div>
-<p><b>推理链</b>：传 <span class="mono">len = 0</span> → <span class="mono">len−1</span> 在无符号下溢成 <span class="mono">0xFFFFFFFF</span> → 比较时 <span class="mono">i</span> 也被转成无符号，<span class="mono">i ≤ 0xFFFFFFFF</span> 恒成立 → 循环一直往后读越界地址（严格说 <span class="mono">i</span> 是有符号 int，<span class="mono">i++</span> 越过 INT_MAX 已是 UB；上面是"常见 x86 回绕实现下"的实际行为）。<b>典型情形</b>是踩到未映射页触发段错误，也可能先把内存里的脏数据默默算进结果，具体看地址落在哪——别写成"必然崩"。
-<b>若把形参改成 int len</b>：编译器改用带符号的 <span class="mono">jle</span>，<span class="mono">len−1 = −1</span>，<span class="mono">0 ≤ −1</span> 为假 → 一次都不进循环，行为正确。<b>结论：一个 unsigned 关键字，把"空数组"变成了"越界读"。</b></p>
+<p><b>推理链</b>：传 <span class="mono">len = 0</span> → <span class="mono">len−1</span> 在无符号下溢成 <span class="mono">0xFFFFFFFF</span> → 比较时 <span class="mono">i</span> 也被转成无符号，<span class="mono">i ≤ 0xFFFFFFFF</span> 恒成立 → 空输入仍进入循环。<b>边界</b>：首次访问超出实际数组边界时，C 行为就已未定义；有符号索引和累加器也各有溢出风险。
+<b>若仅考察空输入</b>，把形参改成 <span class="mono">int len</span> 后，比较变为带符号，<span class="mono">0 ≤ −1</span> 为假。通用修法是直接比较 <span class="mono">i &lt; len</span>，见例 4-4。</p>
 
 <div class="qa">
   <div class="q">例 4-4　若把循环写成 <span class="mono">for (i = 0; i &lt; len; i++)</span>，还有这个 bug 吗？</div>
   <p>没有了 —— <span class="mono">len=0</span> 时 <span class="mono">0 &lt; 0</span> 为假，循环 0 次。所以<b>倒计数到 0 的写法（i &lt;= len−1、i−− 到 &gt;=0）都是无符号雷区</b>，标准做法是 <span class="mono">i &lt; len</span>。<br>
-  <b>但它只修好了 len=0 这一种</b>：若 <span class="mono">len</span> 是 unsigned 而 <span class="mono">i</span> 仍是 <span class="mono">int</span>，当 len 超过 INT_MAX 时，<span class="mono">i++</span> 会在 i=INT_MAX 处有符号溢出（UB）。<b>索引类型应与长度类型匹配</b>（都用 <span class="mono">unsigned</span> / <span class="mono">size_t</span>），这才是完整的修法。</p>
+  <b>但它只修好了 len=0 这一种</b>：若 <span class="mono">len</span> 是 unsigned 而 <span class="mono">i</span> 仍是 <span class="mono">int</span>，当 len 超过 INT_MAX 时，<span class="mono">i++</span> 会在 i=INT_MAX 处有符号溢出（UB）。<b>防御</b>：索引和长度采用相同的无符号类型（如 <span class="mono">size_t</span>），同时确保 <span class="mono">len</span> 不超过实际元素数，并检查累加是否超出返回类型的范围。</p>
 </div>
 
 <div class="qa">
@@ -582,7 +589,7 @@
 .done: popl %ebx　　　 ；恢复被调用者保存的 ebx<br>
   leave　　　　　　　　；= movl %ebp,%esp + popl %ebp<br>
   ret</p>
-  <p><b>看点</b>：① <span class="mono">(%ebx,%edx,4)</span> 就是比例变址寻址，4 是 int 的元素长度；② <span class="mono">xorl %eax,%eax</span> 是清零惯用法；③ 用 <span class="mono">jle</span> 还是 <span class="mono">jbe</span>，取决于 len 的声明类型——一句话决定程序是"正常退出"还是"越界读"。<br>
+  <p><b>看点</b>：① <span class="mono">(%ebx,%edx,4)</span> 就是比例变址寻址，4 是 int 的元素长度；② <span class="mono">xorl %eax,%eax</span> 是清零惯用法；③ 对本段的 <span class="mono">len − i</span>，带符号用 <span class="mono">jle</span> 退出，无符号可用 <span class="mono">jbe</span> 退出，两者在 <span class="mono">len=0</span> 时都直接退出。原版越界来自 <span class="mono">len−1</span> 回绕。<br>
   <b>最容易漏的一条（考卷上常设的坑）</b>：栈里还压着旧 EBP，<b><span class="mono">popl %ebx</span> 之后栈顶是旧 EBP，不是返回地址</b>。只写 <span class="mono">popl %ebx; ret</span>，<span class="mono">ret</span> 就把旧 EBP 当返回地址弹进 EIP，程序直接飞掉。收尾必须补 <span class="mono">leave</span>（或 <span class="mono">movl %ebp,%esp; popl %ebp</span>）再 <span class="mono">ret</span>。<br>
   <b>还要注意</b>：这段是 <span class="mono">i &lt; len</span> 的<b>带符号</b>版本（<span class="mono">jle</span> 退出），和 4.5 里 <span class="mono">unsigned len + i &lt;= len−1</span> 那版<b>不是同一段代码</b>，别当成等价翻译对答案。</p>
 </div>
@@ -599,7 +606,7 @@
 </div>
 
 <h3 class="sub">5.1 过程调用的栈帧（本章第一重点）</h3>
-<p>IA-32 下参数<b>通过栈</b>传递，栈从高地址向低地址增长。一次调用后栈帧自高到低依次是：</p>
+<p>以下采用 <b>i386 System V 的栈传参约定</b>和带 EBP 帧指针的典型函数。栈帧自高地址向低地址排列：</p>
 <p style="text-align:center">
 <b>调用者的栈帧</b> → <b>入口参数（第 n 个 … 第 1 个）</b> → <b>返回地址</b> → <b>旧 EBP</b>（← EBP 指向这里） → <b>局部变量 / 保存的寄存器</b> → <b>ESP</b>
 </p>
@@ -608,8 +615,8 @@
   <tr><td>调用者准备参数</td><td><span class="mono">push 参数n … push 参数1</span>（<b>从右往左压</b>，保证第 1 个参数在最低地址）</td></tr>
   <tr><td>调用</td><td><span class="mono">call 目标</span> = <span class="mono">push 返回地址</span> + <span class="mono">jmp</span></td></tr>
   <tr><td>被调用者建帧</td><td><span class="mono">push %ebp</span> → <span class="mono">mov %esp,%ebp</span> → <span class="mono">sub $N,%esp</span>（分配局部变量）</td></tr>
-  <tr><td>取参数</td><td><span class="mono">8(%ebp)</span> 是第 1 个参数，<span class="mono">12(%ebp)</span> 是第 2 个；<b>局部变量从哪开始不固定</b>（常见 <span class="mono">−4(%ebp)</span> 往下，也可能是保存的 EBX/ESI 或填充）</td></tr>
-  <tr><td>返回</td><td>结果放 <span class="mono">%eax</span> → <span class="mono">mov %ebp,%esp</span> → <span class="mono">pop %ebp</span> → <span class="mono">ret</span>（弹返回地址）</td></tr>
+  <tr><td>取参数</td><td><span class="mono">8(%ebp)</span> 是第 1 个参数，第 1 个参数只占 4 字节时，第 2 个通常在 <span class="mono">12(%ebp)</span>；<b>局部变量从哪开始不固定</b>（常见 <span class="mono">−4(%ebp)</span> 往下，也可能是保存的 EBX/ESI 或填充）</td></tr>
+  <tr><td>返回</td><td><span class="mono">int</span> 结果放 <span class="mono">%eax</span>（常规浮点结果在 <span class="mono">ST(0)</span>）→ <span class="mono">mov %ebp,%esp</span> → <span class="mono">pop %ebp</span> → <span class="mono">ret</span>（弹返回地址）</td></tr>
 </table>
 <div class="box key">
   <div class="t">寄存器保存约定（i386 System V ABI）</div>
@@ -640,9 +647,9 @@
 <h3 class="sub">5.2 选择与循环的机器级表示</h3>
 <ul>
   <li><b>if-else</b>：<span class="mono">cmp/test</span> + 反向条件跳转跳过 then 分支；<span class="mono">?:</span> 常编译成 <span class="mono">cmov</span>（条件传送，避免分支预测失败）。</li>
-  <li><b>do-while</b>：先执行后判断，循环体在标号前、条件在末尾 —— 是三种循环里最容易识别的一种。</li>
+  <li><b>do-while</b>：先执行后判断，回跳标号在循环体入口、条件在末尾 —— 是三种循环里最容易识别的一种。</li>
   <li><b>while</b>：<span class="mono">jmp 到条件</span> → 循环体 → 条件成立再 <span class="mono">jmp</span> 回循环体（"跳到中间"结构）。</li>
-  <li><b>for</b>：等价于"初始化 + while"，与 while 的汇编几乎一致。</li>
+  <li><b>for</b>：可改写为初始化加条件循环；原 <span class="mono">continue</span> 路径应先执行迭代表达式，再检查条件。</li>
   <li><b>switch</b>：case 值密集时编译器生成<b>跳转表</b>（<span class="mono">.rodata</span> 里一张地址数组），<span class="mono">jmp *.Ltable(,%eax,4)</span>；case 稀疏时退化为比较链。<b>这是"分支 = 查表"的经典考点。</b></li>
 </ul>
 
@@ -672,25 +679,24 @@
 <table>
   <tr><th style="width:24%">防护手段</th><th>原理</th></tr>
   <tr><td>栈保护（canary）</td><td>在返回地址前放一个随机哨兵值，函数返回前检查是否被改，改了就叫 <span class="mono">stack smashing detected</span> 并终止</td></tr>
-  <tr><td>地址空间随机化（ASLR）</td><td>栈、堆、库的基址每次运行随机，攻击者算不出跳转目标</td></tr>
-  <tr><td>不可执行栈（NX / DEP）</td><td>栈和堆标记为不可执行，注入的代码无法运行</td></tr>
-  <tr><td>安全函数与边界检查</td><td>用 <span class="mono">fgets/strncpy/snprintf</span> 替代危险函数；编译器插桩检查</td></tr>
+  <tr><td>地址空间随机化（ASLR）</td><td>随机化适用内存映射的基址，降低地址可预测性；多次运行仍可能取到相同地址</td></tr>
+  <tr><td>不可执行栈（NX / DEP）</td><td>按页控制执行权限，标为不可执行的栈页或堆页不能取指执行</td></tr>
+  <tr><td>安全函数与边界检查</td><td>使用带长度参数的函数，同时检查源的可读长度、目标容量与终止符；编译器插桩可辅助发现越界</td></tr>
 </table>
 
 <div class="qa">
-  <div class="q">例 5-6　<span class="mono">char buf[8]; gets(buf);</span> 在输入 20 个字符后，栈上发生了什么？</div>
-  <p><b>先算准字节数</b>：<span class="mono">gets</span> 除 20 个字符外还要追加一个 <span class="mono">'\0'</span>，实际写入 <b>20 + 1 = 21 字节</b>，超出 8 字节缓冲区 <b>13 字节</b>（12 个输入字符 + 1 个终止符）。<br>
-  <b>覆盖顺序要加限定</b>：<b>典型</b>栈布局下是"缓冲区 → 其他局部变量/填充/保存的寄存器 → 旧 EBP → 返回地址"，但<b>具体先压到谁取决于编译器排版、填充、是否开栈保护</b>，不能保证一定按这个顺序、更不能保证一定改到返回地址。答题写"先溢出到相邻栈空间，最终可能改写旧 EBP 与返回地址"最稳。<br>
-  函数 <span class="mono">ret</span> 时若返回地址已被改写，就跳到攻击者指定的地址——若输入精心构造，可跳到注入代码或 <span class="mono">system</span>。<b>采分点是"字节数算对 + 覆盖方向说清 + 承认取决于布局"。</b></p>
+  <div class="q">例 5-6　<span class="mono">char buf[8]; gets(buf);</span> 读取 20 字节的一行输入（换行符另计），需要多少字节？</div>
+  <p><b>容量</b>：20 个输入字节和终止符共需 <b>21 字节</b>，比目标容量多 <b>13 字节</b>。首次越界写即产生 C 未定义行为，后续栈状态和程序结果无保证。<br>
+  <b>防御</b>：<span class="mono">gets</span> 已从 C11 移除。可用 <span class="mono">fgets(buf, sizeof buf, stdin)</span> 限制写入，检查返回值，并按需要处理未读完的行。</p>
 </div>
 
 <div class="box key">
   <div class="t">读栈帧的四步法（考题通用套路）</div>
   <ol>
     <li><b>认建帧</b>：<span class="mono">push %ebp</span> + <span class="mono">mov %esp,%ebp</span> 之后，<span class="mono">0(%ebp)</span> 一定是旧 EBP、<span class="mono">4(%ebp)</span> 一定是返回地址。</li>
-    <li><b>数参数</b>：从 <span class="mono">8(%ebp)</span> 往上，4 字节一个；参数顺序与压栈顺序相反，所以 <span class="mono">8(%ebp)</span> 是第 1 个。</li>
-    <li><b>算局部</b>：<span class="mono">sub $N,%esp</span> 的 N 就是局部区大小；具体哪个变量在哪个偏移，要看编译器，不一定 −4 开始。</li>
-    <li><b>查收尾</b>：正常是 <span class="mono">leave</span> + <span class="mono">ret</span>；若被调用者动过 EBX/ESI/EDI，必须先 <span class="mono">pop</span> 恢复，再 <span class="mono">leave</span>，顺序错了就跳到旧 EBP 上（见例 4-6）。</li>
+    <li><b>数参数</b>：从 <span class="mono">8(%ebp)</span> 的第 1 个参数开始，按 ABI 的参数大小与对齐推算后续偏移。<span class="mono">double</span> 或结构体可占多个 4 字节槽。</li>
+    <li><b>算局部</b>：<span class="mono">sub $N,%esp</span> 预留 N 字节，可含局部量、填充和出参空间。变量偏移以实际指令为准。</li>
+    <li><b>查收尾</b>：正常是 <span class="mono">leave</span> + <span class="mono">ret</span>；若被调用者改过 EBX/ESI/EDI，应从各自的保存位置恢复（可用 <span class="mono">pop</span> 或 <span class="mono">mov</span>），且 <span class="mono">ret</span> 执行前栈顶应为正确的返回地址（见例 4-6）。</li>
   </ol>
 </div>
 
@@ -713,8 +719,8 @@
 <h3 class="sub">6.2 三种目标文件与 ELF 结构</h3>
 <table>
   <tr><th style="width:22%">类型</th><th>说明</th></tr>
-  <tr><td>可重定位目标文件 <span class="mono">.o</span></td><td>代码和数据可与其他 .o 合并，地址尚未确定（从 0 开始）</td></tr>
-  <tr><td>可执行目标文件 <span class="mono">a.out</span></td><td>可直接加载运行，地址已确定</td></tr>
+  <tr><td>可重定位目标文件 <span class="mono">.o</span></td><td>代码和数据可与其他 .o 合并，普通已定义符号的值通常为所在节内的偏移</td></tr>
+  <tr><td>可执行目标文件 <span class="mono">a.out</span></td><td>可加载运行，常规 ET_EXEC 使用链接时地址，PIE 的实际地址取决于装载基址</td></tr>
   <tr><td>共享目标文件 <span class="mono">.so</span></td><td>动态链接用，可被加载到任意地址</td></tr>
 </table>
 <p>ELF 可重定位文件的组成：<b>ELF 头</b>（开头 16 字节是 <span class="mono">e_ident</span>：魔数、字长、字节序、版本、ABI；之后才是入口地址、<b>节头表偏移</b>等字段——ELF32 头共 52 字节、ELF64 头共 64 字节）→ <b>节头表</b> → 各节。<b>注意</b>：这是逻辑结构，<b>不是文件里的固定排列顺序</b>——节头表到底放在文件哪一段，由 ELF 头里记的偏移决定，不同编译器可以排得不一样。</p>
@@ -732,14 +738,13 @@
 <p><b>符号分类</b>：全局符号（本模块定义、可被其他模块引用）、外部符号（本模块引用、别处定义）、局部符号（<span class="mono">static</span>，只在本模块可见）。</p>
 <div class="box key">
   <div class="t">强符号 vs 弱符号 + 三条解析规则</div>
-  <b>强符号</b>：函数名、已初始化的全局变量。<b>弱符号</b>分两种，考试最爱混：<br>
-  ① <b>COMMON（暂定定义 / tentative definition）</b>：文件作用域的 <span class="mono">int x;</span>，<b>未初始化</b>。传统 GCC 用 <span class="mono">-fcommon</span> 时它进 COMMON 段，可以参与合并，<b>按"占用空间最大的那个"挑</b>；<br>
-  ② <b>真正的 ELF 弱符号</b>：源码里用 <span class="mono">__attribute__((weak))</span> 之类的写法，符号表里是 <span class="mono">STB_WEAK</span>。<br>
-  <b>COMMON ≠ STB_WEAK</b>，"选最大"只适用于 COMMON 合并规则，别推广到所有弱符号。<br>
-  规则 1：<b>不允许多个同名强符号</b> → 链接报 <span class="mono">multiple definition</span>。<br>
-  规则 2：一强多弱 → <b>选强符号</b>，弱符号被忽略（类型/大小不同也不报错，等着运行时炸）。<br>
-  规则 3：全是弱符号 → <b>多个 COMMON 合并时取占用空间最大的那个</b>；若都是 <span class="mono">STB_WEAK</span>，链接器任选一个，<b>不保证挑最大的</b>，行为别当规则背。<br>
-  <b>前提必须写</b>：<b>GCC 10 起默认 <span class="mono">-fno-common</span></b>，此时两个文件各写一个 <span class="mono">int x;</span> 也会报多重定义。答题时先问"编的时候有没有 <span class="mono">-fcommon</span>"。
+  <b>普通全局定义（强符号）</b>：如普通的外部函数定义和带初始化器的外部变量定义。<br>
+  <b>COMMON</b>：文件作用域的暂定定义 <span class="mono">int x;</span> 在 <span class="mono">-fcommon</span> 下使用特殊节索引 <span class="mono">SHN_COMMON</span>，输入文件里尚未分配普通节。<br>
+  <b>ELF 弱定义</b>：例如 <span class="mono">__attribute__((weak))</span> 生成绑定属性 <span class="mono">STB_WEAK</span> 的定义。<br>
+  规则 1：同名普通全局定义有多个时，常规链接报 <span class="mono">multiple definition</span>。<br>
+  规则 2：同名定义的优先级为 <b>普通全局定义 &gt; COMMON &gt; STB_WEAK</b>。大小或对齐差异可能得到诊断。<br>
+  规则 3：多个同名 COMMON 合并时取最大大小并满足最严格对齐；多个弱定义的选择由链接器决定，大小没有优先权。<br>
+  <b>GCC 10 起默认 <span class="mono">-fno-common</span></b>。此时暂定定义通常在 <span class="mono">.bss</span> 中生成普通全局定义，两个文件各写一个 <span class="mono">int x;</span> 会报多重定义。
 </div>
 
 <div class="qa">
@@ -750,7 +755,7 @@
 
 <div class="qa">
   <div class="q">例 6-2　<span class="mono">main.c</span> 用 <span class="mono">void swap();</span> 声明却调用 <span class="mono">swap(&amp;a,&amp;b)</span>，<span class="mono">swap.c</span> 定义成 <span class="mono">double swap(int a,int b)</span>，会怎样？</div>
-  <p><b>链接通过，运行错乱</b>。链接器只看名字不看类型（C 没有名字修饰），<b>参数类型、返回值类型全对不上</b>（本题两边碰巧都传 2 个参数，所以个数对上了，换成个数不同的版本一样能链、一样会错）：实参按地址压栈，被调用者却按值取，返回值类型也不匹配。<b>结论：跨模块声明必须与定义一致，最好放头文件。</b></p>
+  <p><b>C17 及以前</b>，这里的空参数列表未提供参数原型。常规 ELF 链接可能按名称解析成功，但实参与形参、声明与定义的返回类型均不兼容，调用的 C 行为未定义。LTO 也可能诊断类型不匹配。<b>C23</b> 中 <span class="mono">void swap();</span> 表示零参数，传两个实参违反约束，编译器必须诊断。跨模块应共用与定义一致的头文件原型。</p>
 </div>
 
 <h3 class="sub">6.4 重定位</h3>
@@ -762,15 +767,15 @@
 </table>
 <p><b>算例（要算到底，别停在公式）</b>：<span class="mono">call</span> 指令在 <span class="mono">0x8048383</span>（<b>5 字节：1 字节 E8 + 4 字节 rel32</b>），目标是 <span class="mono">0x80483b4</span>。<br>
   · <b>直接算</b>：下一条指令地址 = 0x8048383 + 5 = <span class="mono">0x8048388</span>；<span class="mono">call</span> 用的是"从下一条指令算起"的相对量 → <span class="mono">0x80483b4 − 0x8048388</span> = <span class="ans">0x2C</span>。<br>
-  · <b>按重定位公式算</b>：P = 被改写字段的地址 = <span class="mono">0x8048384</span>（<b>不是 0x8048383</b>，要跳过 1 字节操作码），A = <b>−4</b>（链接器约定的加数，因为 CPU 是用"字段地址 + 4"当下一条指令的），S = 0x80483b4，于是 S + A − P = 0x80483b4 − 4 − 0x8048384 = <span class="ans">0x2C</span>。<br>
+  · <b>按重定位公式算</b>：P = 被改写字段的地址 = <span class="mono">0x8048384</span>（<b>不是 0x8048383</b>，要跳过 1 字节操作码），A = <b>−4</b>（汇编器写入输入 .o 的 rel32 字段，i386 REL 重定位由该字段读出隐式加数；−4 补偿下一条指令地址 P+4），S = 0x80483b4，于是 S + A − P = 0x80483b4 − 4 − 0x8048384 = <span class="ans">0x2C</span>。<br>
   <b>两条路必须同答案</b>。漏掉 A=−4 就会算成 0x30；把 P 当成指令地址就会算成 0x2D。<b>答题请把 0x0000002C 这个数写出来，只列公式拿不到全分。</b></p>
 
 <h3 class="sub">6.5 静态库、共享库与 PIC</h3>
 <ul>
   <li><b>静态库 <span class="mono">.a</span></b>：<span class="mono">ar rcs libx.a a.o b.o</span>；链接时<b>只把用到的 .o 抽出来</b>拷进可执行文件，所以体积大。<b>但"部署无依赖"是错的</b>——链了某个 <span class="mono">.a</span> 之后，只要没用 <span class="mono">-static</span> 全静态链接，程序照样要依赖动态 libc 或其他共享库，只是不依赖那个 <span class="mono">.a</span> 本身。要说准确，应写"不再需要这个静态库文件"。</li>
   <li><b>链接顺序</b>：链接器<b>从左到右单遍扫描</b>命令行上的文件，遇到库时只解决"当前未定义"的符号。所以<b>被依赖的库要放在后面</b>：<span class="mono">gcc main.o -lmy -lc</span>；循环依赖用 <span class="mono">--start-group ... --end-group</span>。</li>
-  <li><b>共享库 <span class="mono">.so</span></b>：<span class="mono">gcc -shared -fPIC -o libx.so a.o</span>；两种用法——<b>加载时动态链接</b>（<span class="mono">.interp</span> 段指明 <span class="mono">ld-linux.so</span>，启动时由动态链接器装载）与<b>运行时动态链接</b>（<span class="mono">dlopen/dlsym/dlclose</span>）。</li>
-  <li><b>PIC 位置无关代码</b>：模块内部调用/跳转用相对寻址（天然与位置无关）；访问全局变量通常走 <b>GOT</b>（全局偏移表；模块内私有 / 隐藏符号可以直接相对寻址，不经 GOT）；跨模块调用走 <b>PLT</b>（过程链接表）。<b>PLT 不一定是延迟绑定</b>：开了 <span class="mono">-Wl,-z,now</span>（或 <span class="mono">LD_BIND_NOW</span>）就是<b>立即绑定</b>，启动时把所有地址一次解析完；常见的默认行为才是首次调用时解析并回填 GOT（lazy binding）。</li>
+  <li><b>共享库 <span class="mono">.so</span></b>：先以 <span class="mono">gcc -fPIC -c a.c -o a.o</span> 生成 PIC，再用 <span class="mono">gcc -shared -o libx.so a.o</span> 链接；两种用法——<b>加载时动态链接</b>（可执行文件的 <span class="mono">PT_INTERP</span> 指明动态链接器，启动时由它装载依赖库）与<b>运行时动态链接</b>（<span class="mono">dlopen/dlsym/dlclose</span>）。</li>
+  <li><b>PIC 位置无关代码</b>：模块内部调用/跳转用相对寻址（天然与位置无关）；访问全局变量通常走 <b>GOT</b>（全局偏移表；模块内私有 / 隐藏符号可以直接相对寻址，不经 GOT）；跨模块调用走 <b>PLT</b>（过程链接表）。<b>PLT 不一定是延迟绑定</b>：开了 <span class="mono">-Wl,-z,now</span>（或 <span class="mono">LD_BIND_NOW</span>）就是<b>立即绑定</b>，在相应对象装载时解析原本可延迟的绑定；之后 <span class="mono">dlopen</span> 的对象在各自装载时处理。采用延迟绑定时，则在首次调用时解析并回填 GOT。</li>
 </ul>
 
 <div class="qa">
@@ -779,15 +784,15 @@
 </div>
 
 <div class="qa">
-  <div class="q">例 6-4　为什么说"静态库会让可执行文件变大，共享库不会"？</div>
-  <p>静态库是<b>复制</b>：用到哪个 .o 就把它的代码/数据拷进 a.out。共享库是<b>引用</b>：a.out 里只留符号名和 PLT/GOT 表项，真正的代码在 <span class="mono">libx.so</span> 里，运行时由动态链接器映射进同一份物理内存，多个进程还能共享。</p>
+  <div class="q">例 6-4　静态库与共享库怎样影响可执行文件大小？</div>
+  <p><b>静态链接</b>从库中抽取所需 .o，将选中的代码和数据放入可执行文件。<b>动态链接</b>将库的实现留在 <span class="mono">libx.so</span>，可执行文件仍含依赖、重定位等元数据，因此也会有体积开销。多个进程可共享库的干净文件映射页，可写数据通常按进程私有。</p>
 </div>
 
 <div class="foot">计算机系统基础 · 06 第 7 章 · 作业：课件未单列作业页，重点做 P50–P57 强弱符号判断题与 P77–P83 重定位算例</div>
 </div>
 
 <!-- ============ 07 速记与作业 ============ -->
-<div class="page">
+<div class="page review">
 <h2 class="sec"><span class="idx">07</span>速记表与作业清单</h2>
 
 <h3 class="sub">7.1 六章作业题号（照这个顺序刷）</h3>
@@ -806,28 +811,28 @@
   <tr><th style="width:34%">考点</th><th>一句话记法</th></tr>
   <tr><td>补码定义</td><td>[X]<sub>补</sub> = 2<sup>n</sup> + X (mod 2<sup>n</sup>)；n 位范围 −2<sup>n−1</sup> ~ 2<sup>n−1</sup>−1</td></tr>
   <tr><td>移码</td><td>教科书移码 = 补码符号位取反 = X + 2<sup>n−1</sup>；<b>IEEE 754 阶码是另一套偏置（127/1023），不能套符号位取反</b></td></tr>
-  <tr><td>IEEE 754</td><td>float 1+8+23，偏置 <b>127</b>；double 1+11+52，偏置 <b>1023</b>；值 = (−1)<sup>S</sup>×1.M×2<sup>E−偏置</sup>；E 全 0 → 0 / 非规格化，E 全 1 → ±∞ / NaN</td></tr>
-  <tr><td>溢出</td><td>无符号看 <b>CF</b>；带符号看 <b>OF</b> = C<sub>n</sub>⊕C<sub>n−1</sub></td></tr>
+  <tr><td>IEEE 754</td><td>float 1+8+23，偏置 <b>127</b>；double 1+11+52，偏置 <b>1023</b>；规格化值 = (−1)<sup>S</sup>×1.M×2<sup>E−偏置</sup>；E 全 0 时用 (−1)<sup>S</sup>×0.M×2<sup>1−偏置</sup>（含带符号零）；E 全 1 → ±∞ / NaN</td></tr>
+  <tr><td>溢出</td><td>加减法：无符号看 <b>CF</b>；带符号看 <b>OF</b> = C<sub>n</sub>⊕C<sub>n−1</sub></td></tr>
   <tr><td>比大小</td><td>&lt; ：无符号 <b>CF</b>（<span class="mono">jb</span>）／带符号 <b>SF⊕OF</b>（<span class="mono">jl</span>）；≤ ：再<b>并上 ZF</b>（<span class="mono">jbe</span> = CF∨ZF，<span class="mono">jle</span> = ZF∨(SF⊕OF)）</td></tr>
   <tr><td>地址公式</td><td><span class="mono">a[i]</span> = 首址 + i×size；<span class="mono">b[i][j]</span> = 首址 + (i×列数+j)×size</td></tr>
-  <tr><td>栈帧</td><td><span class="mono">8(%ebp)</span> 起是第 1 个参数，<span class="mono">4(%ebp)</span> 是返回地址；局部区<b>常见</b>从 <span class="mono">−4(%ebp)</span> 往下，但具体偏移看编译器（也可能是保存的寄存器或填充）</td></tr>
+  <tr><td>栈帧</td><td>按 i386 栈传参约定建立典型 EBP 帧后，<span class="mono">8(%ebp)</span> 起是第 1 个参数，<span class="mono">4(%ebp)</span> 是返回地址；局部区<b>常见</b>从 <span class="mono">−4(%ebp)</span> 往下，但具体偏移看编译器（也可能是保存的寄存器或填充）</td></tr>
   <tr><td>对齐</td><td>成员偏移满足<b>该成员的对齐要求</b>；结构体总大小满足<b>结构体自身的对齐要求</b>（大小 ≠ 对齐要求，别混）</td></tr>
-  <tr><td>强弱符号</td><td>强 = 已初始化全局变量 / 函数；未初始化的 <span class="mono">int x;</span> 是 <b>COMMON（暂定定义）</b>，不是 <span class="mono">STB_WEAK</span>；多重强符号报错，一强多弱选强，全 COMMON 选最大。<b>GCC 10 起默认 <span class="mono">-fno-common</span>，要问编译选项</b></td></tr>
-  <tr><td>重定位</td><td>R_386_32 写绝对地址；R_386_PC32 写相对偏移</td></tr>
+  <tr><td>强弱符号</td><td><span class="mono">int x;</span> 是暂定定义：<span class="mono">-fcommon</span> 下生成 COMMON，GCC 10 起默认的 <span class="mono">-fno-common</span> 下通常生成 <span class="mono">.bss</span> 普通全局定义。解析优先级：普通全局定义 &gt; COMMON &gt; <span class="mono">STB_WEAK</span>。多个普通全局定义报错；同名 COMMON 取最大大小与最严格对齐。</td></tr>
+  <tr><td>重定位</td><td>R_386_32 写 S+A；R_386_PC32 写 S+A−P；i386 REL 的 A 从输入重定位字段读出</td></tr>
   <tr><td>CPU 时间</td><td>CPU 时间 = 指令数 × CPI ÷ 主频；MIPS = 主频 ÷ (CPI × 10<sup>6</sup>)</td></tr>
 </table>
 
 <h3 class="sub">7.3 十二个高频易错点（每一条都对应前面的例题）</h3>
 <ol>
-  <li><b>unsigned 参与比较</b>：<span class="mono">i &lt;= len−1</span> 在 len=0 时恒真（见 4.5 的 sum 案例）。</li>
+  <li><b>unsigned 参与比较</b>：原题的 <span class="mono">len</span> 为 <span class="mono">unsigned int</span>。当 <span class="mono">len=0</span> 时，<span class="mono">len−1</span> 回绕为 <span class="mono">UINT_MAX</span>，转为无符号的 <span class="mono">i</span> 与它比较时，<span class="mono">i &lt;= len−1</span> 恒真。用 <span class="mono">i &lt; len</span>，并核对实际数组容量与累加范围（见 4.5）。</li>
   <li><b>有符号右移补符号位</b>，无符号右移补 0；负的有符号右移是实现定义，别当跨平台铁律。</li>
-  <li><b>n 位乘法只留低 n 位</b>：机器指令确实这样，但<b>C 的有符号溢出是 UB</b>，只有无符号才算标准保证（例 1-1）。</li>
-  <li><b>INT_MIN 取负 / 除以 −1</b> 都会出问题：除以 −1 在 x86 上是 idiv 商溢出异常（例 3-4）。</li>
+  <li><b>截断乘法写回低 n 位</b>：如双、三操作数 <span class="mono">imul</span>；单操作数 <span class="mono">mul/imul</span> 产生双宽积。C 无符号运算按模进行，有符号溢出属 UB（例 1-1）。</li>
+  <li><b>32 位补码 int 的 INT_MIN 取负或除以 −1</b> 在 C 中均为 UB；实际执行对应的 32 位 <span class="mono">idiv</span> 时触发商溢出异常（例 3-4）。</li>
   <li><b>浮点数别拿 == 判近似相等</b>，误差限按数据尺度定，没有万能 1e-6（例 2-5）。</li>
   <li><b>浮点加法不满足结合律</b>，大数吃小数（例 3-6）。</li>
   <li><b>.bss 的变量内容不占文件空间</b>，只记大小，运行时清零。</li>
   <li><b>符号表不含普通自动局部变量</b>；static 局部变量可以有局部符号。</li>
-  <li><b>链接器不看函数类型</b>，声明与定义不一致照样链接成功（例 6-2）。</li>
+  <li><b>常规 ELF 链接按符号解析</b>；类型不兼容的调用可能通过链接但属于 C 的 UB，LTO 可诊断类型差异（例 6-2）。</li>
   <li><b>静态库顺序</b>：被依赖的库必须写在后面（例 6-3）。</li>
   <li><b>struct 顺序影响大小</b>；自动变量的填充字节<b>不保证初始化</b>（例 5-4）。</li>
   <li>缓冲区溢出<b>典型</b>情况是先压到相邻栈空间，可能改写旧 EBP 与返回地址（具体取决于布局，见例 5-6）。</li>
@@ -836,23 +841,21 @@
 <h3 class="sub">7.4 一道题串完六章（自测用，答不全就回对应节）</h3>
 <p><span class="mono">int g = 100; int h; static int s = 7; char buf[10];</span>，函数 <span class="mono">int f(int x){ char t[8]; h = g + x; strcpy(t, buf); return h; }</span>，另有模块 <span class="mono">int h = 300;</span>。问：</p>
 <ol>
-  <li><b>这些变量分别落在哪个段？</b>g 已初始化 → <span class="mono">.data</span>；h 未初始化 → 编译时先记成 <span class="mono">COMMON</span>，<b>链接后落到 <span class="mono">.bss</span></b>；s 是 static 但已初始化 → <span class="mono">.data</span>（且是<b>局部符号</b>，不进全局符号表给别的模块用）；<span class="mono">buf</span> 是全局未初始化 → .bss，<span class="mono">t</span> 是局部数组 → 栈。</li>
-  <li><b>链接会不会报错？</b>本模块的 <span class="mono">int h;</span> 是<b>暂定定义（COMMON）</b>，另一模块 <span class="mono">int h = 300;</span> 是强符号 → <b><span class="mono">-fcommon</span> 下</b>选强的、<b>链接通过</b>，h 初值 300；<b>但 GCC 10 起默认 <span class="mono">-fno-common</span>，会直接报 <span class="mono">multiple definition of 'h'</span></b>。答题要带上编译选项这个前提。</li>
-  <li><b><span class="mono">strcpy(t, buf)</span> 有什么风险？</b>t 只有 8 字节。<b>按字节算</b>：字符串长度 8 时就要写 8 + 1（<span class="mono">'\0'</span>）= <b>9 字节</b>，<b>已经溢出</b>，所以临界值是"长度 ≥ 8"，不是"≥ 9"。不过 <span class="mono">buf</span> 是全局数组、初值全 0，<b>如果之前没人写过它，这次 <span class="mono">strcpy</span> 复制的是空串，实际不会溢出</b>——"潜在风险"和"本次必然发生"要分开说。<br>
-  改法：<span class="mono">snprintf(t, sizeof t, "%s", buf)</span>，或 <span class="mono">strncpy(t, buf, sizeof t - 1); t[sizeof t - 1] = '\0';</span>——<b><span class="mono">strncpy</span> 不保证补终止符，必须手动补</b>，只写 <span class="mono">strncpy(t,buf,sizeof(t)-1)</span> 是不完整的。</li>
-  <li><b>为什么 t 的地址每次运行都不同？</b>栈基址受 <b>ASLR</b> 影响，每次进程启动随机化（<b>通常是随机，不是数学上必变</b>）；而 g、s 在 .data 段，<b>同一份二进制内</b>相对位置固定（段基址本身也可能被随机化）。</li>
-  <li><b>调用 f 时 x 从哪里取？</b>IA-32：<span class="mono">8(%ebp)</span>，由调用者压栈；x86-64：<span class="mono">%rdi</span>（形参是 int 时按 <span class="mono">%edi</span> 访问），走寄存器传参。</li>
+  <li><b>这些变量通常落在哪个节？</b><span class="mono">g</span> 在 <span class="mono">.data</span>；若编译器保留 <span class="mono">s</span>，它也在 <span class="mono">.data</span>，属局部符号。用 <span class="mono">-fcommon</span> 时，输入 .o 的 <span class="mono">h</span> 和 <span class="mono">buf</span> 都是 COMMON；链接后 <span class="mono">h</span> 采用另一模块的 <span class="mono">.data</span> 定义，<span class="mono">buf</span> 分配到 <span class="mono">.bss</span>。用 <span class="mono">-fno-common</span> 时，二者通常在输入 .o 的 <span class="mono">.bss</span>。<span class="mono">t</span> 是自动局部数组，若实际分配，通常在栈上。</li>
+  <li><b>链接会不会报错？</b>本模块的 <span class="mono">int h;</span> 是<b>暂定定义</b>，另一模块 <span class="mono">int h = 300;</span> 是强符号 → <b><span class="mono">-fcommon</span> 下</b>选强的、<b>链接通过</b>，h 初值 300；<b>但 GCC 10 起默认 <span class="mono">-fno-common</span>，会直接报 <span class="mono">multiple definition of 'h'</span></b>。答题要带上编译选项这个前提。</li>
+  <li><b><span class="mono">strcpy(t, buf)</span> 有什么风险？</b>t 只有 8 字节。<b>按字节算</b>：字符串长度 8 时就要写 8 + 1（<span class="mono">'\0'</span>）= <b>9 字节</b>，<b>已经溢出</b>，有效源字符串最多能完整复制 7 字节。这以 <span class="mono">buf</span> 含有效终止符为前提。若其 10 字节内没有 <span class="mono">'\0'</span>，<span class="mono">strcpy</span> 还可能越界读。<span class="mono">buf</span> 初值全 0，首次使用前若未写过，复制的是空串。<br>
+  可限定最多复制 7 字节：<span class="mono">snprintf(t, sizeof t, "%.7s", buf)</span>，其中精度限制源读取，<span class="mono">sizeof t</span> 限制写入。也可用 <span class="mono">strncpy(t, buf, sizeof t - 1); t[sizeof t - 1] = '\0';</span>，手动保证终止。两种写法都可能截断内容。</li>
+  <li><b>为什么 t 的地址可能随运行变化？</b>若它在栈上且启用 ASLR，栈基址可在进程启动时随机化。若 g、s 均被保留，同一份二进制内二者的相对位置固定，装载基址仍可能变化。</li>
+  <li><b>调用 f 时 x 从哪里取？</b>i386 System V：入口为 <span class="mono">4(%esp)</span>，建立典型 EBP 帧后为 <span class="mono">8(%ebp)</span>。x86-64 的首个 <span class="mono">int</span> 参数在 System V 中用 <span class="mono">%edi</span>，在 Windows x64 中用 <span class="mono">%ecx</span>。</li>
 </ol>
 
 <div class="box key">
-  <div class="t">这份讲义的边界（请对照自己的考纲）</div>
-  ① <b>没有原课件</b>：课件是图片型 PDF，第 1、4、6、7 章文字靠 OCR，个别代码字符可能错位；课件出处、作业页码、视频对应关系<b>无法逐条核实</b>。<br>
-  ② <b>缺第 2 章</b>（第 8 章也不在包里）：相关内容按教材口径补在 02 节末与 05 节，但不保证与你们老师的讲法一致。<br>
-  ③ <b>页码用课件上印的编号</b>，与文件页序可能差几页（如第 3 章文件 80 页、末页印着 P87），对不上就按"第 3 章末页"找。<br>
-  ④ <b>"占分最重""每年必考""38 道同源例题"只是经验判断</b>，没有考纲依据；视频时长按 MOOC 章节估算（合计 580 min），以平台为准。
+  <div class="t">资料与考纲</div>
+  课件为图片型 PDF，例题出处、作业页码和视频对应关系未逐项核实。课件页码以印刷编号为准。<br>
+  课件缺第 2、8 章，部分相关知识按教材补写。考查范围以课程考纲为准，视频时长以平台为准。
 </div>
 
-<div class="foot">计算机系统基础 · 07 速记与作业 · 讲义完 · 第 3 版（独立复核后修正 20 余处）</div>
+<div class="foot">计算机系统基础 · 07 速记与作业 · 讲义完 · 第 4 版（技术勘误修订）</div>
 </div>
 
 </body>

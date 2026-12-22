@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>【课程名】 · 知识点与例题</title>
+<title>数据结构与算法 · 知识点与例题</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   /* 单文件模板，颜色和字体可在这里统一调整。 */
   :root {
-    --ink:#18282b; --accent:#12685f; --muted:#506267; --line:#c8d6d4;
+    --ink:#18282b; --accent:#087462; --muted:#506267; --line:#c8d6d4;
     --sans:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;
     --serif:"Noto Serif CJK SC","Songti SC","SimSun",serif;
   }
@@ -112,16 +112,51 @@
     .hero { margin:8mm 0 }
     th,td { padding:1.5mm 1mm }
   }
+  body {font-size:10.3pt;line-height:1.65} .refs {break-before:avoid} .chapter { display:flex;justify-content:space-between;color:var(--muted);font-size:9pt; margin-bottom:2.4mm;letter-spacing:.04em }
+  .chapter a,.refs a,.cite { text-decoration:none }
+  .cite { font-size:8.6pt; margin-left:3mm; white-space:nowrap;font-weight:400 }
+  .refs { color:var(--muted);font-size:8.5pt;margin-top:3.5mm;border-top:.55pt solid var(--line);padding-top:2mm }
+  .refs a {margin-right:4mm}
+  .eq {font-size:11.5pt;text-align:center;margin:2.6mm 0;font-family:"DejaVu Sans",var(--sans)}
+  .qa>p {margin-left:0}
+  .qa {margin:3.3mm 0}
+  h3.sub {margin:4.5mm 0 1.6mm}
+  .sub + .qa {margin-top:1.5mm}
+  .compact :is(th,td) { font-size:9.4pt;padding:1.55mm }
+  .chapter, .course, .small {line-height:1.55}
+  .box {margin:3.5mm 0}
+  .idx {font-size:16pt}
+  .map td:first-child {white-space:nowrap}
+  .map td:last-child {text-align:right}
+  .map td,.map th {padding:2.15mm 1mm}
+  .map th:last-child {text-align:right}
+  .toc a {text-decoration:none}
+  .matrix :is(td,th) {padding:1.55mm}
+  .qa b {color:#125f58}
+  .q {line-height:1.58}
+  .q .num {color:var(--accent);margin-right:2.5mm}
+  figure{margin:2.8mm 0}
+  .small b{color:var(--ink)}
+  .hero {margin:9mm 0}
+  h2.sec {margin-bottom:3.4mm}
+  .quick {font-size:10.4pt;line-height:1.65} .quick h3.sub {font-size:11.6pt;margin:4.6mm 0 1.2mm} .quick h3 a{float:right;font-size:9pt;font-weight:400}
+  .course {margin-bottom:3.2mm}
+  .cover .durwrap {margin-top:6mm}
+  .durrow {padding:3mm 0}
+  .two {gap:5mm}
+  .mono {font-family:"DejaVu Sans Mono",monospace}
+  .matrix :last-child:is(td) {font-weight:400} .quick table td:last-child {white-space:nowrap} .quick table td:first-child{width:24%} .quick table td {padding:1.9mm 1mm}
+  @media screen { .page {scroll-margin-top:2mm} }
 </style>
 </head>
 <body>
 
 <!-- ========== 封面 ========== -->
-<div class="cover">
+<div class="cover" id="p1" data-english="Data Structures" data-source="数据结构与算法 · 编写示例" data-hint="本示例只选第 1、3 章，保留原章号。">
   <div class="kicker">课程复习讲义</div>
   <div class="hero">
     <div>
-      <h1>【课程名】</h1>
+      <h1>数据结构与算法</h1>
       <div class="sub">知识点与例题精讲</div>
     </div>
     <!-- 可选的封面插图。删除整个 svg 后，标题自动占满行宽。 -->
@@ -135,84 +170,88 @@
       <g fill="currentColor"><circle cx="105" cy="10" r="6"/><circle cx="105" cy="185" r="6"/></g>
     </svg>
   </div>
-  <div class="meta">【资料范围、章节与页数】</div>
-  <div class="tip">【一句话说明课程主线及复习顺序】</div>
+  <div class="meta">编写示例 · <a href="#p2">资料索引</a>　<a href="#p3">顺序表</a>　<a href="#p4">栈</a>　<a href="#p5">自测</a>　<a href="#p7">速查</a></div>
+  <div class="tip">先画出数组，再逐步写出栈里的元素。两道例题都可以用纸笔验证。</div>
   <div class="durwrap">
     <div class="durhead">复习时间估算</div>
     <div class="durrow">
-      <div class="durcell"><span class="dn">【A】</span><span class="du">分钟</span><span class="dl">通读知识点</span></div>
-      <div class="durcell"><span class="dn">【B】</span><span class="du">分钟</span><span class="dl">重做例题</span></div>
-      <div class="durcell"><span class="dn">【C】</span><span class="du">分钟</span><span class="dl">速记与作业</span></div>
-      <div class="durcell"><span class="dn">【D】</span><span class="du">分钟</span><span class="dl">配套视频（选看）</span></div>
+      <div class="durcell"><span class="dn">10</span><span class="du">分钟</span><span class="dl">通读知识点</span></div>
+      <div class="durcell"><span class="dn">8</span><span class="du">分钟</span><span class="dl">重做例题</span></div>
+      <div class="durcell"><span class="dn">5</span><span class="du">分钟</span><span class="dl">速记与作业</span></div>
     </div>
-    <div class="durtotal">【不含视频和含视频的总时长、时间有限时的复习建议】</div>
+    <div class="durtotal">通读、重做与速查约 23 分钟，另留 5 分钟做闭卷自测。</div>
   </div>
 </div>
 
-<!-- ========== 00 课程地图 ========== -->
-<div class="page">
-<h2 class="sec"><span class="idx">00</span>课程地图与资料清单</h2>
+<!-- 这是可运行的原创样例。替换所有课程内容，保留样式、结构和连续页码。 -->
+<section class="page" id="p2" data-kind="index">
+<h2 class="sec"><span class="idx">00</span>资料索引与复习路线</h2>
+<p>这份练习用一组数组和一组入栈操作，说明存储位置与访问规则怎样影响一次操作的成本。</p>
 <table>
-  <thead><tr><th style="width:8%">章</th><th style="width:28%">标题</th><th style="width:10%">课件页数</th><th>本章核心</th></tr></thead>
-  <tr><td>1</td><td><a href="#chapter-1">【标题】</a></td><td>【N】</td><td>【一句话核心】</td></tr>
+  <thead><tr><th>章</th><th>内容</th><th>先回答的问题</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><a href="#p3">顺序表</a></td><td>插入时，哪些元素必须让出位置？</td></tr>
+    <tr><td>3</td><td><a href="#p4">栈</a></td><td>反复入栈、出栈后，谁在栈顶？</td></tr>
+  </tbody>
 </table>
-<div class="box key">
-  <div class="t">课程主线</div>
-  【用一句话把全书串起来】
-</div>
-<div class="box warn">
-  <div class="t">资料缺口</div>
-  【列出缺少的课件和补充资料来源】
-</div>
-</div>
+<div class="box key"><div class="t">复习顺序</div>先做每章例题，再用 5 分钟完成<a href="#p5">闭卷自测</a>，最后核对<a href="#p6">答案</a>并回看<a href="#p7">速查表</a>。</div>
+<p class="small">材料范围为两节原创示例，未使用外部课件、作业或视频。</p>
+</section>
 
-<!-- ========== 01 第 1 章 ========== -->
-<div class="page" id="chapter-1">
-<h2 class="sec"><span class="idx">01</span>【标题】</h2>
-<div class="course"><b>配套课程｜【主题】：</b><a class="u" href="【课程网址】">【课程名、讲次与平台】</a></div>
-
-<h3 class="sub">1.1　【小节】</h3>
-<ul>
-  <li>【知识点：一句话结论 + 为什么】</li>
-</ul>
-<div class="box warn">
-  <div class="t">易错点</div>
-  <ul><li>【最常见的一个错法】</li></ul>
-</div>
-
-<h3 class="sub">1.2　课件同源例题</h3>
+<section class="page" id="p3" data-chapter="1" data-name="顺序表" data-desc="下标、插入与元素移动">
+<div class="chapter"><span>数据结构与算法　/　顺序表</span><a href="#p1">返回目录</a></div>
+<h2 class="sec"><span class="idx">01</span>插入一个元素要移动几次</h2>
+<p>设顺序表有 n 个元素，下标从 0 开始，数组还剩一个空位。在下标 i 插入元素时，原来从 i 到 n − 1 的元素各右移一格。</p>
+<div class="eq">移动次数 = n − i　（0 ≤ i ≤ n）</div>
+<h3 class="sub">从尾部开始移动</h3>
+<p>先把最后一个元素移到空位，再向前逐个移动。若从前往后搬，写入新位置时会覆盖下一个尚未搬走的元素。</p>
 <div class="qa">
-  <div class="q">例 1　【题目原文】</div>
-  <p><span class="ans">解：</span>【关键步骤与推导】<b>【结论】</b></p>
+  <div class="q"><span class="num">例 1</span>将 5 插入 [2, 4, 6, 8] 的下标 2，写出移动顺序。<span class="cite">原创示例</span></div>
+  <p><span class="ans">解</span>先把 8 从下标 3 移到 4，再把 6 从 2 移到 3，最后在下标 2 写入 5。得到 [2, 4, 5, 6, 8]，共移动 <b>2 次</b>。</p>
 </div>
-</div>
+<div class="box warn"><div class="t">易错点</div>插入新值属于写入。题目若只问移动了几个原元素，就不计入这次写入。</div>
+</section>
 
-<!-- ========== 最后一节：作业 + 速记 ========== -->
-<div class="page">
-<h2 class="sec"><span class="idx">02</span>作业清单与考前速记</h2>
-<h3 class="sub">2.1　作业对照</h3>
-<table>
-  <thead><tr><th style="width:12%">章</th><th style="width:18%">页码</th><th>题号</th></tr></thead>
-  <tr><td>第 1 章</td><td>【P】</td><td>【题号】</td></tr>
+<section class="page" id="p4" data-chapter="3" data-name="栈" data-desc="后进先出、栈顶与空栈判断">
+<div class="chapter"><span>数据结构与算法　/　栈</span><a href="#p1">返回目录</a></div>
+<h2 class="sec"><span class="idx">03</span>用栈顶判断下一次输出</h2>
+<p>栈只在一端插入和删除。每次出栈时，取走最后一个入栈且尚未被取出的元素。下表把栈顶写在右边。</p>
+<table class="matrix">
+  <thead><tr><th>操作</th><th>操作后的栈</th><th>本次输出</th></tr></thead>
+  <tbody><tr><td>压入 A</td><td>[A]</td><td>—</td></tr><tr><td>压入 B</td><td>[A, B]</td><td>—</td></tr><tr><td>弹出</td><td>[A]</td><td>B</td></tr></tbody>
 </table>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>接上表，压入 C 再弹出两次，依次得到什么？<span class="cite">原创示例</span></div>
+  <p><span class="ans">解</span>栈由 [A] 变为 [A, C]。第一次弹出 C，第二次弹出 A，输出为 <b>C、A</b>，此时栈为空。</p>
+</div>
+<div class="box warn"><div class="t">易错点</div>出栈前先判断栈是否为空。栈顶的下标取决于实现时用它指向当前元素还是下一空位。</div>
+</section>
 
-<div class="two">
-<div>
-<h4>必背公式</h4>
-<ul><li>【公式】</li></ul>
+<section class="page" id="p5" data-kind="quiz" data-minutes="5">
+<h2 class="sec"><span class="idx">练习</span>5 分钟闭卷自测</h2>
+<div class="quick">
+<p>以下两题为原创练习。每题先写依据，再写结果，完成后核对答案。</p>
+<h3 class="sub">01　移动次数</h3><p>数组容量为 10，已有 6 个元素。分别在原表下标 0 和 6 插入一个元素，两种情况各移动几个原元素？</p>
+<h3 class="sub">02　混合操作</h3><p>从空栈开始，依次压入 1、压入 2、弹出、压入 3、弹出。写出两次输出及最后留在栈中的元素。</p>
 </div>
-<div>
-<h4>一考就错</h4>
-<ol><li>【陷阱】</li></ol>
-</div>
-</div>
+</section>
 
-<div class="box key">
-  <div class="t">一句话总结</div>
-  【把整门课压成一句因果链】
+<section class="page" id="p6" data-kind="answers">
+<h2 class="sec"><span class="idx">答案</span>逐题核对与回看</h2>
+<div class="quick">
+<h3 class="sub">01　移动次数 <a href="#p3">第 3 页</a></h3><p>代入 n − i。首部插入要移动全部 6 个元素，尾部插入移动 0 个。两种情况都无需扩容。</p>
+<h3 class="sub">02　混合操作 <a href="#p4">第 4 页</a></h3><p>第一次弹出 2，栈中留下 1。压入 3 后，第二次弹出 3，栈中仍留下 1。</p>
 </div>
-<div class="foot">【课件、作业与补充例题的来源】</div>
-</div>
+</section>
 
+<section class="page" id="p7" data-kind="guide">
+<h2 class="sec"><span class="idx">速查</span>考前速查表</h2>
+<div class="quick"><table>
+<thead><tr><th>题型</th><th>检查条件</th><th>回看</th></tr></thead>
+<tbody>
+<tr><td>顺序表插入</td><td>容量足够、下标从 0 开始时，移动次数为 n − i。</td><td><a href="#p3">03</a></td></tr>
+<tr><td>模拟栈</td><td>标明栈顶方向，逐步更新，遇到弹出先判空。</td><td><a href="#p4">04</a></td></tr>
+</tbody></table></div>
+</section>
 </body>
 </html>

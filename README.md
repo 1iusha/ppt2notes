@@ -1,9 +1,28 @@
-# ppt2notes · 把课件 PPT 变成可打印的复习讲义
+# ppt2notes · 课件转复习讲义与在线阅读页
 
-把一门课的全部 `.ppt` / `.pptx` 喂进来，产出一份 A4 讲义 PDF：
-**每章配视频课 → 知识点 → 易错点 → 课件同源例题（含答案）→ 作业题号对照 → 速记**。
+把 PPT、PPTX 或雨课堂 PDF 整理为中文复习讲义。默认沿用[离散数学阅读页](https://1iusha.github.io/discrete-math/)的青绿色、几何封面、章节目录与复习工具。课件内容由作者或模型核对和整理，打印排版与网页交互由同一套模板生成。
 
-在真实课件上跑过：87 页课件 → 13 页 PDF；7 个 `.ppt` 共 861 页 → 14 页 PDF。全流程 **25 分钟 ~ 1 小时**（大头是排版修正，不是内容）。
+## 换模型时从这里开始
+
+让模型读取 [SKILL.md](SKILL.md) 和 [输入格式与验收规则](references/reader.md)。支持项目说明的工具也可以直接读取 [AGENTS.md](AGENTS.md)。请使用整个仓库，单独复制提示词会缺少插图、样式与生成器。
+
+> 读取本仓库 SKILL.md，按当前模板整理这门课的课件。保留原章号、出处、逐步例题和易错点，使用共享脚本生成 A4 讲义与在线阅读页，逐页检查并返回结果。
+
+## 运行样例
+
+需要 Python 3.10+、中文黑体和宋体。以下命令在仓库根目录执行，使用自带的两章原创小样，不上传任何文件。
+
+```sh
+python -m pip install lxml pymupdf playwright
+python -m playwright install chromium
+python scripts/fixmath.py templates/notes.html --check
+python scripts/build.py templates/notes.html --slug data-structures --out out/demo
+python scripts/check_reader.py out/demo --screenshots out/preview
+```
+
+打开 `out/demo/index.html` 阅读，或打开 `out/demo/notes.pdf` 打印。已安装 Chromium 或 Edge 时，后两条命令可指定 `--browser`。如需保留现有 A4 成品，先逐页核对，再为构建传入 `--pdf 原件.pdf`。使用 `--parent "上一级课程名"` 为网站子目录生成返回链接。
+
+正式制作时复制 [templates/notes.html](templates/notes.html)，替换课程信息、每页内容及章节属性，换用独立的输出目录和 slug。HTML 保留一页对应一张 A4。检查脚本会在 6 种宽度下切换所有页面，并检测共享资源是否被改写。网页和 PDF 的生成无需在线服务。历史样张仅供参考。
 
 ---
 
@@ -16,8 +35,8 @@
 ```
 封面（含学完需要多久）
 00 课程地图：章 / 课件页数 / 作业题号 / 本章核心
-01…0N 每章：配套课程条 → 知识点 → 易错点 → 课件同源例题
-末节：作业清单 + 必背公式 + 「一考就错」清单
+01…0N 每章：配套课程条（有来源时） → 知识点 → 易错点 → 课件同源例题
+末节：自测与答案（可选）+ 速查表 + 已核实的作业清单
 ```
 
 ---
@@ -31,11 +50,11 @@
 | Python + `PyMuPDF` | PDF 自检（页数、残页、页图） | `pip install pymupdf` |
 | Microsoft Edge | 无头打印 PDF | 系统自带，CJK 字体渲染正常 |
 
-Python 3.9+ 即可；`render.ps1` 会自动在 `py -3.14 / py -3 / python / python3` 里找一个能 `import fitz` 的解释器。
+推荐 Python 3.10+；`render.ps1` 会自动在 `py -3.14 / py -3 / python / python3` 里找一个能 `import fitz` 的解释器。
 
 ---
 
-## 快速开始
+## Windows 课件提取与打印
 
 ```powershell
 # 0. 建课程目录（raw 放原始课件，其余自动生成）
@@ -54,7 +73,7 @@ Copy-Item .\templates\notes.html course\out\notes.html
 # 3. 公式清洗：写过 LaTeX 就必须跑；--check 只体检不改文件，有残留退出码 1
 py -3.14 .\scripts\fixmath.py course\out\notes.html
 
-# 4. 渲染 PDF 并自检（页数 + 残页 + 页图）
+# 4. 仅打印时可使用 Edge。网页版和 PDF 同时生成请使用上方 build.py 与 check_reader.py
 .\scripts\render.ps1 -Html course\out\notes.html -Preview
 
 # 5. 独立技术复核：普通模型起草后，由高级模型按 references/technical-review.md 从零重算
@@ -110,10 +129,10 @@ course/
 
 ## 讲义版式
 
-新建讲义时复制 `templates/notes.html`，替换【】中的文字和链接。样式与封面图在同一文件内，打印时无需联网。已生成的讲义保留原样。
+新建讲义时复制 `templates/notes.html`，替换所有示例内容、属性和链接。样式与封面图在同一文件内，打印时无需联网。已生成的讲义保留原样。
 
-- 在 `:root` 中改 `--accent` 可统一配色。长课名可删除封面 `.hero` 中的插图。
-- 复制章节后，给每章设置唯一的 `id`，与课程地图里的 `href="#chapter-1"` 对应。视频链接用课程名和讲次做链接文字。
+- 默认保留主题色和插图，长课名先检查标题换行。
+- 按物理页码为每页设置唯一的 `id="pN"`，与课程地图的 `href="#pN"` 对应。视频链接用课程名和讲次做链接文字。
 - 一道题和它的解答共用一个 `.qa`。真值表可用 `<table class="matrix">`，表头放在 `<thead>` 中。过长的推导应按步骤分段。
 - 使用 A4、100% 比例打印，关闭浏览器自带页眉页脚。支持 CSS 页边距框的浏览器会在正文右下角标注页码，封面计入总页数但隐藏页码。残页检查忽略底部 10 mm 内的「页码 / 总页数」。
 
@@ -135,7 +154,7 @@ course/
 | `.sq` | 根号内的上横线 | `\sqrt{a+b}` 的落点 |
 
 **公式优先手写成纯 HTML**：`sup`/`sub` 管上下标，`.n` / `.bar` 管取反，`⊕ × ≤ →` 直接用 Unicode 字符。
-图快写 LaTeX 也行，但**必须跑一次 `fixmath.py`**——Edge 无头打印不执行 JS，`MathJax`/`KaTeX` 一律不生效，
+图快写 LaTeX 也行，但**必须跑一次 `fixmath.py`**——默认构建关闭了脚本，网页公式也应能离线阅读，
 `\[ \frac{a}{b} \]` 会原样印成反斜杠。`render.ps1` 已内置同样一道闸门，有残留会直接拒绝出 PDF。
 
 ---
@@ -157,11 +176,11 @@ course/
 
 | 坑 | 现象 | 解法 |
 |---|---|---|
-| LaTeX 不渲染 | 纸上出现 `\[ \frac{...}{...} \]`、`\text{}` 原样文字 | 根因是 Edge 无头不跑 JS，加 MathJax 也没用。跑 `fixmath.py`；`render.ps1` 的闸门会拦住 |
+| LaTeX 不渲染 | 纸上出现 `\[ \frac{...}{...} \]`、`\text{}` 原样文字 | 打印不应依赖外部脚本。跑 `fixmath.py`；`render.ps1` 的闸门会拦住 |
 | 分式挤成一行 | `指令条数 × CPI / f` 不好读 | 用 `.fr/.nu/.de` 上下分式，`fixmath.py` 会自动生成 |
 | 上划线只盖住一个字母 | `(AB)·(CD)` 看似只反了 A | 多字符取反用 `.bar`，单变量才用 `.n` |
 | 上划线盖到上标 | `JQⁿ` 的 n 被划进横线读成 (JQ)ⁿ | 横线只包 `Q`，`<sup>n</sup>` 放在 span 外 |
-| 分页过密 | 出现只剩半页的残页 | 合并相邻小段，或把该处 `.page` 降级成普通 `div` |
+| 分页过密 | 出现只剩半页的残页 | 合并相邻小段，同步调整页码与回链 |
 | 只剩一两行的残页 | 末页只有一段答案 | 压到一行让它落回上页；或补一节真有用的内容填满 |
 | div 不配平 | 版面整体塌掉 | 删一个开标签就补一个；改完立刻渲染看 |
 | 上标被折行 | 显示成 `2-1 49` | 加 `sup,sub{white-space:nowrap}` |
@@ -172,7 +191,7 @@ course/
 
 ## 版权
 
-本仓库只放**工具与模板**，不包含任何课件原文、他人讲义成品。转换出的 `raw/`、`src/`、`out/` 已在 `.gitignore` 中排除——课件版权属任课教师，公开前请自行确认授权。
+课程原件与公开讲义分开管理。转换出的 `raw/`、`src/`、`out/` 已在 `.gitignore` 中排除——课件版权属任课教师，公开前请自行确认授权。
 
 ## License
 

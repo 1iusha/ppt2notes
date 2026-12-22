@@ -71,13 +71,16 @@ if (-not (Test-Path -LiteralPath $Pdf)) { throw "渲染失败，未生成 PDF" }
 
 # 2) 自检：页数 + 残页 + 可选页图
 $py = @'
-import sys, fitz
+import sys, re, fitz
 pdf, dpi, resid, preview = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "1"
 d = fitz.open(pdf)
 print("pages:", d.page_count)
 bad = []
 for i, pg in enumerate(d):
-    blocks = pg.get_text("blocks")
+    # 忽略底部 10 mm 的页码，避免只有页码的页面通过残页检测。
+    footer_y = pg.rect.height - 10 * 72 / 25.4
+    blocks = [b for b in pg.get_text("blocks")
+              if not (b[3] >= footer_y and re.fullmatch(r"\s*\d+\s*/\s*\d+\s*", b[4]))]
     low = round(max(b[3] for b in blocks)) if blocks else 0
     flag = "  <-- 残页?" if low < resid else ""
     print(f"  p{i+1:<3} lowest_y={low}{flag}")

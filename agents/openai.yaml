@@ -1,4 +1,4 @@
 interface:
   display_name: "课件转复习讲义"
-  short_description: "将雨课堂、PPT 或 PDF 整理成青绿色简约讲义和在线复习页"
-  default_prompt: "请用 $ppt2notes 将这门课的课件整理成复习讲义和配套网页，沿用离散数学的版式。"
+  short_description: "将课件整理为含知识点、逐步例题与考前速查的可打印 A4 讲义"
+  default_prompt: "请用 $ppt2notes 把这些课件整理成带例题推导和速查表的 A4 复习讲义。"

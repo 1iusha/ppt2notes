@@ -37,7 +37,7 @@ for (const ch of chapters) {
       if (j === i) a.setAttribute('aria-current','page');
       tabs.append(a);
     }
-    if (tabs.childElementCount > 1) line.lastElementChild.before(tabs);
+    if (tabs.childElementCount > 1) line.insertBefore(tabs, line.querySelector('a'));
   }
 }
 function progress() {
@@ -83,7 +83,7 @@ function route() {
   $('#home').hidden = valid;
   $('#workspace').hidden = !valid;
   for (const p of pages) p.hidden = p.id !== id;
-  document.title = valid ? titles[id] + ' · ' + title : title + ' · 复习讲义';
+  document.title = valid ? titles[id] + ' · ' + title : title + ' · 在线复习';
   current = chapters.find(ch => contains(ch.link,n));
   if (current) save('last',id);
   $('#complete').hidden = !current || n !== +current.link.dataset.end;
@@ -145,7 +145,7 @@ function search() {
     const a = document.createElement('a'), snippet = document.createElement('small');
     a.href = '#' + page.id;
     a.textContent = titles[page.id];
-    snippet.textContent = chapter + ' · 第 ' + page.id.slice(1) + ' 页';
+    snippet.textContent = chapter;
     if (term && hit && hit.node.tagName !== 'H1') {
       const value = hit.node.textContent.replace(/\s+/g,'');
       const i = hit.value.indexOf(term);
@@ -173,6 +173,10 @@ function openSearch() {
   search();
 }
 $('#find').onclick = openSearch;
+$('#browse')?.addEventListener('click', () => {
+  $('.directory').scrollIntoView({block:'start'});
+  $('.unit').focus({preventScroll:true});
+});
 query.oninput = search;
 query.onkeydown = e => {
   if (e.key === 'Enter' && !e.isComposing) $('#results a')?.click();

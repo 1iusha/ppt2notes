@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>数据结构与算法 · 在线复习</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div class="cover" id="p1" data-english="Data Structures" data-source="数据结构与算法 · 编写示例" data-hint="本示例只选第 1、3 章，保留原章号。">
+    <h1>数据结构与算法</h1>
+</div>
+
+<section class="page" id="p2" data-kind="index">
+<h2>资料索引与复习路线</h2>
+<p>这份练习用一组数组和一组入栈操作，说明存储位置与访问规则怎样影响一次操作的成本。</p>
+<table>
+  <thead><tr><th>章</th><th>内容</th><th>先回答的问题</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><a href="#p3">顺序表</a></td><td>插入时，哪些元素必须让出位置？</td></tr>
+    <tr><td>3</td><td><a href="#p4">栈</a></td><td>反复入栈、出栈后，谁在栈顶？</td></tr>
+  </tbody>
+</table>
+<div class="box key"><div class="t">复习顺序</div>先做每章例题，再用 5 分钟完成<a href="#p5">闭卷自测</a>，最后核对<a href="#p6">答案</a>并回看<a href="#p7">速查表</a>。</div>
+<p class="small">材料范围为两节原创示例，未使用外部课件、作业或视频。</p>
+</section>
+
+<section class="page" id="p3" data-chapter="1" data-name="顺序表" data-desc="下标、插入与元素移动">
+<h2>插入一个元素要移动几次</h2>
+<p>设顺序表有 n 个元素，下标从 0 开始，数组还剩一个空位。在下标 i 插入元素时，原来从 i 到 n − 1 的元素各右移一格。</p>
+<div class="eq">移动次数 = n − i　（0 ≤ i ≤ n）</div>
+<h3 class="sub">从尾部开始移动</h3>
+<p>先把最后一个元素移到空位，再向前逐个移动。若从前往后搬，写入新位置时会覆盖下一个尚未搬走的元素。</p>
+<div class="qa">
+  <div class="q"><span class="num">例 1</span>将 5 插入 [2, 4, 6, 8] 的下标 2，写出移动顺序。<span class="cite">原创示例</span></div>
+  <p><span class="ans">解</span>先把 8 从下标 3 移到 4，再把 6 从 2 移到 3，最后在下标 2 写入 5。得到 [2, 4, 5, 6, 8]，共移动 <b>2 次</b>。</p>
+</div>
+<div class="box warn"><div class="t">易错点</div>插入新值属于写入。题目若只问移动了几个原元素，就不计入这次写入。</div>
+</section>
+
+<section class="page" id="p4" data-chapter="3" data-name="栈" data-desc="后进先出、栈顶与空栈判断">
+<h2>用栈顶判断下一次输出</h2>
+<p>栈只在一端插入和删除。每次出栈时，取走最后一个入栈且尚未被取出的元素。下表把栈顶写在右边。</p>
+<table class="matrix">
+  <thead><tr><th>操作</th><th>操作后的栈</th><th>本次输出</th></tr></thead>
+  <tbody><tr><td>压入 A</td><td>[A]</td><td>—</td></tr><tr><td>压入 B</td><td>[A, B]</td><td>—</td></tr><tr><td>弹出</td><td>[A]</td><td>B</td></tr></tbody>
+</table>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>接上表，压入 C 再弹出两次，依次得到什么？<span class="cite">原创示例</span></div>
+  <p><span class="ans">解</span>栈由 [A] 变为 [A, C]。第一次弹出 C，第二次弹出 A，输出为 <b>C、A</b>，此时栈为空。</p>
+</div>
+<div class="box warn"><div class="t">易错点</div>出栈前先判断栈是否为空。栈顶的下标取决于实现时用它指向当前元素还是下一空位。</div>
+</section>
+
+<section class="page" id="p5" data-kind="quiz" data-minutes="5">
+<h2>5 分钟闭卷自测</h2>
+<div class="quick">
+<p>以下两题为原创练习。每题先写依据，再写结果，完成后核对答案。</p>
+<h3 class="sub">01　移动次数</h3><p>数组容量为 10，已有 6 个元素。分别在原表下标 0 和 6 插入一个元素，两种情况各移动几个原元素？</p>
+<h3 class="sub">02　混合操作</h3><p>从空栈开始，依次压入 1、压入 2、弹出、压入 3、弹出。写出两次输出及最后留在栈中的元素。</p>
+</div>
+</section>
+
+<section class="page" id="p6" data-kind="answers">
+<h2>逐题核对与回看</h2>
+<div class="quick">
+<h3 class="sub">01　移动次数 <a href="#p3">回看顺序表</a></h3><p>代入 n − i。首部插入要移动全部 6 个元素，尾部插入移动 0 个。两种情况都无需扩容。</p>
+<h3 class="sub">02　混合操作 <a href="#p4">回看栈</a></h3><p>第一次弹出 2，栈中留下 1。压入 3 后，第二次弹出 3，栈中仍留下 1。</p>
+</div>
+</section>
+
+<section class="page" id="p7" data-kind="guide">
+<h2>考前速查表</h2>
+<div class="quick"><table>
+<thead><tr><th>题型</th><th>检查条件</th><th>回看</th></tr></thead>
+<tbody>
+<tr><td>顺序表插入</td><td>容量足够、下标从 0 开始时，移动次数为 n − i。</td><td><a href="#p3">顺序表</a></td></tr>
+<tr><td>模拟栈</td><td>标明栈顶方向，逐步更新，遇到弹出先判空。</td><td><a href="#p4">栈</a></td></tr>
+</tbody></table></div>
+</section>
+</body>
+</html>

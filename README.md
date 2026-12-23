@@ -1,47 +1,62 @@
-# ppt2notes · 课件转复习讲义与在线阅读页
+# ppt2notes · 课件整理工具
 
-把 PPT、PPTX 或雨课堂 PDF 整理为中文复习讲义。默认沿用[离散数学阅读页](https://1iusha.github.io/discrete-math/)的青绿色、几何封面、章节目录与复习工具。课件内容由作者或模型核对和整理，打印排版与网页交互由同一套模板生成。
+从 PPT、PPTX、雨课堂 PDF 或课程笔记出发，按需要选择一个独立入口。作者或模型整理内容，脚本负责排版。两种输出可以单独制作。
 
-## 换模型时从这里开始
+| 想得到什么 | 入口 | 默认输出 |
+|---|---|---|
+| 打印或批注的复习讲义 | [ppt2notes · 课件转讲义](SKILL.md) | 一个 A4 PDF 文件 |
+| 手机和电脑上阅读的课程网站 | [ppt2web · 课件转网页](ppt2web/SKILL.md) | 一个含 5 个文件的静态网站目录 |
 
-让模型读取 [SKILL.md](SKILL.md) 和 [输入格式与验收规则](references/reader.md)。支持项目说明的工具也可以直接读取 [AGENTS.md](AGENTS.md)。请使用整个仓库，单独复制提示词会缺少插图、样式与生成器。
+下方命令都在仓库根目录执行，使用 Python 3.10+ 和随附样例。制作新课程时，先复制对应的内容模板，按原课件替换题目、推导、来源和章节。换模型时让它读取所选入口的 SKILL.md，并使用对应目录里的脚本与资源。
 
-> 读取本仓库 SKILL.md，按当前模板整理这门课的课件。保留原章号、出处、逐步例题和易错点，使用共享脚本生成 A4 讲义与在线阅读页，逐页检查并返回结果。
+## ① 课件转讲义
 
-## 运行样例
+[打印模板](templates/notes.html) · [版式参数与制作步骤](references/print.md) · [技术复核](references/technical-review.md)
 
-需要 Python 3.10+、中文黑体和宋体。以下命令在仓库根目录执行，使用自带的两章原创小样，不上传任何文件。
+- **纸张与字体**　A4 纵向，上下留 17 mm，左右留 18 mm。封面标题用 34pt 宋体，章标题 20pt，正文用 10.3pt 无衬线字体，行距 1.65 倍。
+- **封面与正文**　白底配深色文字，青绿 `#087462` 标记章节、链接和解题步骤。封面左侧写课名，右侧放占宽 34% 的几何线稿。用细横线分隔资料范围和复习时间。
+- **分页**　每个 `.page` 对应一张纸，例题和解答放在同一个 `.qa` 中。先核对公式与出处，再逐页查看图片。过长的推导分步拆页。
 
 ```sh
 python -m pip install lxml pymupdf playwright
 python -m playwright install chromium
-python scripts/fixmath.py templates/notes.html --check
-python scripts/build.py templates/notes.html --slug data-structures --out out/demo
-python scripts/check_reader.py out/demo --screenshots out/preview
+python scripts/build_notes.py templates/notes.html --out out/notes.pdf
 ```
 
-打开 `out/demo/index.html` 阅读，或打开 `out/demo/notes.pdf` 打印。已安装 Chromium 或 Edge 时，后两条命令可指定 `--browser`。如需保留现有 A4 成品，先逐页核对，再为构建传入 `--pdf 原件.pdf`。使用 `--parent "上一级课程名"` 为网站子目录生成返回链接。
+只生成 `out/notes.pdf`。需要页图时加 `--preview out/proof`。已安装 Chromium 或 Edge 可直接传 `--browser 可执行文件路径`。请安装中文黑体和宋体。打印无需网站目录、网页脚本或课程标识。
 
-正式制作时复制 [templates/notes.html](templates/notes.html)，替换课程信息、每页内容及章节属性，换用独立的输出目录和 slug。HTML 保留一页对应一张 A4。检查脚本会在 6 种宽度下切换所有页面，并检测共享资源是否被改写。网页和 PDF 的生成无需在线服务。历史样张仅供参考。
+## ② 课件转在线网页
+
+[网页内容模板](ppt2web/templates/course.html) · [网页布局与制作步骤](ppt2web/references/reader.md) · [交互检查](ppt2web/scripts/check_reader.py)
+
+- **首屏**　内容居中，最大宽度 1120px。封面由 `#e8f7f1` 渐变到 `#d3f0e6`，圆角 22px。左边排短标题、宋体课名、统计和操作按钮，右边放宽度 56% 的网格曲面插图。
+- **课程目录**　桌面左列逐行排列章节，右列占 31%，放自测、速查与进度。屏宽不超过 800px 时工具前置，阅读目录改用抽屉。正文最大宽度 790px，宽表在表内横向滚动。
+- **阅读与自测**　按知识点分节，长度不受 A4 限制。搜索、深浅色、继续阅读和限时自测由本地脚本实现。按课程标识分别保存进度与作答。
+
+```sh
+python -m pip install lxml
+python ppt2web/scripts/build_web.py ppt2web/templates/course.html --slug data-structures --out out/site
+```
+
+打开 `out/site/index.html` 即可阅读。建站不需要 PDF、打印引擎或在线字体。只有显式传入 `--pdf 已有文件.pdf` 才复制附件并显示预览和下载。确认各节与 PDF 页码完全对应后才加 `--page-links`。
+
+可选的六种屏宽检查需要 Playwright 和 Chromium，截图保存在站点目录外。
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python ppt2web/scripts/check_reader.py out/site --screenshots out/preview
+```
+
+发布时只上传站点目录。旧版 `scripts/build.py` 现在只调用网页生成器，不会再自动打印。两种格式都需要时，分别运行两条生成命令。可将已核对的 PDF 作为附件交给网页命令。
 
 ---
 
-## 它解决什么问题
+## 验证两条流程相互独立
 
-期末复习时，课件页数动辄几百页、公式零散、例题没答案、作业题号还得自己翻书。这套流程把「读课件」换成「读一份 10 多页的讲义」，并且每章开头直接给出配套视频课，缺哪块就去补哪块。
+装好上述完整测试依赖后，在仓库根目录运行 `python tests/test_outputs.py`。测试会禁止网页生成器加载打印引擎和 PDF 解析器，移除打印样例中的网站属性，再核对两种输出的文件清单与可选附件。使用系统浏览器时可将环境变量 `CHROMIUM` 设为可执行文件路径。
 
-产出物的结构是固定的，换课程只换内容：
-
-```
-封面（含学完需要多久）
-00 课程地图：章 / 课件页数 / 作业题号 / 本章核心
-01…0N 每章：配套课程条（有来源时） → 知识点 → 易错点 → 课件同源例题
-末节：自测与答案（可选）+ 速查表 + 已核实的作业清单
-```
-
----
-
-## 环境要求（Windows）
+## 附录 · Windows 课件提取与打印工具
 
 | 依赖 | 用途 | 说明 |
 |---|---|---|
@@ -54,7 +69,7 @@ python scripts/check_reader.py out/demo --screenshots out/preview
 
 ---
 
-## Windows 课件提取与打印
+### 从旧版 PPT 提取课件
 
 ```powershell
 # 0. 建课程目录（raw 放原始课件，其余自动生成）
@@ -73,7 +88,7 @@ Copy-Item .\templates\notes.html course\out\notes.html
 # 3. 公式清洗：写过 LaTeX 就必须跑；--check 只体检不改文件，有残留退出码 1
 py -3.14 .\scripts\fixmath.py course\out\notes.html
 
-# 4. 仅打印时可使用 Edge。网页版和 PDF 同时生成请使用上方 build.py 与 check_reader.py
+# 4. Windows 下也可以使用 Edge 单独打印讲义
 .\scripts\render.ps1 -Html course\out\notes.html -Preview
 
 # 5. 独立技术复核：普通模型起草后，由高级模型按 references/technical-review.md 从零重算
@@ -110,7 +125,7 @@ course/
 └─ out/      逐页 JSON、讲义 HTML、PDF、预览图
 ```
 
-脚本与模板与课程分离，所有课程复用同一套。
+打印命令与网页命令各自维护内容模板。原件与输出目录分开存放。
 
 ---
 

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>$title · 复习讲义</title>
+<title>$title · 在线复习</title>
 <meta name="description" content="$title · $stats">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ppt2notes.$slug.theme')||'light'}catch{}</script>
 <script defer src="reader.js"></script></head><body data-course="$slug" data-minutes="$minutes" data-title="$title">
 <header class="top"><div class="frame bar-top">
-<a href="#home" class="brand"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" fill="#087564"><path d="M2 6 16 11V32L2 26Z"/><path d="M20 11 34 6V26L20 32Z"/><path d="M18 8 7 4 18 1 29 4Z" fill="#65b99e"/></svg>复习讲义</a>
+<a href="#home" class="brand"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" fill="#087564"><path d="M2 6 16 11V32L2 26Z"/><path d="M20 11 34 6V26L20 32Z"/><path d="M18 8 7 4 18 1 29 4Z" fill="#65b99e"/></svg>在线复习</a>
 <details id="courses"><summary><span>$title</span> $down</summary><div class="popover"><a href="#home">$title $check</a>$back</div></details>
-<button id="find" aria-label="搜索讲义"><svg class="ico isearch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索讲义</span><kbd>Ctrl K</kbd></button>
+<button id="find" aria-label="搜索课程"><svg class="ico isearch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索课程</span><kbd>Ctrl K</kbd></button>
 <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg class="ico imoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14a9.2 9.2 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"/></svg><svg class="ico isun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
-<a href="notes.pdf" class="download" download="$title-复习讲义.pdf" aria-label="下载 PDF"><svg class="ico idownload" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载 PDF</span></a>
+$download
 </div><div id="meter"></div></header>
 <main class="frame">
 <div id="home">
@@ -18,7 +18,7 @@
 <div class="legend">$english</div>
 <h1>$title</h1>
 <div class="stats">$numbers</div>
-<div class="actions"><a id="resume" href="#p$first" class="primary"><span>开始阅读</span><svg class="ico iarrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="outline" href="notes.pdf" target="_blank" rel="noopener"><svg class="ico ifile" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5"/></svg>预览 PDF</a></div></div>
+<div class="actions"><a id="resume" href="#p$first" class="primary"><span>开始阅读</span><svg class="ico iarrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>$secondary</div></div>
 <div class="layout"><div class="directory"><div class="cap"><h2>章节目录</h2><a href="#p$index">资料索引 <svg class="ico idiag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
 <nav id="chapters" aria-label="章节目录">$units</nav>$hint</div>
 <aside class="tools"><div class="cap"><h2>复习工具</h2></div>
@@ -31,7 +31,7 @@ $tools
 <div id="content">$sections</div>
 <div id="end"><button id="complete"><svg class="ico icheck" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>标记本章已学完</span></button><div class="turn"><a id="prev"></a><a id="next"></a></div></div>
 </article></div>
-<noscript>请启用 JavaScript 阅读在线章节，或直接<a href="notes.pdf">打开 PDF 讲义</a>。</noscript>
+<noscript>请启用 JavaScript 阅读在线章节$fallback。</noscript>
 </main>
 <footer class="frame"><span>$source</span>$back</footer>
 <dialog id="modal"><div class="query"><svg class="ico isearch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" autocomplete="off" placeholder="搜索章节、公式或例题" aria-label="搜索关键词"><button aria-label="关闭"><svg class="ico iclose" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="results"></div></dialog>

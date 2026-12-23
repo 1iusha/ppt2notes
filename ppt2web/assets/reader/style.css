@@ -204,7 +204,7 @@ mark{background:#ffdf8c;color:#172827}
  .hero:before{background-size:13px 13px}
  .stats{gap:11px;font-size:13px}
  .legend{font-size:9px;letter-spacing:.11em;gap:6px}.legend:before{width:15px}
- .actions{gap:10px;margin-top:21px}.actions a{min-height:40px;padding:0 15px;font-size:14px;gap:8px}
+ .actions{gap:10px;margin-top:21px}.actions :is(a,button){min-height:40px;padding:0 15px;font-size:14px;gap:8px}
  .cap{margin-bottom:10px}.cap h2{font-size:19px}
  .tools{gap:10px}.tool{padding:13px 11px;min-height:78px;gap:9px;border-radius:13px}
  .art{width:35px;height:35px}.art .ico{width:22px;height:22px}
@@ -268,7 +268,7 @@ article img{max-width:100%;height:auto}
 
 @media(max-width:365px){
  #courses summary span{max-width:calc(100vw - 230px)}
- .actions a{padding-inline:12px}
+ .actions :is(a,button){padding-inline:12px}
  .stats{gap:8px}
 }
 @media(max-width:800px){.tools:has(.guide:only-of-type){grid-template-columns:1fr}}

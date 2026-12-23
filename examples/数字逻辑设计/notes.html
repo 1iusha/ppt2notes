@@ -2,615 +2,749 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>逻辑设计（数字逻辑）知识点精讲·例题精解</title>
+<title>逻辑设计（数字逻辑）· 知识点与例题精讲</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-@page { size: A4; margin: 13mm 14mm 12mm 14mm; }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: 10.3pt; line-height: 1.62; color: #1a1a1a; }
-.page { page-break-before: always; }
-p { margin: 0 0 5pt 0; }
-ul, ol { margin: 0 0 5pt 0; padding-left: 16pt; }
-li { margin-bottom: 2.2pt; }
-b { color: #14304a; }
-h2.sec { font-size: 16pt; margin: 0 0 6pt 0; padding-bottom: 4pt; border-bottom: 2px solid #1f4e79; color: #14304a; letter-spacing: .5px; }
-h2.sec .idx { display: inline-block; background: #1f4e79; color: #fff; font-size: 11pt; padding: 1pt 6pt; border-radius: 3px; margin-right: 7px; vertical-align: 2px; letter-spacing: 0; }
-h2.sec small { font-size: 9.5pt; font-weight: normal; color: #5a6b7b; margin-left: 8px; letter-spacing: 0; }
-h3.sub { font-size: 12pt; margin: 9pt 0 4pt 0; color: #1f4e79; padding-left: 6pt; border-left: 4px solid #4a86c8; }
-h4 { font-size: 10.5pt; margin: 6pt 0 3pt 0; color: #14304a; }
-.cover { padding-top: 16mm; }
-.cover .kicker { font-size: 11pt; letter-spacing: 3px; color: #4a86c8; margin-bottom: 10pt; }
-.cover h1 { font-size: 34pt; line-height: 1.32; margin: 0 0 12pt 0; color: #14304a; }
-.cover .rule { height: 3px; width: 70mm; background: #1f4e79; margin: 0 0 12pt 0; }
-.cover .sub { font-size: 11pt; color: #334; margin-bottom: 10pt; }
-.cover .meta { font-size: 9.5pt; color: #556; line-height: 1.75; border: 1px solid #cfd8e3; border-radius: 4px; padding: 8pt 10pt; background: #f7f9fc; margin-bottom: 10pt; }
-.cover .tip { font-size: 9.5pt; color: #444; line-height: 1.7; margin-bottom: 12pt; }
-.durwrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin-top: 10pt; }
-.durwrap .d { border: 1px solid #cfd8e3; border-radius: 4px; padding: 6pt 8pt; }
-.durwrap .d .v { font-size: 15pt; font-weight: bold; color: #1f4e79; }
-.durwrap .d .k { font-size: 8.5pt; color: #667; }
-.course { background: #eef4fb; border-left: 4px solid #1f4e79; padding: 5pt 9pt; font-size: 9.2pt; margin: 0 0 8pt 0; line-height: 1.65; }
-.course .u { color: #1f4e79; word-break: break-all; }
-.box { border-radius: 4px; padding: 7pt 10pt; margin: 6pt 0 8pt 0; font-size: 9.8pt; line-height: 1.62; }
-.box .t { font-weight: bold; margin-bottom: 2pt; display: block; }
-.box.key { background: #f3f8f1; border: 1px solid #b9d3b0; }
-.box.key .t { color: #2f6b2f; }
-.box.warn { background: #fff7ec; border: 1px solid #e8c48f; }
-.box.warn .t { color: #9a5b00; }
-table { border-collapse: collapse; width: 100%; font-size: 9.3pt; margin: 4pt 0 8pt 0; }
-th { background: #1f4e79; color: #fff; font-weight: bold; padding: 4pt 5pt; text-align: left; border: 1px solid #1f4e79; }
-td { padding: 3.5pt 5pt; border: 1px solid #c6d0dc; vertical-align: top; }
-tr:nth-child(even) td { background: #f6f9fc; }
-.qa .q { margin: 7pt 0 2pt 0; font-weight: bold; color: #14304a; }
-.qa .q .tag { display: inline-block; font-size: 8pt; font-weight: normal; color: #fff; background: #4a86c8; border-radius: 2px; padding: 0 4pt; margin-left: 4pt; vertical-align: 1px; }
-.qa .q .tag.src { background: #8a6d3b; }
-.qa .ans { background: #f7f9fc; border-left: 3px solid #9db8d6; padding: 4pt 8pt; margin: 0 0 2pt 0; font-size: 9.8pt; line-height: 1.75; }
-.qa .ans p { margin: 0 0 2pt 0; }
-.fml { text-align: center; margin: 4pt 0 5pt 0; font-size: 10.3pt; }
-.n { text-decoration: overline; text-decoration-thickness: 1px; }
-.bar { text-decoration: overline; text-decoration-thickness: 1px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
-.two .box { margin: 0; }
-.mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
-.foot { margin-top: 14pt; padding-top: 5pt; border-top: 1px solid #c6d0dc; font-size: 8.5pt; color: #778; text-align: center; }
-.small { font-size: 8.8pt; color: #667; }
-.fine { font-size: 9pt; }
+  /* 单文件模板，颜色和字体可在这里统一调整。 */
+  :root {
+    --ink:#18282b; --accent:#087462; --muted:#506267; --line:#c8d6d4;
+    --sans:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;
+    --serif:"Noto Serif CJK SC","Songti SC","SimSun",serif;
+  }
+  @page {
+    size:A4; margin:17mm 18mm 17mm;
+    @bottom-right {
+      content:counter(page) "  /  " counter(pages);
+      color:#506267; font:9pt Arial,sans-serif;
+    }
+  }
+  @page :first { @bottom-right { content:none } }
+  * { box-sizing:border-box }
+  body { margin:0; font:10.5pt/1.72 var(--sans); color:var(--ink);
+         -webkit-print-color-adjust:exact; print-color-adjust:exact }
+  h1,h2,h3,h4,p,figure { margin:0 }
+  p,ul,ol { margin:1.6mm 0; orphans:2; widows:2 }
+  ul,ol { padding-left:5.5mm }
+  li { margin:.8mm 0 }
+  li::marker, a { color:var(--accent) }
+  a { text-underline-offset:3px; text-decoration-thickness:.6pt }
+  img,svg { max-width:100%; height:auto }
+  figure { margin:4mm auto; text-align:center }
+  figcaption,.meta,.small,.foot { font-size:9pt; color:var(--muted) }
+  .mono,code { font: .94em/1.5 Consolas,"Cascadia Mono",monospace }
+  .two,.durrow { display:flex; gap:7mm }
+  .two > *, .durcell { flex:1; min-width:0 }
+
+  /* 封面用自然高度，长课名可以换行。 */
+  .cover { padding-top:6mm }
+  .kicker { color:var(--accent); letter-spacing:2pt; font-size:10pt; font-weight:600;
+            border-top:1.3pt solid; padding-top:4mm }
+  .hero { display:flex; gap:6mm; align-items:center; margin:16mm 0 12mm }
+  .hero > div { flex:1; min-width:0 }
+  .hero svg { flex:none; width:34%; color:var(--accent) }
+  h1 { font:700 34pt/1.35 var(--serif); letter-spacing:.02em }
+  .cover .sub { font-size:14pt; color:var(--muted); margin-top:4mm }
+  .cover .meta { font-size:10pt; padding-top:5mm; border-top:.6pt solid var(--line) }
+  .tip { margin:5mm 0 }
+  .durwrap { margin-top:12mm }
+  .durhead,.box .t { display:block; font-weight:700; color:var(--accent); margin-bottom:1.5mm }
+  .durrow { border-block:.6pt solid var(--line); padding:5mm 0; gap:4mm }
+  .dn { font:600 19pt/1.3 Arial,sans-serif; font-variant-numeric:tabular-nums }
+  .du,.dl { font-size:9pt; color:var(--muted) }
+  .du { margin-left:1mm }
+  .dl { display:block; margin-top:1mm }
+  .durtotal { margin-top:4mm; font-size:10pt }
+
+  /* 章节、配课与例题 */
+  .page { break-before:page }
+  h2.sec { font:700 20pt/1.45 var(--serif); padding-bottom:3.5mm; margin-bottom:5mm;
+           border-bottom:1pt solid var(--accent) }
+  .idx { font:500 17pt Arial,sans-serif; color:var(--accent); margin-right:5mm }
+  h3.sub { margin:6mm 0 2mm; font-size:13pt; color:var(--accent) }
+  h4 { margin:3mm 0 1.5mm; font-size:11pt }
+  .course { margin:0 0 4mm; font-size:9.5pt; color:var(--muted) }
+  .course .u, .link { overflow-wrap:anywhere }
+  .box { margin:4mm 0; padding:.6mm 0 .6mm 4mm; border-left:1.5pt solid var(--line) }
+  .box.key { border-color:var(--accent) }
+  .box.warn { border-color:var(--ink) }
+  .box.warn .t { color:var(--ink) }
+  .box > :last-child,.qa > :last-child { margin-bottom:0 }
+  .qa { margin:4mm 0 }
+  .qa + .qa { border-top:.5pt solid var(--line); padding-top:4mm }
+  .q { font-weight:700; margin-bottom:1.5mm }
+  .qa > p { margin-left:5mm }
+  .ans { color:var(--accent); font-weight:700; margin-right:2mm }
+  .foot { border-top:.5pt solid var(--line); padding-top:2.5mm; margin-top:6mm }
+
+  /* 横线表，重复表头，数字等宽。 */
+  table { width:100%; border-collapse:collapse; margin:3mm 0; font-size:10pt;
+          font-variant-numeric:tabular-nums; line-height:1.55 }
+  th,td { text-align:left; padding:2mm 2.5mm; vertical-align:top;
+          border-bottom:.5pt solid var(--line); overflow-wrap:anywhere }
+  th { color:var(--accent); border-bottom:1pt solid currentColor }
+  .matrix :is(th,td) { text-align:center }
+  .matrix :last-child:is(td,th) { font-weight:700 }
+  thead { display:table-header-group }
+
+  /* 保留 fixmath.py 使用的分式、根号和上划线。 */
+  .n { text-decoration:overline; padding-inline:.5px }
+  .bar { display:inline-block; border-top:1pt solid; padding:1px 1.5px 0; line-height:1.2 }
+  sup,sub { white-space:nowrap; line-height:0 }
+  .fml,.m.blk { display:block; text-align:center; font-size:12pt; line-height:1.9; margin:3mm 0 }
+  .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center;
+        margin-inline:1mm; line-height:1.35 }
+  .fr > .nu { border-bottom:.8pt solid; padding:0 1.6mm .5mm }
+  .fr > .de { padding:.5mm 1.6mm 0 }
+  .sq { border-top:.8pt solid; padding-inline:1px }
+  @media print {
+    h2,h3,h4,.q,.t,caption { break-after:avoid }
+    .box,.qa,tr,figure,.fml,.m.blk,.durrow { break-inside:avoid }
+  }
+  @media screen {
+    html { background:#eef1f1 }
+    body { max-width:210mm; margin:6mm auto; background:white; padding:clamp(16px,6vw,18mm) }
+    .page { margin-top:14mm; border-top:1px solid var(--line); padding-top:12mm }
+  }
+  @media screen and (max-width:600px) {
+    h1 { font-size:24pt }
+    .durrow { display:grid; grid-template-columns:1fr 1fr }
+    .two { display:block }
+    .hero { margin:8mm 0 }
+    th,td { padding:1.5mm 1mm }
+  }
+  body {font-size:10.3pt;line-height:1.65} .refs {break-before:avoid} .chapter { display:flex;justify-content:space-between;color:var(--muted);font-size:9pt; margin-bottom:2.4mm;letter-spacing:.04em }
+  .chapter a,.refs a,.cite { text-decoration:none }
+  .cite { font-size:8.6pt; margin-left:3mm; white-space:nowrap;font-weight:400 }
+  .refs { color:var(--muted);font-size:8.5pt;margin-top:3.5mm;border-top:.55pt solid var(--line);padding-top:2mm }
+  .refs a {margin-right:4mm}
+  .eq {font-size:11.5pt;text-align:center;margin:2.6mm 0;font-family:"DejaVu Sans",var(--sans)}
+  .qa>p {margin-left:0}
+  .qa {margin:3.3mm 0}
+  h3.sub {margin:4.5mm 0 1.6mm}
+  .sub + .qa {margin-top:1.5mm}
+  .compact :is(th,td) { font-size:9.4pt;padding:1.55mm }
+  .chapter, .course, .small {line-height:1.55}
+  .box {margin:3.5mm 0}
+  .idx {font-size:16pt}
+  .map td:first-child {white-space:nowrap}
+  .map td:last-child {text-align:right}
+  .map td,.map th {padding:2.15mm 1mm}
+  .map th:last-child {text-align:right}
+  .toc a {text-decoration:none}
+  .matrix :is(td,th) {padding:1.55mm}
+  .qa b {color:#125f58}
+  .q {line-height:1.58}
+  .q .num {color:var(--accent);margin-right:2.5mm}
+  figure{margin:2.8mm 0}
+  .small b{color:var(--ink)}
+  .hero {margin:9mm 0}
+  h2.sec {margin-bottom:3.4mm}
+  .quick {font-size:10.4pt;line-height:1.65} .quick h3.sub {font-size:11.6pt;margin:4.6mm 0 1.2mm} .quick h3 a{float:right;font-size:9pt;font-weight:400}
+  .course {margin-bottom:3.2mm}
+  .cover .durwrap {margin-top:6mm}
+  .durrow {padding:3mm 0}
+  .two {gap:5mm}
+  .mono {font-family:"DejaVu Sans Mono",monospace}
+  .matrix :last-child:is(td) {font-weight:400} .quick table td:last-child {white-space:nowrap} .quick table td:first-child{width:24%} .quick table td {padding:1.9mm 1mm}
+  @media screen { .page {scroll-margin-top:2mm} }
 </style>
 </head>
 <body>
 
-<!-- ===================== 封面 ===================== -->
-<div class="cover">
-  <div class="kicker">逻辑设计 · 课程复习讲义</div>
-  <h1>逻辑设计（数字逻辑）<br>知识点精讲 · 例题精解</h1>
-  <div class="rule"></div>
-  <div class="sub">每章开头配视频课 · 按 7 章课件（共 861 页）＋《逻辑设计-课程要点》13 页＋《数字逻辑课后习题答案》146 页整理</div>
-  <div class="meta">
-    覆盖：第 1 章 基本知识（99 页）· 第 2 章 逻辑代数基础（109 页）· 第 4 章 组合逻辑电路（131 页）· 第 5 章 同步时序逻辑电路（245 页）· 第 6 章 异步时序逻辑电路（56 页）· 第 7 章 中规模通用集成电路及其应用（186 页）· 第 8 章 可编程逻辑器件（35 页）<br>
-    缺：第 3 章《集成门电路与触发器》无课件（触发器内容用第 5 章 5.2 补）；第 2 章课件停在代数化简，卡诺图一节按教材补写并单独标注<br>
-    考试：期末闭卷 120 分钟，满分 100（设计题 40 + 单项选择 20 + 填空 20 + 分析 20，课程要点第 12 页）
+<!-- ========== 封面 ========== -->
+<div class="cover" id="p1">
+  <div class="kicker">课程复习讲义</div>
+  <div class="hero">
+    <div>
+      <h1>逻辑设计</h1>
+      <div class="sub">数字逻辑 · 知识点精讲与例题精解</div>
+    </div>
+    <svg viewBox="0 0 210 195" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+      <rect x="26" y="34" width="158" height="128" rx="4"/>
+      <path d="M26 66H184M26 98H184M26 130H184"/>
+      <path d="M65.5 34V162M105 34V162M144.5 34V162"/>
+      <ellipse cx="85.5" cy="82" rx="50" ry="27" stroke-width="2.4"/>
+      <ellipse cx="144.5" cy="114" rx="28" ry="19" stroke-width="2.4"/>
+      <circle cx="105" cy="98" r="4.5" fill="white" stroke-width="2"/>
+      <g fill="currentColor"><circle cx="26" cy="34" r="4.5"/><circle cx="184" cy="162" r="4.5"/></g>
+    </svg>
   </div>
-  <div class="tip"><b>用法：</b>每章先看顶部「配套课程」链接，再读「知识地图 → 核心结论 → 易错点」，最后做「课件同源例题」；考前只看最后一节（作业清单 + 必背公式 + 一考就错）。标【课件原例】的例题答案已逐题重算，标【补充】的不是课件页原题。</div>
+  <div class="meta">7 章课件（861 页）＋《逻辑设计-课程要点》（13 页）＋《数字逻辑课后习题答案》（146 页）<br>
+    <a href="#p2">资料索引</a>　<a href="#p3">第 1 章</a>　<a href="#p5">第 2 章</a>　<a href="#p7">第 4 章</a>　<a href="#p9">第 5 章</a>　<a href="#p11">第 6 章</a>　<a href="#p12">第 7 章</a>　<a href="#p14">第 8 章</a>　<a href="#p15">自测</a>　<a href="#p17">速查</a></div>
+  <div class="tip"><b>复习顺序：</b>每章先看章首的配套视频，再读知识地图与核心结论，对照易错点，最后合上讲义做课件同源例题；考前用第 15 页闭卷自测，核对第 16 页答案回看讲解，最后过一遍第 17 页速查表。缺第 3 章课件、第 2 章课件没有卡诺图节，已在索引页写明。</div>
   <div class="durwrap">
-    <div class="d"><div class="v">70 分钟</div><div class="k">通读正文　14 页 × 5 分钟</div></div>
-    <div class="d"><div class="v">164 分钟</div><div class="k">例题重做　41 题 × 4 分钟</div></div>
-    <div class="d"><div class="v">30 分钟</div><div class="k">考前速记　最后一节</div></div>
-    <div class="d"><div class="v">约 11.7 小时</div><div class="k">配套视频　701 分钟（11 小时 41 分），1.5–2 倍速约 6–8 小时</div></div>
+    <div class="durhead">复习时间估算</div>
+    <div class="durrow">
+      <div class="durcell"><span class="dn">85</span><span class="du">分钟</span><span class="dl">通读知识点　17 页 × 5 分钟</span></div>
+      <div class="durcell"><span class="dn">164</span><span class="du">分钟</span><span class="dl">重做例题　41 题 × 4 分钟</span></div>
+      <div class="durcell"><span class="dn">30</span><span class="du">分钟</span><span class="dl">速记与对作业</span></div>
+      <div class="durcell"><span class="dn">701</span><span class="du">分钟</span><span class="dl">配套视频　11 小时 41 分</span></div>
+    </div>
+    <div class="durtotal">不含视频约 4.7 小时，连视频约 16.3 小时。时间不够时的最小路径：资料索引 → 各章核心结论与易错点 → 第 17 页速查表（约 90 分钟）。</div>
   </div>
-  <div class="tip" style="margin-top:12pt">合计：不含视频 ≈ 4.4 小时；连视频 ≈ 16.1 小时（视频按各章配课条标注时长累加）。时间不够时的最小路径：本页 → 课程地图 → 每章「核心结论 + 易错点」→ 最后一节速记（约 90 分钟）。</div>
 </div>
 
-<!-- ===================== 00 课程地图 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">00</span>课程地图与资料清单</h2>
-  <table>
-    <tr><th style="width:6%">章</th><th style="width:22%">标题</th><th style="width:8%">课件页数</th><th style="width:27%">课程要点作业题号</th><th>本章核心</th></tr>
-    <tr><td>1</td><td>基本知识</td><td>99</td><td>P18：1.5(2)、1.6(3)、1.9(2)、1.10、1.11(1)、1.12（要点要求「做到全部会做」）</td><td>数制转换、原/反/补码、8421·2421·余3、格雷码、奇偶校验</td></tr>
-    <tr><td>2</td><td>逻辑代数基础</td><td>109</td><td>要点未列（习题答案含 2.1–2.11）</td><td>公理定理三规则、最小项/最大项、标准式、代数化简；卡诺图课件缺</td></tr>
-    <tr><td>3</td><td>集成门电路与触发器</td><td>无课件</td><td>习题答案含 3.1–3.16</td><td>门电路参数与触发器波形；触发器已在第 5 章 5.2 讲</td></tr>
-    <tr><td>4</td><td>组合逻辑电路</td><td>131</td><td>P114：4.2、4.3、4.4、4.6、4.8、4.9、4.10、4.12</td><td>分析四步、四种门实现、设计五步、险象判别与消除</td></tr>
-    <tr><td>5</td><td>同步时序逻辑电路</td><td>245</td><td>P151–153：5.2～5.15</td><td>Mealy/Moore、四种触发器与激励表、隐含表化简、分析与设计</td></tr>
-    <tr><td>6</td><td>异步时序逻辑电路</td><td>56</td><td>P179：6.2</td><td>脉冲异步输入约束、CP 端当激励处理、模 3 计数器例（要点只要求「了解」）</td></tr>
-    <tr><td>7</td><td>中规模通用集成电路及其应用</td><td>186</td><td>P223：7.2、7.4、7.8、7.9</td><td>74283 / 7485 / 74138 / 74151 / 74161 / 74193 / 74194 的功能、扩展与设计</td></tr>
-    <tr><td>8</td><td>可编程逻辑器件</td><td>35</td><td>P254：8.1、8.5</td><td>PROM / PLA / PAL / GAL、与或阵列、用 PROM 与 PLA 设计</td></tr>
-  </table>
+<!-- ========== 00 资料索引 ========== -->
+<section class="page" id="p2" data-kind="index">
+<h2 class="sec"><span class="idx">00</span>资料索引与复习路线</h2>
+<p>保留原课件章号（第 3 章无课件，故跳号）：第 1 章数怎么表示，第 2 章式怎么化简，第 4 至 8 章电路怎么搭。</p>
+<table class="compact">
+  <thead><tr><th style="width:5%">章</th><th style="width:58%">课件页数与本章核心</th><th>作业题号</th></tr></thead>
+  <tbody>
+    <tr><td><a href="#p3">1</a></td><td>基本知识（99 页）：数制转换、原/反/补码、8421·2421·余3、格雷码、奇偶校验</td><td>P18：1.5(2) 1.6(3) 1.9(2) 1.10 1.11(1) 1.12</td></tr>
+    <tr><td><a href="#p5">2</a></td><td>逻辑代数基础（109 页）：公理定理三规则、最小项/最大项、标准式、代数化简；卡诺图缺课件</td><td>要点未列；答案含 2.1–2.11</td></tr>
+    <tr><td>3</td><td>集成门电路与触发器：无课件（触发器内容并入第 5 章 5.2）</td><td>答案含 3.1–3.16</td></tr>
+    <tr><td><a href="#p7">4</a></td><td>组合逻辑电路（131 页）：分析四步、四种门实现、设计五步、险象判别与消除</td><td>P114：4.2 4.3 4.4 4.6 4.8 4.9 4.10 4.12</td></tr>
+    <tr><td><a href="#p9">5</a></td><td>同步时序逻辑电路（245 页）：Mealy/Moore、触发器与激励表、隐含表化简、分析与设计</td><td>P151–153：5.2～5.15</td></tr>
+    <tr><td><a href="#p11">6</a></td><td>异步时序逻辑电路（56 页）：脉冲异步约束、CP 当激励、模 3 计数器（只要求了解）</td><td>P179：6.2</td></tr>
+    <tr><td><a href="#p12">7</a></td><td>中规模通用集成电路（186 页）：74283、7485、74138、74151、74161、74193、74194 的功能、扩展与设计</td><td>P223：7.2 7.4 7.8 7.9</td></tr>
+    <tr><td><a href="#p14">8</a></td><td>可编程逻辑器件（35 页）：PROM、PLA、PAL、GAL、与或阵列、用 PROM 与 PLA 设计</td><td>P254：8.1 8.5</td></tr>
+  </tbody>
+</table>
 
-  <div class="box key">
-    <span class="t">这门课就 3 条主线</span>
-    ① <b>表示</b>（第 1 章）：数在机器里怎么存——数制、原反补、BCD、格雷码、校验。<br>
-    ② <b>化简</b>（第 2 章）：逻辑函数怎么写成最简——公理定理、最小项、卡诺图。<br>
-    ③ <b>搭电路</b>（第 4→5→6→7→8 章）：组合电路（门级）→ 同步/异步时序（触发器级）→ 中规模芯片（器件级）→ 可编程器件（阵列级）。<br>
-    其中「分析」= 电路→功能，「设计」= 功能→电路，两者互为逆过程：组合电路是「四步分析 / 五步设计」，同步时序是「分析两法 / 设计五步」，流程必须能默写。
-  </div>
-
-  <div class="box warn">
-    <span class="t">资料缺口（先知道，别到考场才发现）</span>
-    ① <b>第 3 章没有课件</b>：「集成门电路与触发器」只在《习题答案》里留下 3.1–3.16；触发器内容用第 5 章 5.2 的课件补，门电路参数（TTL/CMOS、OC 门、三态门）讲义未展开。<br>
-    ② <b>第 2 章课件没有卡诺图</b>：109 页停在「2.4 代数化简法」的归纳页，课程要点要求的「含无关项的卡诺图化简」没有对应幻灯片；本讲义 2.5 节按教材补写并标【按教材补写】。<br>
-    ③ 课程要点只给了第 1 章作业题号，其余作业题号取自各章课件最后一页。<br>
-    ④ 《习题答案》没有第 4 章（组合逻辑）的解答，讲义第 4 章例题答案按课件原图核对后逐题重算。
-  </div>
-
-  <p class="small"><b>资料清单：</b>《逻辑设计-课程要点》13 页（第 12 页为题型分值图，另有复习要点与作业题号）· 7 章课件 861 页（知识地图、核心结论、课件同源例题的出处）· 《数字逻辑课后习题答案（欧阳星明）》146 页（作业题答案与原文核对）。</p>
+<div class="box key"><div class="t">复习路线</div>
+① 表示（第 1 章）：数在机器里怎么存——数制、原反补、BCD、格雷码、校验。② 化简（第 2 章）：逻辑函数怎么写成最简——公理定理、最小项、卡诺图。③ 搭电路（第 4→5→6→7→8 章）：组合电路 → 同步/异步时序 → 中规模芯片 → 可编程器件。“分析”是电路→功能，“设计”是功能→电路：组合电路“四步分析 / 五步设计”，同步时序“分析两法 / 设计五步”，流程要能默写。
 </div>
 
-<!-- ===================== 01 第1章 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">01</span>第 1 章　基本知识<small>课件 99 页 · 作业 P18</small></h2>
-  <div class="course"><b>配套课程｜数制转换与编码：</b>王文俊《数字电子技术基础（第6版）》1.1 常用数制及数制的转换（31:03）—— <span class="u">https://www.bilibili.com/video/BV18Z4y1Q7iq/</span> ；1.2 二进制算术运算及常用编码（41:08）—— <span class="u">https://www.bilibili.com/video/BV1xP4y1G7bJ/</span></div>
+<div class="box warn"><div class="t">资料缺口（先知道，别到考场才发现）</div>
+① <b>第 3 章没有课件</b>：只在《习题答案》留下 3.1–3.16；触发器用第 5 章 5.2 补，门电路参数讲义未展开。<br>
+② <b>第 2 章课件没有卡诺图</b>：停在“2.4 代数化简法”；第 6 页 2.5 节按教材补写并标注。<br>
+③ 课程要点只给第 1 章作业题号，其余题号取自各章课件末页；《习题答案》没有第 4 章，第 4 章例题按课件原图核对后逐题重算。
+</div>
+<p class="small"><b>资料范围：</b>《逻辑设计-课程要点》13 页（第 12 页题型分值：设计 40 + 单选 20 + 填空 20 + 分析 20，闭卷 120 分钟）· 7 章课件 861 页 · 《数字逻辑课后习题答案（欧阳星明）》146 页。</p>
+</section>
 
-  <h3 class="sub">知识地图</h3>
-  <p class="fine">1.1 进位计数制（基数、位权、按权展开）→ 1.2 数制转换（二↔八↔十六、十↔二、按权展开）→ 1.3 带符号数（原码、反码、补码、补码加减）→ 1.4 编码（8421、2421、余3、格雷码、奇偶校验、ASCII）。</p>
+<!-- ========== 01 第1章 知识 ========== -->
+<section class="page" id="p3" data-chapter="1" data-name="基本知识" data-desc="数制、补码与编码">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 1 章 基本知识</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">01</span>数制、补码与编码</h2>
+<div class="course"><b>配套课程：</b><a href="https://www.bilibili.com/video/BV18Z4y1Q7iq/">王文俊 1.1 常用数制及数制的转换（31:03）</a>　<a href="https://www.bilibili.com/video/BV1xP4y1G7bJ/">王文俊 1.2 二进制算术运算及常用编码（41:08）</a></div>
+<p class="small"><b>知识地图：</b>1.1 进位计数制（基数、位权、按权展开）→ 1.2 数制转换（二↔八↔十六、十↔二）→ 1.3 带符号数（原码、反码、补码、补码加减）→ 1.4 编码（8421、2421、余 3、格雷码、奇偶校验、ASCII）。</p>
 
-  <h3 class="sub">核心结论</h3>
-  <ul>
-    <li><b>R 进制两要素</b>：基数 R（数码 0～R−1，逢 R 进一）、位权 R<sup>i</sup>（小数点起向左 i=0,1,2…，向右 i=−1,−2…）。按权展开 N = Σ K<sub>i</sub>·R<sup>i</sup> 是一切转换的根。</li>
-    <li><b>二↔八</b>：3 位一组；<b>二↔十六</b>：4 位一组。以小数点为界向两侧分组，不足补 0。八/十六→十：按权展开（多项式替代法）。</li>
-    <li><b>十→二</b>：整数「除 2 取余，逆序读」；小数「乘 2 取整，正序读」。要保留 m 位小数，先算到 m+1 位，再「0 舍 1 入」。</li>
-    <li><b>机器数</b>：最高位符号位 0 正 1 负。正数原码=反码=补码；负数：反码 = 数值位按位取反，补码 = 反码末位 +1。0 的原码、补码唯一，反码有两种（0.0…0 与 1.1…1）。</li>
-    <li><b>补码加减</b>：[X<sub>1</sub> ± X<sub>2</sub>]<sub>补</sub> = [X<sub>1</sub>]<sub>补</sub> + [±X<sub>2</sub>]<sub>补</sub>，符号位一起算、最高位进位丢掉；由补码求真值：符号位不动，数值位取反加 1 得原码再读数。</li>
-  </ul>
+<h3 class="sub">核心结论</h3>
+<ul>
+  <li><b>R 进制两要素</b>：基数 R（数码 0～R−1，逢 R 进一）、位权 R<sup>i</sup>（小数点起向左 i = 0,1,2…，向右 i = −1,−2…）。按权展开 N = Σ K<sub>i</sub>·R<sup>i</sup> 是一切转换的根。</li>
+  <li><b>二↔八</b>：3 位一组；<b>二↔十六</b>：4 位一组。以小数点为界向两侧分组，不足补 0。八/十六→十：按权展开（多项式替代法）。<b>十→二</b>：整数“除 2 取余，逆序读”；小数“乘 2 取整，正序读”；要保留 m 位小数，先算到 m+1 位再“0 舍 1 入”。</li>
+  <li><b>机器数</b>：最高位符号位 0 正 1 负。正数原码 = 反码 = 补码；负数：反码 = 数值位按位取反，补码 = 反码末位 +1。0 的原码、补码唯一，反码有两种（0.0…0 与 1.1…1）。</li>
+  <li><b>补码加减</b>：[X<sub>1</sub> ± X<sub>2</sub>]<sub>补</sub> = [X<sub>1</sub>]<sub>补</sub> + [±X<sub>2</sub>]<sub>补</sub>，符号位一起算、最高位进位丢掉；由补码求真值：符号位不动，数值位取反加 1 得原码再读数。</li>
+</ul>
 
-  <table>
-    <tr><th style="width:13%">码制</th><th style="width:9%">权</th><th style="width:43%">规则 / 有效码</th><th>关键性质</th></tr>
+<table class="compact">
+  <thead><tr><th style="width:12%">码制</th><th style="width:10%">权</th><th style="width:45%">规则 / 有效码</th><th>关键性质</th></tr></thead>
+  <tbody>
     <tr><td>8421 码</td><td>8-4-2-1</td><td>与 0–9 的二进制相同：0000–1001 有效，1010–1111 禁止</td><td>最常用；最低位 1 表示奇数</td></tr>
     <tr><td>2421 码</td><td>2-4-2-1</td><td>0101–1010 禁止；0–4 以 0 开头，5–9 以 1 开头</td><td>对 9 自补（0 与 9 的编码互反）</td></tr>
-    <tr><td>余 3 码</td><td>无权</td><td>8421 码 + 0011；禁 0000、0001、0010、1101、1110、1111</td><td>两位相加：<b>无进位 −3，有进位 +3</b></td></tr>
+    <tr><td>余 3 码</td><td>无权</td><td>8421 码 + 0011；禁 0000、0001、0010、1101、1110、1111</td><td>两位相加：无进位 −3，有进位 +3</td></tr>
     <tr><td>格雷码</td><td>无权</td><td>相邻只变一位：G<sub>i</sub> = B<sub>i+1</sub> ⊕ B<sub>i</sub>（最高位 G = B）</td><td>循环码、反射码</td></tr>
-    <tr><td>奇偶校验</td><td>—</td><td>偶 P = D<sub>3</sub>⊕D<sub>2</sub>⊕D<sub>1</sub>⊕D<sub>0</sub>；奇 P = 上式取反</td><td>只能查奇数个错，不能纠错</td></tr>
-  </table>
+    <tr><td>奇偶校验</td><td>—</td><td>偶校验 P = D<sub>3</sub>⊕D<sub>2</sub>⊕D<sub>1</sub>⊕D<sub>0</sub>；奇校验取反</td><td>只能查奇数个错，不能纠错</td></tr>
+  </tbody>
+</table>
 
-  <div class="box warn">
-    <span class="t">易错点</span>
-    ① 小数保留 m 位要「0 舍 1 入」：(0.323)<sub>10</sub> 前 5 位 0.01010 → 保留 4 位为 0.0101。<br>
-    ② 余 3 码修正方向：8+3 时 1011+0110 = 10001（有进位）→ 低位 0001+0011 = 0100，进位 1 → 1 0100（= 0100 0100，11 的余 3 码）。<br>
-    ③ 8421 码 ≠ 二进制：(28)<sub>10</sub> = (11100)<sub>2</sub> = (0010 1000)<sub>8421</sub>，位数不同。
-  </div>
+<div class="box warn"><div class="t">易错点</div>
+① 小数保留 m 位要“0 舍 1 入”：(0.323)<sub>10</sub> 前 5 位 0.01010 → 保留 4 位为 0.0101。<br>
+② 余 3 码修正方向：8 + 3 时 1011 + 0110 = 10001（有进位）→ 低位 0001 + 0011 = 0100，进位 1 → 1 0100，即 0100 0100 为 11 的余 3 码。<br>
+③ 8421 码 ≠ 二进制：(28)<sub>10</sub> = (11100)<sub>2</sub> = (0010 1000)<sub>8421</sub>，位数不同。
+</div>
+</section>
+
+<!-- ========== 01 第1章 例题 ========== -->
+<section class="page" id="p4" data-chapter="1" data-name="基本知识" data-desc="例题与编码对照表">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 1 章 基本知识</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">01</span>第 1 章例题：转换、补码与编码</h2>
+<div class="qa">
+  <div class="q"><span class="num">例 1</span>(10111.01)<sub>2</sub> 转十进制、八进制、十六进制。<span class="cite">习题答案 1.5、1.6</span></div>
+  <p><span class="ans">解</span>十进制：16+4+2+1+0.25 = <b>(23.25)<sub>10</sub></b>；八进制：010 111 . 010 → <b>(27.2)<sub>8</sub></b>；十六进制：0001 0111 . 0100 → <b>(17.4)<sub>16</sub></b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>写出 −10110 的原码、反码、补码。<span class="cite">习题答案 1.9</span></div>
+  <p><span class="ans">解</span>5 位数值 10110，符号位 1：原码 <b>110110</b>；反码 <b>101001</b>；补码 <b>101010</b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 3</span>已知 [N]<sub>补</sub> = 1.0110，求 [N]<sub>原</sub>、[N]<sub>反</sub> 与 N。<span class="cite">习题答案 1.10</span></div>
+  <p><span class="ans">解</span>数值位 0110 取反得 1001，末位加 1 得 1010 → [N]<sub>原</sub> = 1.1010，[N]<sub>反</sub> = 1.0101，N = −0.1010。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 4</span>(111110)<sub>2</sub> 用 8421 码和格雷码表示。<span class="cite">习题答案 1.12</span></div>
+  <p><span class="ans">解</span>(111110)<sub>2</sub> = 62 → 8421 码 <b>(0110 0010)<sub>8421</sub></b>；格雷码逐位异或，<b>(100001)<sub>Gray</sub></b>（6 位，相邻只变一位）。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 5</span>信息位 1011 加奇偶校验位。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>信息中 1 的个数为 3 个（奇数）：偶校验位 P = 1⊕0⊕1⊕1 = 1，校验码 <b>10111</b>；奇校验位 P = 0，校验码 <b>10110</b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 6</span>用 8 位补码计算 9 − 12。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>[9]<sub>补</sub> = 0000 1001；[−12]<sub>补</sub>：(12 = 0000 1100) 取反 1111 0011 加 1 得 1111 0100。相加：0000 1001 + 1111 0100 = 1 1111 1101，最高位进位丢掉 → 1111 1101；取反加 1 得原码 1000 0011 = <b>−3</b>。</p>
 </div>
 
-<!-- ===================== 01 第1章 例题页 ===================== -->
-<div class="page">
-  <h3 class="sub">课件同源例题（第 1 章）</h3>
-  <div class="qa">
-    <div class="q">例 1（作业 1.5 / 1.6）(10111.01)<sub>2</sub> 转十进制、八进制、十六进制<span class="tag src">习题答案</span></div>
-    <div class="ans"><p>十进制：16+4+2+1+0.25 = <b>(23.25)<sub>10</sub></b>；八进制：010 111 . 010 → <b>(27.2)<sub>8</sub></b>；十六进制：0001 0111 . 0100 → <b>(17.4)<sub>16</sub></b>。</p></div>
+<table class="compact matrix">
+  <thead><tr><th>十进制</th><th>8421 码</th><th>2421 码</th><th>余 3 码</th><th>4 位格雷码</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>0000</td><td>0000</td><td>0011</td><td>0000</td></tr>
+    <tr><td>1</td><td>0001</td><td>0001</td><td>0100</td><td>0001</td></tr>
+    <tr><td>2</td><td>0010</td><td>0010</td><td>0101</td><td>0011</td></tr>
+    <tr><td>3</td><td>0011</td><td>0011</td><td>0110</td><td>0010</td></tr>
+    <tr><td>4</td><td>0100</td><td>0100</td><td>0111</td><td>0110</td></tr>
+    <tr><td>5</td><td>0101</td><td>1011</td><td>1000</td><td>0111</td></tr>
+    <tr><td>6</td><td>0110</td><td>1100</td><td>1001</td><td>0101</td></tr>
+    <tr><td>7</td><td>0111</td><td>1101</td><td>1010</td><td>0100</td></tr>
+    <tr><td>8</td><td>1000</td><td>1110</td><td>1011</td><td>1100</td></tr>
+    <tr><td>9</td><td>1001</td><td>1111</td><td>1100</td><td>1101</td></tr>
+  </tbody>
+</table>
+</section>
 
-    <div class="q">例 2（作业 1.9）写出 −10110 的原码、反码、补码<span class="tag src">习题答案</span></div>
-    <div class="ans"><p>5 位数值 10110，符号位 1：原码 <b>110110</b>；反码 <b>101001</b>；补码 <b>101010</b>。</p></div>
+<!-- ========== 02 第2章 知识 ========== -->
+<section class="page" id="p5" data-chapter="2" data-name="逻辑代数基础" data-desc="定理、规则与最小项">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 2 章 逻辑代数基础</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">02</span>逻辑代数：定理、规则与最小项</h2>
+<div class="course"><b>配套课程：</b><a href="https://www.bilibili.com/video/BV1cQ4y1v77n/">王文俊 2.6 逻辑函数的公式化简法（22:00）</a>　<a href="https://www.bilibili.com/video/BV1yL4y1H7vf/">王文俊 2.7 逻辑函数的卡诺图化简法（42:35）</a>　<a href="https://www.bilibili.com/video/BV1uL411j77m/">王文俊 2.8 具有无关项及多输出逻辑函数的化简（26:28）</a></div>
+<p class="small"><b>知识地图：</b>2.1 三种基本运算与复合运算（与、或、非、与非、或非、与或非、异或、同或）→ 2.2 公理、定理与三条规则（代入、对偶、反演）→ 2.3 表达式的形式与标准式（最小项、最大项）→ 2.4 代数化简法 → 2.5 卡诺图化简（课件缺，下页按教材补写）。</p>
 
-    <div class="q">例 3（作业 1.10）已知 [N]<sub>补</sub> = 1.0110，求 [N]<sub>原</sub>、[N]<sub>反</sub> 与 N<span class="tag src">习题答案</span></div>
-    <div class="ans"><p>数值位 0110 取反得 1001，末位加 1 得 1010 → [N]<sub>原</sub> = 1.1010，[N]<sub>反</sub> = 1.0101，N = −0.1010。</p></div>
+<h3 class="sub">核心结论</h3>
+<ul>
+  <li><b>异或 ⊕</b>：相异为 1；多变量异或看 1 的个数——奇数个 1 得 1。<b>同或 ⊙</b>：相同为 1，与异或互为反函数，也互为对偶。</li>
+  <li><b>四条常用定理</b>：吸收 A + AB = A；消去 A + <span class="n">A</span>B = A + B；并项 AB + A<span class="n">B</span> = A；冗余（一致）AB + <span class="n">A</span>C + BC = AB + <span class="n">A</span>C。</li>
+  <li><b>三条规则</b>：<b>代入</b>——等式两边同一变量全部用同一个函数替换，等式仍成立；<b>对偶</b>——· ↔ +、0 ↔ 1、变量不动，得对偶式 F′，F′ 的对偶是 F；<b>反演</b>——在对偶基础上再把每个原变量换成反变量（反之亦然），得反函数。</li>
+  <li><b>用反演规则要守两条</b>：① 长非号下面的一切保持原样，只动“单变量”上的非号和运算符号；② 运算顺序按“先括号、再与、后或”，必要时把括号补出来。</li>
+  <li><b>最小项 m<sub>i</sub></b>：n 变量共 2<sup>n</sup> 个，每个变量恰出现一次；下标规则——<b>原变量取 1、反变量取 0</b>，如 A<span class="n">B</span>C = 101 = m<sub>5</sub>。性质：m<sub>i</sub>·m<sub>j</sub> = 0（i ≠ j），Σm<sub>i</sub> = 1。<b>最大项 M<sub>i</sub></b>：或项，下标规则相反（原变量取 0）；M<sub>i</sub> = <span class="n">m</span><sub>i</sub>（同下标）。</li>
+  <li><b>标准式求法</b>：标准与或式（Σm）= 真值表中 F = 1 的行，或把非标准与项配项（X + <span class="n">X</span> = 1）展开；标准或与式（ΠM）= F = 0 的行，下标互补。</li>
+  <li><b>代数化简四招</b>：并项、吸收、消去、配项/冗余；目标是<b>与项最少 → 每项变量最少</b>（最简与或式）。或与式化简用“两次对偶法”：求对偶 → 化简 → 再求对偶。</li>
+</ul>
 
-    <div class="q">例 4（作业 1.12）(111110)<sub>2</sub> 用 8421 码和格雷码表示<span class="tag src">习题答案</span></div>
-    <div class="ans"><p>(111110)<sub>2</sub> = 62 → 8421 码 <b>(0110 0010)<sub>8421</sub></b>；格雷码逐位异或，<b>(100001)<sub>Gray</sub></b>（6 位，相邻只变一位）。</p></div>
-
-    <div class="q">例 5（补充）信息位 1011 加奇偶校验位<span class="tag">补充</span></div>
-    <div class="ans"><p>信息中 1 的个数为 3 个（奇数）：偶校验位 P = 1⊕0⊕1⊕1 = 1，校验码 <b>10111</b>；奇校验位 P = 0，校验码 <b>10110</b>。</p></div>
-
-    <div class="q">例 6（补充）用 8 位补码计算 9 − 12<span class="tag">补充</span></div>
-    <div class="ans"><p>[9]<sub>补</sub> = 0000 1001；[−12]<sub>补</sub>：(12 = 0000 1100) 取反 1111 0011 加 1 得 1111 0100。相加：0000 1001 + 1111 0100 = 1 1111 1101，最高位进位丢掉 → 1111 1101；取反加 1 得原码 1000 0011 = <b>−3</b>。</p></div>
-  </div>
-
-  <h3 class="sub">常用编码对照表（填空直接用）</h3>
-  <table>
-    <tr><th style="width:12%">十进制</th><th style="width:16%">8421 码</th><th style="width:16%">2421 码</th><th style="width:16%">余 3 码</th><th style="width:18%">4 位格雷码</th><th>说明</th></tr>
-    <tr><td>0</td><td>0000</td><td>0000</td><td>0011</td><td>0000</td><td>8421 与二进制同；2421 对 9 自补</td></tr>
-    <tr><td>1</td><td>0001</td><td>0001</td><td>0100</td><td>0001</td><td>余 3 码 = 8421 + 0011</td></tr>
-    <tr><td>2</td><td>0010</td><td>0010</td><td>0101</td><td>0011</td><td>格雷码相邻只变一位</td></tr>
-    <tr><td>3</td><td>0011</td><td>0011</td><td>0110</td><td>0010</td><td>8421 最低位 1 表示奇数</td></tr>
-    <tr><td>4</td><td>0100</td><td>0100</td><td>0111</td><td>0110</td><td>8421 的 0101–1001 与 5–9 同</td></tr>
-    <tr><td>5</td><td>0101</td><td>1011</td><td>1000</td><td>0111</td><td>2421 从 5 起以 1 开头</td></tr>
-    <tr><td>6</td><td>0110</td><td>1100</td><td>1001</td><td>0101</td><td>余 3 码从 6 起最高位为 1</td></tr>
-    <tr><td>7</td><td>0111</td><td>1101</td><td>1010</td><td>0100</td><td></td></tr>
-    <tr><td>8</td><td>1000</td><td>1110</td><td>1011</td><td>1100</td><td></td></tr>
-    <tr><td>9</td><td>1001</td><td>1111</td><td>1100</td><td>1101</td><td></td></tr>
-  </table>
+<div class="box warn"><div class="t">易错点</div>
+① 对偶不反变量：F = A<span class="n">B</span> 的对偶是 A + <span class="n">B</span>，反函数是 <span class="n">A</span> + B，两者不是一回事。<br>
+② 反演时运算顺序别乱：F = A + BC 的反函数是 <span class="n">A</span>·(<span class="n">B</span> + <span class="n">C</span>)，不能写成 <span class="n">A</span><span class="n">B</span> + <span class="n">C</span>（与的优先级高于或，括号要补回来）。<br>
+③ 最小项“原变量取 1”：A<span class="n">B</span>C 是 101 = m<sub>5</sub>，不是 m<sub>2</sub>；最大项恰好相反。Σm 与 ΠM 下标互补，不是相等：F = Σm(3,4,5,7) = ΠM(0,1,2,6)。
 </div>
 
-<!-- ===================== 02 第2章 page1 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">02</span>第 2 章　逻辑代数基础<small>课件 109 页（无卡诺图节）</small></h2>
-  <div class="course"><b>配套课程｜公式、定理与卡诺图：</b>王文俊 2.6 逻辑函数的公式化简法（22:00）—— <span class="u">https://www.bilibili.com/video/BV1cQ4y1v77n/</span> ；2.7 逻辑函数的卡诺图化简法（42:35）—— <span class="u">https://www.bilibili.com/video/BV1yL4y1H7vf/</span> ；2.8 具有无关项及多输出逻辑函数的化简（26:28）—— <span class="u">https://www.bilibili.com/video/BV1uL411j77m/</span></div>
+<div class="qa">
+  <div class="q"><span class="num">例 1</span>F = (<span class="n">A</span> + B)(C + <span class="n">D</span>)，求对偶式 F′ 与反函数 <span class="bar">F</span>。<span class="cite">课件 2.2.2 例3</span></div>
+  <p><span class="ans">解</span>F′ = <span class="n">A</span>B + C<span class="n">D</span>；<span class="bar">F</span> = A<span class="n">B</span> + <span class="n">C</span>D。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>F = A[<span class="n">B</span> + (C<span class="n">D</span> + <span class="n">E</span>)G]，求 F′ 与 <span class="bar">F</span>。<span class="cite">课件 2.2.2 例4</span></div>
+  <p><span class="ans">解</span>F′ = A + <span class="n">B</span>[(C + <span class="n">D</span>)<span class="n">E</span> + G]；<span class="bar">F</span> = <span class="n">A</span> + B[(<span class="n">C</span> + D)E + <span class="n">G</span>]。</p>
+</div>
+</section>
 
-  <h3 class="sub">知识地图</h3>
-  <p class="fine">2.1 三种基本运算与复合运算（与、或、非、与非、或非、与或非、异或、同或）→ 2.2 公理、定理与三条规则（代入、对偶、反演）→ 2.3 表达式的形式与标准式（最小项、最大项）→ 2.4 代数化简法 → 2.5 卡诺图化简（课件缺，下页补写）。</p>
+<!-- ========== 02 第2章 卡诺图与例题 ========== -->
+<section class="page" id="p6" data-chapter="2" data-name="逻辑代数基础" data-desc="卡诺图与标准式">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 2 章 逻辑代数基础</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">02</span>卡诺图与标准式<span class="small" style="font-size:9.5pt;font-weight:400">（2.5 按教材补写：第 2 章课件没有这一节）</span></h2>
 
-  <h3 class="sub">核心结论</h3>
-  <ul>
-    <li><b>异或 ⊕</b>：相异为 1；多变量异或看 1 的个数——奇数个 1 得 1。<b>同或 ⊙</b>：相同为 1，与异或互为反函数，也互为对偶。</li>
-    <li><b>四条常用定理</b>：吸收 A + AB = A；消去 A + <span class="n">A</span>B = A + B；并项 AB + A<span class="n">B</span> = A；冗余（一致）AB + <span class="n">A</span>C + BC = AB + <span class="n">A</span>C。</li>
-    <li><b>代入规则</b>：等式两边同一变量全部用同一个函数替换，等式仍成立。<b>对偶规则</b>：· ↔ +、0 ↔ 1、变量不动，得对偶式 F′；F′ 的对偶是 F。<b>反演规则</b>：在对偶基础上再把每个原变量换成反变量（反之亦然），得反函数 <span class="bar">F</span>。</li>
-    <li><b>用反演规则要守两条</b>：① 长非号下面的一切保持原样，只动「单变量」上的非号和运算符号；② 运算顺序按「先括号、再与、后或」，必要时把括号补出来。</li>
-    <li><b>最小项 m<sub>i</sub></b>：n 变量共 2<sup>n</sup> 个，每个变量恰出现一次；下标规则——<b>原变量取 1、反变量取 0</b>，如 A<span class="n">B</span>C = 101 = m<sub>5</sub>。性质：m<sub>i</sub>·m<sub>j</sub> = 0（i ≠ j），Σm<sub>i</sub> = 1。<br>最大项 M<sub>i</sub>：或项，下标规则相反（原变量取 0）；M<sub>i</sub> = <span class="n">m</span><sub>i</sub>（同下标）。</li>
-    <li><b>标准式求法</b>：标准与或式（Σm）= 真值表中 F = 1 的行，或把非标准与项配项（X + <span class="n">X</span> = 1）展开；标准或与式（ΠM）= F = 0 的行，下标补集。</li>
-    <li><b>代数化简四招</b>：并项、吸收、消去、配项/冗余；目标是<b>与项最少 → 每项变量最少</b>（最简与或式）。或与式化简用「两次对偶法」：求对偶 → 化简 → 再求对偶。</li>
-  </ul>
+<h3 class="sub">2.5 卡诺图化简（按教材补写）</h3>
+<ul>
+  <li><b>构成</b>：n 变量画 2<sup>n</sup> 格；行、列标号按格雷码 <b>00, 01, 11, 10</b> 排，不是 00, 01, 10, 11。相邻（上下、左右、首尾环绕）= 只有一个变量不同。</li>
+  <li><b>圈 1 规则</b>：圈内格数必须是 2<sup>k</sup> 个（1、2、4、8…）；圈越大越好、圈数越少越好；每个圈至少含一个“新 1”；每格可以被重复圈。</li>
+  <li><b>圈 0</b>：得到的是 <span class="bar">F</span> 的最简与或式，取反才是 F 的最简或与式——用或非门实现时走这条路。</li>
+  <li><b>无关项 d</b>：可以当 1 也可以当 0，只为把圈做大；不用圈、不要为它单独起圈。卡诺图与真值表一一对应；3–4 变量化简一律用卡诺图，5 变量以上才用代数法或降维图。</li>
+</ul>
 
-  <div class="box warn">
-    <span class="t">易错点</span>
-    ① 对偶对偶不反变量：F = A<span class="n">B</span> 的对偶是 A + <span class="n">B</span>，反函数是 <span class="n">A</span> + B，两者不是一回事。<br>
-    ② 反演时运算顺序别乱：F = A + BC 的反函数是 <span class="n">A</span>·(<span class="n">B</span> + <span class="n">C</span>)，不能写成 <span class="n">A</span><span class="n">B</span> + <span class="n">C</span>（与的优先级高于或，括号要补回来）。<br>
-    ③ 最小项「原变量取 1」：A<span class="n">B</span>C 是 101 = m<sub>5</sub>，不是 m<sub>2</sub>；最大项恰好相反。<br>
-    ④ Σm 与 ΠM 下标互补，不是相等：F = Σm(3,4,5,7) = ΠM(0,1,2,6)。
-  </div>
-
-  <h3 class="sub">课件同源例题</h3>
-  <div class="qa">
-    <div class="q">例 1（课件 2.2.2 例3）F = (<span class="n">A</span> + B)(C + <span class="n">D</span>)，求对偶式 F′ 与反函数 F̄<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>F′ = <span class="n">A</span>B + C<span class="n">D</span>；F̄ = A<span class="n">B</span> + <span class="n">C</span>D。</p></div>
-
-    <div class="q">例 2（课件 2.2.2 例4）F = A[<span class="n">B</span> + (C<span class="n">D</span> + <span class="n">E</span>)G]，求 F′ 与 F̄<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>F′ = A + <span class="n">B</span>[(C + <span class="n">D</span>)<span class="n">E</span> + G]；F̄ = <span class="n">A</span> + B[(<span class="n">C</span> + D)E + <span class="n">G</span>]。</p></div>
-  </div>
+<div class="box warn"><div class="t">易错点</div>
+① 行列标号写成二进制顺序——全错。② 圈 0 得到的是 <span class="bar">F</span>，别直接当 F。③ 无关项圈进去后，写出的与项里不能出现 d 对应的变量。④ 每圈要“新 1”，否则是多余圈。
 </div>
 
-<!-- ===================== 02 第2章 page2 ===================== -->
-<div class="page">
-  <h3 class="sub">2.5 卡诺图化简【按教材补写：第 2 章课件没有这一节】</h3>
-  <ul>
-    <li><b>构成</b>：n 变量画 2<sup>n</sup> 格；行、列标号按格雷码 <b>00, 01, 11, 10</b> 排，不是 00, 01, 10, 11。相邻（上下、左右、<b>首尾环绕</b>）= 只有一个变量不同。</li>
-    <li><b>圈 1 规则</b>：圈内格数必须是 2<sup>k</sup> 个（1、2、4、8…）；<b>圈越大越好、圈数越少越好</b>；每个圈至少含一个「新 1」；每格可以被重复圈。</li>
-    <li><b>圈 0</b>：得到的是 <span class="bar">F</span> 的最简与或式，取反才是 F 的最简或与式——用或非门实现时走这条路。</li>
-    <li><b>无关项 d</b>：可以当 1 也可以当 0，<b>只为把圈做大</b>；不用圈、不要为它单独起圈。</li>
-    <li><b>与代数法的关系</b>：卡诺图与真值表一一对应；3–4 变量化简一律用卡诺图，5 变量以上才用代数法或降维图。</li>
-  </ul>
-
-  <div class="box warn">
-    <span class="t">易错点</span>
-    ① 行列标号顺序写成二进制顺序——全错。② 圈 0 得到的是 F̄，别直接当 F。③ 无关项圈进去后，写出的与项里不能出现 d 对应的变量。④ 每圈要「新 1」，否则是多余圈。
-  </div>
-
-  <h3 class="sub">课件同源例题（2.3 标准式）</h3>
-  <div class="qa">
-    <div class="q">例 3（课件 2.3.4 练习1）F(A,B,C) = A<span class="n">B</span> + AC + BC → 最小项表达式<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>A<span class="n">B</span> → m<sub>4</sub> + m<sub>5</sub>（100、101）；AC → m<sub>5</sub> + m<sub>7</sub>（101、111）；BC → m<sub>3</sub> + m<sub>7</sub>（011、111）。合并去重：<b>F(A,B,C) = Σm(3,4,5,7)</b>。</p></div>
-
-    <div class="q">例 4（课件 2.3.4 真值表例）F = A<span class="n">B</span> + B<span class="n">C</span> → 真值表 → 最小项表达式<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>真值表逐行代入：F = 1 的行为 010、100、101、110 → <b>F = Σm(2,4,5,6)</b>。</p></div>
-
-    <div class="q">例 5（补充，卡诺图）F(A,B,C,D) = Σm(0,2,5,7,8,10,13,15) 化简<span class="tag">补充</span></div>
-    <div class="ans"><p>m<sub>0</sub>、m<sub>2</sub>、m<sub>8</sub>、m<sub>10</sub> 四格一圈，A、C 消去得 <span class="n">B</span><span class="n">D</span>；m<sub>5</sub>、m<sub>7</sub>、m<sub>13</sub>、m<sub>15</sub> 四格一圈得 BD。两圈覆盖全部 1：<b>F = <span class="n">B</span><span class="n">D</span> + BD = B ⊙ D</b>（B、D 相同的个数为偶数）。</p></div>
-
-    <div class="q">例 6（补充，含无关项）F(A,B,C,D) = Σm(1,3,5,7,9) + Σd(10,11,12,13,14,15) 化简<span class="tag">补充</span></div>
-    <div class="ans"><p>F = 1 的 5 格 D 全为 1；把 d 中 D = 1 的 11、13、15 也当 1，8 个 D = 1 的格（C 列 01、11 两列 × 四个 AB 行）凑成一整圈 → <b>F = D</b>。这就是无关项的价值：5 格扩成 8 格，一个变量都不剩。</p></div>
-
-    <div class="q">例 7（补充，代数法）F = AB + <span class="n">A</span>C + BC 化简<span class="tag">补充</span></div>
-    <div class="ans"><p>冗余项 BC 展开：BC = BC(A + <span class="n">A</span>) = ABC + <span class="n">A</span>BC，其中 ABC 被 AB 吸收、<span class="n">A</span>BC 被 <span class="n">A</span>C 吸收 → <b>F = AB + <span class="n">A</span>C</b>（与第 4 章消险象要加的冗余项正好相反）。</p></div>
-
-    <div class="q">例 8（补充，圈 0 求或与式）F(A,B,C) = Σm(0,1,2,4) 化成最简或与式<span class="tag">补充</span></div>
-    <div class="ans"><p>F = 0 的格是 3、5、6、7：m<sub>3</sub>+m<sub>7</sub> → BC，m<sub>5</sub>+m<sub>7</sub> → AC，m<sub>6</sub>+m<sub>7</sub> → AB，得 <span class="bar">F</span> = AB + AC + BC；取反：<b>F = (<span class="n">A</span>+<span class="n">B</span>)(<span class="n">A</span>+<span class="n">C</span>)(<span class="n">B</span>+<span class="n">C</span>)</b>（= ΠM(3,5,6,7)）。</p></div>
-  </div>
+<h3 class="sub">标准式与卡诺图例题</h3>
+<div class="qa">
+  <div class="q"><span class="num">例 3</span>F(A,B,C) = A<span class="n">B</span> + AC + BC → 最小项表达式。<span class="cite">课件 2.3.4 练习1</span></div>
+  <p><span class="ans">解</span>A<span class="n">B</span> → m<sub>4</sub> + m<sub>5</sub>；AC → m<sub>5</sub> + m<sub>7</sub>；BC → m<sub>3</sub> + m<sub>7</sub>。合并去重：<b>F(A,B,C) = Σm(3,4,5,7)</b>。</p>
 </div>
-
-<!-- ===================== 04 第4章 page1 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">04</span>第 4 章　组合逻辑电路<small>课件 131 页 · 作业 P114</small></h2>
-  <div class="course"><b>配套课程｜分析、设计与险象：</b>王文俊 4.1 组合逻辑电路概述及分析方法（24:17）—— <span class="u">https://www.bilibili.com/video/BV19Q4y1e7wB/</span> ；4.2 组合逻辑电路的基本设计方法（27:43）—— <span class="u">https://www.bilibili.com/video/BV1eM4y1A77M/</span> ；4.12 组合逻辑电路中的竞争-冒险现象（17:56）—— <span class="u">https://www.bilibili.com/video/BV1QQ4y1e7yu/</span></div>
-
-  <h3 class="sub">知识地图</h3>
-  <p class="fine">4.1 组合电路的特点与分析方法 → 4.2 用与非门、或非门、与或非门、异或门实现 → 4.3 组合电路设计（五步、多输出、含无关项、无反变量）→ 4.4 竞争与险象（判别、消除）→ 4.5 常见模块（编码器、译码器、加法器、比较器、选择器，详见第 7 章）。</p>
-
-  <h3 class="sub">核心结论</h3>
-  <ul>
-    <li><b>组合电路特点</b>：任一时刻输出只与此时输入有关；输出与输入之间无反馈；不含记忆单元。任何含记忆元件或反馈的都不是组合电路。</li>
-    <li><b>分析四步</b>：① 逐级写输出表达式（前级输出当代入量）→ ② 化简 → ③ 列真值表 → ④ 功能评述。</li>
-    <li><b>与非-与非实现</b>：先得最简与或式，再<b>两次取反</b>：F = <span class="bar">P<sub>1</sub></span>·<span class="bar">P<sub>2</sub></span>·…（每个与项各自取反，再送一个与非门）。</li>
-    <li><b>或非-或非实现</b>：圈 0 得 <span class="bar">F</span> 最简与或 → 取反得 F 最简或与 → 两次取反成或非形式；<b>与或非</b>：直接 F = <span class="bar">F̄最简与或</span>。</li>
-    <li><b>异或实现</b>：把函数配成 A ⊕ B 形式，如 Σm(1,2,4,7) = A ⊕ B ⊕ C。</li>
-    <li><b>设计五步</b>：逻辑抽象（设变量、定义 0/1）→ 真值表 → 写表达式 → 化简并变换成指定门的形式 → 画逻辑图（多输出共享公共与项）。</li>
-    <li><b>含无关项</b>：能把圈做大就当 1；<b>无反变量输入</b>：用与非门做反相器，或把式子变换成只含原变量的形式。</li>
-    <li><b>竞争</b>：同一信号经不同路径到达的时间差。临界竞争：不同输入变化时，只有一个变量变化却产生尖脉冲（<b>险象</b>）。</li>
-    <li><b>类型</b>：静态偏 1（应保持 1，出现 1-0-1）；静态偏 0（应保持 0，出现 0-1-0）；动态型（0-1-0-1，由静态险象引起）。</li>
-    <li><b>判别</b>：代数法——其余变量各种取值代入，若得 X + <span class="n">X</span> 或 X·<span class="n">X</span> 形态，则有险象；卡诺图法——两个圈「相切」即相邻而不相交，有险象。</li>
-    <li><b>消除</b>：① 加冗余项（最常用，只加一项）；② 输出端接 RC 惯性延迟；③ 选通法（等波形稳定后再取输出）。</li>
-  </ul>
-
-  <div class="box warn">
-    <span class="t">易错点</span>
-    ① 与非式最外层是与非门，不是与门；写成 P<sub>1</sub>·P<sub>2</sub> 是错的。<br>
-    ② 圈 0 得到的是 <span class="bar">F</span>，或非实现时别把它当 F。<br>
-    ③ 险象判别不能「看见 A 和 <span class="n">A</span> 同时出现就下结论」：F = A + <span class="n">A</span>B 化简为 A + B，本身就无险象；必须把其余变量代入后确实出现 X + <span class="n">X</span>。<br>
-    ④ 一个式子可能有多个险象，但每处只加一个冗余项就够（例 7 只加 BC）。<br>
-    ⑤ 设计题输出极性规定反了，整题归零：先写清「1 代表什么」。
-  </div>
+<div class="qa">
+  <div class="q"><span class="num">例 4</span>F = A<span class="n">B</span> + B<span class="n">C</span> → 真值表 → 最小项表达式。<span class="cite">课件 2.3.4 真值表例</span></div>
+  <p><span class="ans">解</span>真值表逐行代入：F = 1 的行为 010、100、101、110 → <b>F = Σm(2,4,5,6)</b>。</p>
 </div>
-
-<!-- ===================== 04 第4章 page2 ===================== -->
-<div class="page">
-  <h3 class="sub">课件同源例题</h3>
-  <div class="qa">
-    <div class="q">例 1（课件 4.1 例1）分析三输入一致电路：P<sub>1</sub> = <span class="bar">ABC</span>，P<sub>2</sub> = A·P<sub>1</sub>，P<sub>3</sub> = B·P<sub>1</sub>，P<sub>4</sub> = C·P<sub>1</sub>，F = <span class="bar">P<sub>2</sub>+P<sub>3</sub>+P<sub>4</sub></span><span class="tag src">课件原例</span></div>
-    <div class="ans"><p>逐级代入：F = <span class="bar">P<sub>1</sub>(A+B+C)</span> = <span class="bar"><span class="bar">ABC</span>(A+B+C)</span>。三输入全 0 时 P<sub>1</sub> = 1、P<sub>2</sub>=P<sub>3</sub>=P<sub>4</sub>=0 → F = 1；全 1 时 P<sub>1</sub> = 0 → F = 1；只要有 0 有 1，必有一项为 1 → F = 0。化简得 <b>F = <span class="n">A</span><span class="n">B</span><span class="n">C</span> + ABC</b>，即输入一致时输出 1（一致电路）。</p></div>
-
-    <div class="q">例 2（课件 4.2.1 例1）F(A,B,C,D) = <span class="n">A</span>BC + AB<span class="n">C</span> + B<span class="n">C</span><span class="n">D</span> + BC 用与非门实现<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>化简（AB<span class="n">C</span> + BC 合并、BC 吸收 B<span class="n">C</span><span class="n">D</span>）：<b>F = AB + BC + B<span class="n">D</span></b>；两次取反：<b>F = <span class="bar"><span class="bar">AB</span> · <span class="bar">BC</span> · <span class="bar">B<span class="n">D</span></span></span></b>，用 3 个与非门 + 1 个三输入与非门。</p></div>
-
-    <div class="q">例 3（课件 4.3.1 例1）三变量多数表决「三赞成一反对」，用与非门实现<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>F = AB + AC + BC = Σm(3,5,6,7)；与非式 <b>F = <span class="bar"><span class="bar">AB</span> · <span class="bar">AC</span> · <span class="bar">BC</span></span></b>。</p></div>
-
-    <div class="q">例 4（课件 4.3.1 例3）交通信号灯故障检测：红 R、黄 Y、绿 G 正常时须有一位且只有一位为 1，故障输出 Z = 1<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>Z = Σm(0,3,5,6,7) = <span class="n">R</span><span class="n">Y</span><span class="n">G</span> + RY + RG + YG；与原图一致。与非式：<b>Z = <span class="bar"><span class="bar"><span class="n">R</span><span class="n">Y</span><span class="n">G</span></span> · <span class="bar">RY</span> · <span class="bar">RG</span> · <span class="bar">YG</span></span></b>。</p></div>
-
-    <div class="q">例 5（课件 4.3.2 例2）全加器：S<sub>i</sub> = A<sub>i</sub> ⊕ B<sub>i</sub> ⊕ C<sub>i−1</sub>，C<sub>i</sub> = A<sub>i</sub>B<sub>i</sub> + A<sub>i</sub>C<sub>i−1</sub> + B<sub>i</sub>C<sub>i−1</sub>，用与非门画<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>C<sub>i</sub> 两个异或门可直接得 S<sub>i</sub>；进位用最简与或两次取反：<b>C<sub>i</sub> = <span class="bar"><span class="bar">A<sub>i</sub>B<sub>i</sub></span> · <span class="bar">A<sub>i</sub>C<sub>i−1</sub></span> · <span class="bar">B<sub>i</sub>C<sub>i−1</sub></span></span></b>。</p></div>
-
-    <div class="q">例 6（课件·设计补充例1，原书 P102 例4.7）用卡诺图判断余 3 码表示的十进制数是否为合数（4、6、8、9 为合数）<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>合数 4、6、8、9 的余 3 码是 0111(m<sub>7</sub>)、1001(m<sub>9</sub>)、1011(m<sub>11</sub>)、1100(m<sub>12</sub>) → F = Σm(7,9,11,12)；余 3 码不用 0000–0010 与 1101–1111 共 6 个禁止码，作 d：<b>F = Σm(7,9,11,12) + Σd(0,1,2,13,14,15)</b>。卡诺图把 d 当 1 圈三圈：<b>F = AB + AD + BCD</b>（m<sub>13</sub>、m<sub>14</sub>、m<sub>15</sub> 只帮扩圈，不出现在最简式里）。</p></div>
-
-    <div class="q">例 7（课件 4.4.2 例1）判断 F = <span class="n">A</span><span class="n">C</span> + <span class="n">A</span>B + AC 的险象<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>把其余变量逐一代入：BC = 00 → F = <span class="n">A</span>；BC = 01 → F = A；BC = 10 → F = <span class="n">A</span>；<b>BC = 11 → F = A + <span class="n">A</span></b>，A 变化时出现 <b>偏 1 型险象</b>（1-0-1）。B 或 C 单独变化时都化不出 X + <span class="n">X</span> 形态，无险象。</p></div>
-
-    <div class="q">例 8（课件 4.4.3 例1）F = AB + <span class="n">A</span>C 的险象消除<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>B = C = 1 时 F = A + <span class="n">A</span>，加冗余项 BC（BC = 1 时恒为 1，把尖脉冲拉平）：<b>F = AB + <span class="n">A</span>C + BC</b>，与卡诺图两圈相切处补一个圈一致。</p></div>
-
-    <div class="q">例 9（补充）输入为 8421 BCD 码，设计「数值 ≥ 5」判别电路，用与非门实现<span class="tag">补充</span></div>
-    <div class="ans"><p>F = 1 的输入：5、6、7、8、9 → Σm(5,6,7,8,9)；10–15 为禁止码作 d：Σd(10,11,12,13,14,15)。把 d 圈进 8 格大圈得 A（m<sub>8</sub>–m<sub>15</sub>），m<sub>6</sub>+m<sub>7</sub> 得 BC，m<sub>5</sub>+m<sub>7</sub> 得 BD → <b>F = A + BC + BD</b>；与非式 <b>F = <span class="bar"><span class="n">A</span> · <span class="bar">BC</span> · <span class="bar">BD</span></span></b>。</p></div>
-  </div>
+<div class="qa">
+  <div class="q"><span class="num">例 5</span>F(A,B,C,D) = Σm(0,2,5,7,8,10,13,15) 用卡诺图化简。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>m<sub>0</sub>、m<sub>2</sub>、m<sub>8</sub>、m<sub>10</sub> 四格一圈，A、C 消去得 <span class="n">B</span><span class="n">D</span>；m<sub>5</sub>、m<sub>7</sub>、m<sub>13</sub>、m<sub>15</sub> 四格一圈得 BD。两圈覆盖全部 1：<b>F = <span class="n">B</span><span class="n">D</span> + BD = B ⊙ D</b>。</p>
 </div>
+<div class="qa">
+  <div class="q"><span class="num">例 6</span>F(A,B,C,D) = Σm(1,3,5,7,9) + Σd(10,11,12,13,14,15) 化简。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>F = 1 的 5 格 D 全为 1；把 d 中 D = 1 的 11、13、15 也当 1，8 个 D = 1 的格凑成一整圈 → <b>F = D</b>。无关项的价值：5 格扩成 8 格，一个变量都不剩。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 7</span>F = AB + <span class="n">A</span>C + BC 用代数法化简。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>冗余项 BC 展开：BC = BC(A + <span class="n">A</span>) = ABC + <span class="n">A</span>BC，其中 ABC 被 AB 吸收、<span class="n">A</span>BC 被 <span class="n">A</span>C 吸收 → <b>F = AB + <span class="n">A</span>C</b>（与第 4 章消险象要加的冗余项正好相反）。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 8</span>F(A,B,C) = Σm(0,1,2,4) 化成最简或与式。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>F = 0 的格是 3、5、6、7：m<sub>3</sub>+m<sub>7</sub> → BC，m<sub>5</sub>+m<sub>7</sub> → AC，m<sub>6</sub>+m<sub>7</sub> → AB，得 <span class="bar">F</span> = AB + AC + BC；取反：<b>F = (<span class="n">A</span>+<span class="n">B</span>)(<span class="n">A</span>+<span class="n">C</span>)(<span class="n">B</span>+<span class="n">C</span>)</b>。</p>
+</div>
+</section>
 
-<!-- ===================== 05 第5章 page1 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">05</span>第 5 章　同步时序逻辑电路<small>课件 245 页 · 作业 P151–153</small></h2>
-  <div class="course"><b>配套课程｜触发器与同步时序：</b>王文俊 5.8 脉冲触发的 JK 触发器（42:19）—— <span class="u">https://www.bilibili.com/video/BV1U34y1X7Gu/</span> ；6.2 时序逻辑电路的分析(1)（43:27）—— <span class="u">https://www.bilibili.com/video/BV1PR4y1W7Sy/</span> ；6.14 同步时序逻辑电路的设计方法（34:16）—— <span class="u">https://www.bilibili.com/video/BV1rr4y1U7ej/</span></div>
+<!-- ========== 04 第4章 知识 ========== -->
+<section class="page" id="p7" data-chapter="4" data-name="组合逻辑电路" data-desc="分析、设计与险象">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 4 章 组合逻辑电路</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">04</span>组合逻辑电路：分析、设计与险象</h2>
+<div class="course"><b>配套课程：</b><a href="https://www.bilibili.com/video/BV19Q4y1e7wB/">王文俊 4.1 组合逻辑电路概述及分析方法（24:17）</a>　<a href="https://www.bilibili.com/video/BV1eM4y1A77M/">王文俊 4.2 组合逻辑电路的基本设计方法（27:43）</a>　<a href="https://www.bilibili.com/video/BV1QQ4y1e7yu/">王文俊 4.12 组合逻辑电路中的竞争-冒险现象（17:56）</a></div>
+<p class="small"><b>知识地图：</b>4.1 特点与分析方法 → 4.2 用与非门、或非门、与或非门、异或门实现 → 4.3 设计（五步、多输出、含无关项、无反变量）→ 4.4 竞争与险象（判别、消除）→ 4.5 常见模块（编码器、译码器、加法器、比较器、选择器，见第 7 章）。</p>
 
-  <h3 class="sub">知识地图</h3>
-  <p class="fine">5.1 模型与分类（Mealy / Moore，四种描述）→ 5.2 触发器（RS、JK、D、T，特性表/激励表/状态图/特性方程）→ 5.3 分析（表格法、代数法）→ 5.4 设计（原始状态→化简→编码→激励函数→检查自启动）。</p>
+<h3 class="sub">核心结论</h3>
+<ul>
+  <li><b>特点</b>：任一时刻输出只与此时输入有关；输出与输入之间无反馈；不含记忆单元。<b>分析四步</b>：逐级写表达式 → 化简 → 列真值表 → 功能评述。</li>
+  <li><b>与非-与非实现</b>：先得最简与或式，再两次取反：F = <span class="bar">P<sub>1</sub>·P<sub>2</sub>·…</span>（每个与项各自取反，再送一个与非门）。<b>或非-或非</b>：圈 0 得 <span class="bar">F</span> 最简与或 → 取反得或与 → 两次取反成或非形式；<b>与或非</b>：直接取 <span class="bar">F 最简与或</span>。<b>异或实现</b>：把函数配成 A ⊕ B 形式，如 Σm(1,2,4,7) = A ⊕ B ⊕ C。</li>
+  <li><b>设计五步</b>：逻辑抽象（设变量、定义 0/1）→ 真值表 → 写表达式 → 化简并变换成指定门形式 → 画逻辑图（多输出共享公共与项）。<b>含无关项</b>：能把圈做大就当 1；<b>无反变量输入</b>：用与非门做反相器，或把式子变换成只含原变量的形式。</li>
+  <li><b>竞争与险象</b>：竞争是同一信号经不同路径到达的时间差；临界竞争造成尖脉冲即险象。类型：静态偏 1（应保持 1，出现 1-0-1）、静态偏 0（应保持 0，出现 0-1-0）、动态型（0-1-0-1）。</li>
+  <li><b>判别</b>：代数法——其余变量各种取值代入，若得 X + <span class="n">X</span> 或 X·<span class="n">X</span> 形态则有险象；卡诺图法——两个圈相切（相邻而不相交）即有险象。<b>消除</b>：① 加冗余项（最常用，只加一项）；② 输出端接 RC 惯性延迟；③ 选通法。</li>
+</ul>
 
-  <h3 class="sub">核心结论</h3>
-  <ul>
-    <li><b>结构</b>：组合电路 + 存储电路。三组方程：输出 Z = f(x, y)；激励 Y = g(x, y)；次态 y<sup>n+1</sup> = k(Y, y)。<b>同步</b>：所有触发器共用一个时钟，只在有效沿更新。</li>
-    <li><b>Mealy</b>：Z 与现态、输入都有关（状态图边标「输入/输出」）；<b>Moore</b>：Z 只与现态有关（输出写在圈内/状态表单列）。</li>
-    <li><b>描述方式</b>：逻辑表达式、状态表、状态图、时间图——会一种要会换其他三种。</li>
-  </ul>
+<div class="box warn"><div class="t">易错点</div>
+① 与非式最外层是与非门，不是与门；写成 P<sub>1</sub>·P<sub>2</sub> 是错的。<br>
+② 圈 0 得到的是 <span class="bar">F</span>，或非实现时别把它当 F。<br>
+③ 险象判别不能“看见 A 和 <span class="n">A</span> 同时出现就下结论”：F = A + <span class="n">A</span>B 化简为 A + B，本身就无险象；必须代入其余变量后确实出现 X + <span class="n">X</span>。<br>
+④ 一个式子可能有多个险象，但每处只加一个冗余项就够；设计题输出极性规定反了整题归零，先写清“1 代表什么”。
+</div>
+</section>
 
-  <table>
-    <tr><th style="width:9%">触发器</th><th style="width:26%">次态方程</th><th style="width:9%">约束</th><th>激励表（Q<sup>n</sup> → Q<sup>n+1</sup>：输入；RS 列为 <b>R、S</b> 序）</th></tr>
+<!-- ========== 04 第4章 例题 ========== -->
+<section class="page" id="p8" data-chapter="4" data-name="组合逻辑电路" data-desc="九道课件同源例题">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 4 章 组合逻辑电路</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">04</span>第 4 章例题：分析、设计与险象</h2>
+<div class="qa">
+  <div class="q"><span class="num">例 1</span>分析三输入一致电路：P<sub>1</sub> = <span class="bar">ABC</span>，P<sub>2</sub> = A·P<sub>1</sub>，P<sub>3</sub> = B·P<sub>1</sub>，P<sub>4</sub> = C·P<sub>1</sub>，F = <span class="bar">P<sub>2</sub>+P<sub>3</sub>+P<sub>4</sub></span>。<span class="cite">课件 4.1 例1</span></div>
+  <p><span class="ans">解</span>逐级代入：F = <span class="bar">P<sub>1</sub>(A+B+C)</span> = <span class="bar"><span class="bar">ABC</span>(A+B+C)</span>。全 0 时 P<sub>1</sub> = 1、P<sub>2</sub>=P<sub>3</sub>=P<sub>4</sub>=0 → F = 1；全 1 时 P<sub>1</sub> = 0 → F = 1；有 0 有 1 时必有一项为 1 → F = 0。化简得 <b>F = <span class="n">A</span><span class="n">B</span><span class="n">C</span> + ABC</b>，即输入一致时输出 1。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>F(A,B,C,D) = <span class="n">A</span>BC + AB<span class="n">C</span> + B<span class="n">C</span><span class="n">D</span> + BC 用与非门实现。<span class="cite">课件 4.2.1 例1</span></div>
+  <p><span class="ans">解</span>化简（AB<span class="n">C</span> + BC 合并、BC 吸收 B<span class="n">C</span><span class="n">D</span>）：<b>F = AB + BC + B<span class="n">D</span></b>；两次取反：<b>F = <span class="bar"><span class="bar">AB</span> · <span class="bar">BC</span> · <span class="bar">B<span class="n">D</span></span></span></b>，用 3 个与非门 + 1 个三输入与非门。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 3</span>三变量多数表决“三赞成一反对”，用与非门实现。<span class="cite">课件 4.3.1 例1</span></div>
+  <p><span class="ans">解</span>F = AB + AC + BC = Σm(3,5,6,7)；与非式 <b>F = <span class="bar"><span class="bar">AB</span> · <span class="bar">AC</span> · <span class="bar">BC</span></span></b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 4</span>交通信号灯故障检测：红 R、黄 Y、绿 G 正常时须有一位且只有一位为 1，故障输出 Z = 1。<span class="cite">课件 4.3.1 例3</span></div>
+  <p><span class="ans">解</span>Z = Σm(0,3,5,6,7) = <span class="n">R</span><span class="n">Y</span><span class="n">G</span> + RY + RG + YG；与非式 <b>Z = <span class="bar"><span class="bar"><span class="n">R</span><span class="n">Y</span><span class="n">G</span></span> · <span class="bar">RY</span> · <span class="bar">RG</span> · <span class="bar">YG</span></span></b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 5</span>全加器：S<sub>i</sub> = A<sub>i</sub> ⊕ B<sub>i</sub> ⊕ C<sub>i−1</sub>，C<sub>i</sub> = A<sub>i</sub>B<sub>i</sub> + A<sub>i</sub>C<sub>i−1</sub> + B<sub>i</sub>C<sub>i−1</sub>，用与非门画。<span class="cite">课件 4.3.2 例2</span></div>
+  <p><span class="ans">解</span>S<sub>i</sub> 用两个异或门；进位两次取反：<b>C<sub>i</sub> = <span class="bar"><span class="bar">A<sub>i</sub>B<sub>i</sub></span> · <span class="bar">A<sub>i</sub>C<sub>i−1</sub></span> · <span class="bar">B<sub>i</sub>C<sub>i−1</sub></span></span></b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 6</span>用卡诺图判断余 3 码表示的十进制数是否为合数（4、6、8、9 为合数）。<span class="cite">课件·设计补充例1（原书 P102 例4.7）</span></div>
+  <p><span class="ans">解</span>4、6、8、9 的余 3 码是 m<sub>7</sub>、m<sub>9</sub>、m<sub>11</sub>、m<sub>12</sub> → F = Σm(7,9,11,12)；余 3 码不用的 6 个禁止码作 d：<b>F = Σm(7,9,11,12) + Σd(0,1,2,13,14,15)</b>。卡诺图把 d 当 1 圈三圈：<b>F = AB + AD + BCD</b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 7</span>判断 F = <span class="n">A</span><span class="n">C</span> + <span class="n">A</span>B + AC 的险象。<span class="cite">课件 4.4.2 例1</span></div>
+  <p><span class="ans">解</span>其余变量逐一代入：BC = 00 → F = <span class="n">A</span>；BC = 01 → A；BC = 10 → <span class="n">A</span>；<b>BC = 11 → A + <span class="n">A</span></b>，A 变化时出现 <b>偏 1 型险象</b>（1-0-1）。B 或 C 单独变化时化不出 X + <span class="n">X</span> 形态，无险象。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 8</span>F = AB + <span class="n">A</span>C 的险象消除。<span class="cite">课件 4.4.3 例1</span></div>
+  <p><span class="ans">解</span>B = C = 1 时 F = A + <span class="n">A</span>，加冗余项 BC：<b>F = AB + <span class="n">A</span>C + BC</b>，与卡诺图两圈相切处补一个圈一致。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 9</span>输入为 8421 BCD 码，设计“数值 ≥ 5”判别电路，用与非门实现。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>F = 1 的输入 5–9 → Σm(5,6,7,8,9)；10–15 为禁止码作 d。把 d 圈进 8 格大圈得 A，m<sub>6</sub>+m<sub>7</sub> 得 BC，m<sub>5</sub>+m<sub>7</sub> 得 BD → <b>F = A + BC + BD</b>；与非式 <b>F = <span class="bar"><span class="n">A</span> · <span class="bar">BC</span> · <span class="bar">BD</span></span></b>。</p>
+</div>
+</section>
+
+<!-- ========== 05 第5章 知识 ========== -->
+<section class="page" id="p9" data-chapter="5" data-name="同步时序逻辑电路" data-desc="触发器、激励表与设计流程">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 5 章 同步时序逻辑电路</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">05</span>同步时序：触发器与设计流程</h2>
+<div class="course"><b>配套课程：</b><a href="https://www.bilibili.com/video/BV1U34y1X7Gu/">王文俊 5.8 脉冲触发的 JK 触发器（42:19）</a>　<a href="https://www.bilibili.com/video/BV1PR4y1W7Sy/">王文俊 6.2 时序逻辑电路的分析(1)（43:27）</a>　<a href="https://www.bilibili.com/video/BV1rr4y1U7ej/">王文俊 6.14 同步时序逻辑电路的设计方法（34:16）</a></div>
+<p class="small"><b>知识地图：</b>5.1 模型与分类（Mealy / Moore，四种描述）→ 5.2 触发器（RS、JK、D、T，特性表/激励表/状态图/特性方程）→ 5.3 分析（表格法、代数法）→ 5.4 设计（原始状态→化简→编码→激励函数→检查自启动）。</p>
+
+<h3 class="sub">核心结论</h3>
+<ul>
+  <li><b>结构</b>：组合电路 + 存储电路。三组方程：输出 Z = f(x, y)；激励 Y = g(x, y)；次态 y<sup>n+1</sup> = k(Y, y)。<b>同步</b>：所有触发器共用一个时钟，只在有效沿更新。<b>Mealy</b>：Z 与现态、输入都有关；<b>Moore</b>：Z 只与现态有关。描述方式：逻辑表达式、状态表、状态图、时间图，会一种要会换其他三种。</li>
+</ul>
+<table class="compact">
+  <thead><tr><th style="width:8%">触发器</th><th style="width:27%">次态方程</th><th style="width:8%">约束</th><th>激励表（Q<sup>n</sup> → Q<sup>n+1</sup>：输入；RS 列为 R、S 序）</th></tr></thead>
+  <tbody>
     <tr><td>RS</td><td>Q<sup>n+1</sup> = S + <span class="n">R</span>Q<sup>n</sup></td><td>RS = 0</td><td>0→0：d 0；0→1：0 1；1→0：1 0；1→1：0 d</td></tr>
     <tr><td>JK</td><td>Q<sup>n+1</sup> = J<span class="n">Q</span><sup>n</sup> + <span class="n">K</span>Q<sup>n</sup></td><td>无</td><td>0→0：0 d；0→1：1 d；1→0：d 1；1→1：d 0</td></tr>
     <tr><td>D</td><td>Q<sup>n+1</sup> = D</td><td>无</td><td>0→0：0；0→1：1；1→0：0；1→1：1</td></tr>
-    <tr><td>T</td><td>Q<sup>n+1</sup> = T<span class="n">Q</span><sup>n</sup> + <span class="n">T</span>Q<sup>n</sup> = T ⊕ Q<sup>n</sup></td><td>无</td><td>0→0：0；0→1：1；1→0：1；1→1：0</td></tr>
-  </table>
-  <ul>
-    <li><b>空翻</b>：钟控 RS/D 在 C = 1 的整个期间都随输入翻转多次；主从 JK 在时钟后沿更新一次；维持阻塞 D 在上升沿置数。</li>
-    <li><b>转换</b>：JK→D：J = D，K = <span class="n">D</span>；D→JK：D = J<span class="n">Q</span><sup>n</sup> + <span class="n">K</span>Q<sup>n</sup>；D→T：D = T ⊕ Q<sup>n</sup>；JK→T：J = K = T。</li>
-    <li><b>同步分析两法</b>：表格法（写输出/激励 → 次态真值表 → 查触发器功能表 → 状态表/图 → 功能）；代数法（激励代入次态方程 → 次态方程组 → 状态表/图 → 时间图）。</li>
-    <li><b>设计五步</b>：① 原始状态图/表（宁多勿少）→ ② 状态化简（隐含表）→ ③ 状态编码（2<sup>m</sup> ≥ N）→ ④ 激励表 + 卡诺图求激励/输出函数 → ⑤ 画图 + 无效状态检查（自启动？挂起？错误输出？）。</li>
-    <li><b>化简</b>：完全确定表用「等效」（等价状态对：输出相同、次态相同或交错/循环）→ 最大等效类；不完全确定表用「相容」→ 最大相容类 → <b>最小闭覆盖</b>（覆盖、闭合、最小）。</li>
-  </ul>
+    <tr><td>T</td><td>Q<sup>n+1</sup> = T ⊕ Q<sup>n</sup></td><td>无</td><td>0→0：0；0→1：1；1→0：1；1→1：0</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><b>空翻与转换</b>：钟控 RS/D 在 C = 1 的整个期间都随输入翻转多次；主从 JK 在时钟后沿更新一次；维持阻塞 D 在上升沿置数。转换：JK→D：J = D，K = <span class="n">D</span>；D→JK：D = J<span class="n">Q</span><sup>n</sup> + <span class="n">K</span>Q<sup>n</sup>；D→T：D = T ⊕ Q<sup>n</sup>；JK→T：J = K = T。</li>
+  <li><b>分析两法</b>：表格法（写输出/激励 → 次态真值表 → 查功能表 → 状态表/图 → 功能）；代数法（激励代入次态方程 → 次态方程组 → 状态表/图 → 时间图）。</li>
+  <li><b>设计五步</b>：① 原始状态图/表（宁多勿少）→ ② 状态化简（隐含表）→ ③ 状态编码（2<sup>m</sup> ≥ N）→ ④ 激励表 + 卡诺图求激励/输出函数 → ⑤ 画图 + 无效状态检查（自启动？挂起？错误输出？）。</li>
+  <li><b>化简</b>：完全确定表用“等效”（等价状态对：输出相同、次态相同或交错/循环）→ 最大等效类；不完全确定表用“相容”→ 最大相容类 → 最小闭覆盖（覆盖、闭合、最小）。</li>
+</ul>
 
-  <div class="box warn">
-    <span class="t">易错点</span>
-    ① 状态表中 Mealy 的输出写在「次态/输出」里，与现态、输入都有关；Moore 的输出单列，只与现态有关。<br>
-    ② 激励表方向是「由 Q<sup>n</sup>→Q<sup>n+1</sup> 反推输入」，JK 的无关项 d 最多，别和 D 的填混。<br>
-    ③ 编码位数：2<sup>m−1</sup> &lt; N ≤ 2<sup>m</sup>，N = 4 用 2 位，N = 5 用 3 位。<br>
-    ④ 化简后的编码会出现未用状态，设计完必须回代检查这些状态是进入主循环（可自启动）还是挂起、或产生错误输出。<br>
-    ⑤ 隐含表的最大等效类 ≠ 最大相容类：相容关系没有传递性，不完全确定表只能用相容对 + 最小闭覆盖。
-  </div>
+<div class="box warn"><div class="t">易错点</div>
+① 状态表中 Mealy 的输出写在“次态/输出”里；Moore 的输出单列，只与现态有关。<br>
+② 激励表方向是“由 Q<sup>n</sup>→Q<sup>n+1</sup> 反推输入”，JK 的无关项 d 最多，别和 D 的填混。<br>
+③ 编码位数 2<sup>m−1</sup> &lt; N ≤ 2<sup>m</sup>；N = 4 用 2 位，N = 5 用 3 位。<br>
+④ 化简后的编码会出现未用状态，设计完必须回代检查这些状态是进入主循环还是挂起、产生错误输出。<br>
+⑤ 隐含表的最大等效类 ≠ 最大相容类：相容关系没有传递性，不完全确定表只能用相容对 + 最小闭覆盖。
+</div>
+</section>
+
+<!-- ========== 05 第5章 例题 ========== -->
+<section class="page" id="p10" data-chapter="5" data-name="同步时序逻辑电路" data-desc="分析与设计例题">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 5 章 同步时序逻辑电路</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">05</span>第 5 章例题：分析与设计</h2>
+<div class="qa">
+  <div class="q"><span class="num">例 1</span>分析 JK 触发器构成的电路：J<sub>1</sub> = K<sub>1</sub> = 1，J<sub>2</sub> = K<sub>2</sub> = x ⊕ y<sub>1</sub>，输出即状态。<span class="cite">课件 5.3 例2</span></div>
+  <p><span class="ans">解</span>Q<sub>1</sub> 每个时钟翻转；Q<sub>2</sub> 的翻转条件是 x ⊕ y<sub>1</sub> = 1。x = 0：状态 00→01→10→11→00，<b>模 4 加法计数</b>；x = 1：00→11→10→01→00，<b>模 4 减法计数</b>；输出为 Moore 型，所以是可控加/减模 4 计数器。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>隐含表化简 7 状态表：A→C/0,B/1；B→F/0,A/1；C→F/0,G/0；D→D/1,E/0；E→C/0,E/1；F→C/0,G/0；G→C/1,D/0。<span class="cite">课件·状态化简例3</span></div>
+  <p><span class="ans">解</span>输出相同才能比：A、B、E 同输出 → (A,B) 次态 C/F、B/A 等价；推出 (A,E)、(B,E) 同类；C、F 同类；D、G 独立。最大等效类：<b>{A,B,E}、{C,F}、{D}、{G}</b>，由 7 状态化简为 4 状态。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 3</span>相邻法状态编码：N = 4，要求 B 与 C 相邻、A 与 D 相邻、C 与 D 相邻。<span class="cite">课件·状态编码例1</span></div>
+  <p><span class="ans">解</span>m = 2，4 个状态摆进 2×2 卡诺图（格雷）：<b>A = 00，B = 01，C = 11，D = 10</b>；B(01) 与 C(11)、C(11) 与 D(10)、D(10) 与 A(00) 相邻，满足全部要求。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 4</span>设计“101”序列检测器（Moore，JK 触发器）。<span class="cite">课件·序列检测器例1</span></div>
+  <p><span class="ans">解</span>① 状态表：A：x=0→A，x=1→B；B：x=0→C，x=1→B；C：x=0→A，x=1→D；D：x=0→C，x=1→B；仅 D 输出 Z = 1。② 4 个状态不可化简；③ 编码 A = 00，B = 01，C = 10，D = 11（y<sub>2</sub>y<sub>1</sub>）；④ 卡诺图化简：<b>J<sub>2</sub> = <span class="n">x</span>y<sub>1</sub></b>，<b>K<sub>2</sub> = <span class="n">x</span><span class="n">y</span><sub>1</sub> + xy<sub>1</sub> = x ⊙ y<sub>1</sub></b>，<b>J<sub>1</sub> = x</b>，<b>K<sub>1</sub> = <span class="n">x</span></b>，<b>Z = y<sub>2</sub>y<sub>1</sub></b>；⑤ 2 个 JK 触发器 + 组合门，四个状态均有效，无挂起。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 5</span>把 D 触发器接成 T 触发器。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>D = T ⊕ Q<sup>n</sup>：把 Q<sup>n</sup> 经异或门接回 D 端，T = 1 时翻转、T = 0 时保持。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 6</span>用 D 触发器设计模 3 同步计数器（00→01→10→00），检查自启动。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>N = 3 → m = 2，设状态 Q<sub>2</sub>Q<sub>1</sub>。00→01、01→10、10→00，11 作无关项。D<sub>2</sub> = Q<sub>1</sub><span class="n">Q</span><sub>2</sub>，D<sub>1</sub> = <span class="n">Q</span><sub>2</sub><span class="n">Q</span><sub>1</sub>；输出 Z = Q<sub>2</sub><span class="n">Q</span><sub>1</sub>。无效状态 11 代入：次态 00，Z = 0，<b>能自启动、无错误输出</b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 7</span>“101”序列检测器若改用 Mealy 型要几个状态？<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>3 个：A（初态）、B（已收到 1）、C（已收到 10）。在 C 状态输入 1 时输出 1 并回到 B（可重叠检测），比 Moore 型少 1 个状态；代价是输出为脉冲，输入端毛刺会直接传出去。</p>
+</div>
+</section>
+
+<!-- ========== 06 第6章 ========== -->
+<section class="page" id="p11" data-chapter="6" data-name="异步时序逻辑电路" data-desc="脉冲异步与电平异步">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 6 章 异步时序逻辑电路</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">06</span>异步时序：脉冲异步与 CP 当激励</h2>
+<div class="course"><b>配套课程：</b><a href="https://www.bilibili.com/video/BV1kv4y1r7Do">速成指南 6.1 脉冲异步分析-模 4 计数器（22:34）</a>　<a href="https://www.bilibili.com/video/BV1kv4y1r7Do">速成指南 6.3 五种触发器的激励表（14:10）</a>　<a href="https://www.bilibili.com/video/BV1kv4y1r7Do">速成指南 6.4 异步设计-模 8 计数器（28:30）</a></div>
+<p class="small"><b>知识地图：</b>6.1 异步时序的特点与分类（脉冲异步、电平异步）→ 6.2 脉冲异步的分析（例 6.1 模 3 计数器）→ 6.3 脉冲异步的设计 → 6.4 电平异步（流程表、竞争与冒险，了解）。要点只要求“了解”。</p>
+
+<h3 class="sub">核心结论</h3>
+<ul>
+  <li><b>与同步的区别</b>：没有统一的时钟脉冲；状态变化由输入直接引起；分为<b>脉冲异步</b>（输入为脉冲）与<b>电平异步</b>（输入为电平变化）。</li>
+  <li><b>脉冲异步输入信号的 4 条限制</b>：① 输入是脉冲信号；② 相邻脉冲的<b>宽度</b>要足够；③ 两个脉冲的<b>间隔</b>要足够，保证前一次响应已稳定；④ <b>不允许两个及以上输入端同时出现脉冲</b>。由此 n 个输入只需考虑 n 种单脉冲输入 + 输入全 0，<b>不是 2<sup>n</sup> 种组合</b>。</li>
+  <li><b>输出</b>：Mealy 型输出为脉冲，Moore 型输出为电平；每条边标“有效输入/输出”。</li>
+  <li><b>分析的关键差别</b>：<b>CP 端也当成激励函数</b>处理——CP 有脉冲（有效沿到）才按 D / J、K 更新，CP 无脉冲时触发器保持。步骤：写输出与激励 → 次态真值表 → 状态表/图 → 功能。设计同同步，只是次态表只列 n 种单脉冲；多输入同时为 1 可作无关项；<b>保持状态取 CP = 0、输入任意</b>，改变状态取 CP = 1 + 激励值。</li>
+</ul>
+
+<div class="box warn"><div class="t">易错点</div>
+① 忘判 CP：按同步思维把 D 直接当次态——错，CP 无效时保持。<br>
+② 次态真值表列全 2<sup>n</sup> 组合——错，只列 n 种单脉冲。<br>
+③ 时钟端的“小圆圈”表示下降沿触发：只在下降沿更新；没画圆圈是上升沿。<br>
+④ 设计完查无效状态：例 1 的 10 就是挂起状态（停在 10 不动），必须指出来。
 </div>
 
-<!-- ===================== 05 第5章 page2 ===================== -->
-<div class="page">
-  <h3 class="sub">课件同源例题</h3>
-  <div class="qa">
-    <div class="q">例 1（课件 5.3 例2）分析 JK 触发器构成的电路：J<sub>1</sub> = K<sub>1</sub> = 1，J<sub>2</sub> = K<sub>2</sub> = x ⊕ y<sub>1</sub>，输出即状态<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>Q<sub>1</sub> 每个时钟翻转；Q<sub>2</sub> 的翻转条件是 x ⊕ y<sub>1</sub> = 1。x = 0：J<sub>2</sub> = K<sub>2</sub> = y<sub>1</sub>，状态 00→01→10→11→00，<b>模 4 加法计数</b>；x = 1：J<sub>2</sub> = K<sub>2</sub> = <span class="n">y</span><sub>1</sub>，00→11→10→01→00，<b>模 4 减法计数</b>；输出为 Moore 型，所以是可控加/减模 4 计数器。</p></div>
+<h3 class="sub">课件同源例题</h3>
+<div class="qa">
+  <div class="q"><span class="num">例 1</span>分析 D 触发器组成的脉冲异步电路：D<sub>2</sub> = <span class="n">Q</span><sub>2</sub>，CP<sub>2</sub> = x·Q<sub>1</sub>，D<sub>1</sub> = <span class="n">Q</span><sub>2</sub>，CP<sub>1</sub> = x，Z = Q<sub>2</sub>Q<sub>1</sub>x。<span class="cite">课件 6.2.1 例6.1</span></div>
+  <p><span class="ans">解</span>CP<sub>1</sub> = x：每个 x 脉冲 Q<sub>1</sub> 都更新；CP<sub>2</sub> = x·Q<sub>1</sub>：只有 Q<sub>1</sub> = 1 时 Q<sub>2</sub> 才随 x 更新。00：Q<sub>1</sub> 翻为 1 → 01；01：Q<sub>2</sub> ← 1，Q<sub>1</sub> ← 1 → 11；11：Q<sub>2</sub> ← 0，Q<sub>1</sub> ← 0 → 00，此时 Z = 1。循环 <b>00→01→11→00</b> 为模 3 计数器，Z 每第三个脉冲出一次 1；状态 10 时 CP<sub>2</sub> = 0，Q<sub>2</sub> 保持 1、Q<sub>1</sub> 被清 0 → <b>10 是挂起状态</b>（不能自启动）。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>四个下降沿触发的 D 触发器：D<sub>i</sub> = <span class="n">Q</span><sub>i</sub>，CP<sub>1</sub> = x，CP<sub>i</sub> = Q<sub>i−1</sub>（i = 2,3,4），判断功能。<span class="cite">补充练习</span></div>
+  <p><span class="ans">解</span>每个触发器在各自时钟的<b>下降沿</b>翻转（D = <span class="n">Q</span>）。CP<sub>1</sub> = x 的下降沿 Q<sub>1</sub> 翻转；Q<sub>1</sub> 由 1→0 的下降沿触发 Q<sub>2</sub>，依次向下传递，低位由 1→0 时高位翻转 → <b>模 16 二进制加法计数器</b>（异步计数器）。</p>
+</div>
+</section>
 
-    <div class="q">例 2（课件·状态化简例3）隐含表化简 7 状态表：A→C/0,B/1；B→F/0,A/1；C→F/0,G/0；D→D/1,E/0；E→C/0,E/1；F→C/0,G/0；G→C/1,D/0<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>输出相同才能比：A、B、E（0/1 同输出）→ (A,B) 次态 C/F、B/A 等价；推出 (A,E)、(B,E) 同类；C、F 同类；D 独立；G 独立。最大等效类：<b>{A,B,E}、{C,F}、{D}、{G}</b>，由 7 状态化简为 4 状态。</p></div>
+<!-- ========== 07 第7章 知识 ========== -->
+<section class="page" id="p12" data-chapter="7" data-name="中规模通用集成电路" data-desc="74283、7485、74138、74151">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 7 章 中规模通用集成电路及其应用</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">07</span>中规模集成电路：加法器、译码器与数据选择器</h2>
+<div class="course"><b>配套课程：</b><a href="https://www.bilibili.com/video/BV1yL4y1H7FX/">王文俊 4.7 加法器（34:19）</a>　<a href="https://www.bilibili.com/video/BV1iZ4y1Q77H/">王文俊 4.4 译码器（44:38）</a>　<a href="https://www.bilibili.com/video/BV16Z4y197Vr/">王文俊 4.6 数据选择器（58:35）</a>　<a href="https://www.bilibili.com/video/BV1fF411z7ye/">王文俊 6.12 任意进制计数器（51:55）</a></div>
+<p class="small"><b>知识地图：</b>7.1 二进制并行加法器 74283（扩展、加减、代码转换、BCD 修正）→ 7.2 数值比较器 7485 → 7.3 译码器 74138 / 74139、编码器 → 7.4 数据选择器 74151 / 74153 → 7.5 计数器 74161 / 74160 / 74193 → 7.6 寄存器 74194。用法都是“功能表 → 级联扩展 → 实现自定义函数”。</p>
 
-    <div class="q">例 3（课件·状态编码例1）相邻法状态编码：N = 4，要求 B 与 C 相邻、A 与 D 相邻、C 与 D 相邻<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>m = 2，4 个状态摆进 2×2 卡诺图（格雷）：<b>A = 00，B = 01，C = 11，D = 10</b>；其中 B(01) 与 C(11)、C(11) 与 D(10)、D(10) 与 A(00) 相邻，满足全部要求。</p></div>
+<h3 class="sub">核心结论</h3>
+<ul>
+  <li><b>半加 / 全加</b>：S = A ⊕ B，C = AB；S<sub>i</sub> = A<sub>i</sub>⊕B<sub>i</sub>⊕C<sub>i−1</sub>，C<sub>i</sub> = A<sub>i</sub>B<sub>i</sub>+C<sub>i−1</sub>(A<sub>i</sub>⊕B<sub>i</sub>)。</li>
+  <li><b>74283</b>：4 位超前进位加法器；C<sub>0</sub> 进位输入、FC<sub>4</sub> 进位输出；片内并行先行，<b>片间级联是行波</b>。扩展：低 4 位 FC<sub>4</sub> 接高 4 位 C<sub>0</sub>。作加减：B 端每片异或 M，C<sub>0</sub> 接 M → M = 0 时 A+B，M = 1 时 A+<span class="n">B</span>+1 = A−B。代码转换：8421→余 3 接 B = 0011、C<sub>0</sub> = 0。</li>
+  <li><b>BCD 加法修正</b>：两片 74283 级联；和 &gt; 9 或 FC<sub>4</sub> = 1 时低 4 位再加 0110；判别式 <b>C = FC<sub>4</sub> + F<sub>4</sub>F<sub>2</sub> + F<sub>4</sub>F<sub>3</sub></b>（F 为未修正的 4 位和）。</li>
+  <li><b>7485</b>：4 位比较器，级联输入 A&gt;B、A&lt;B、A=B；单片使用时接 0、0、1。扩展：低位片三个输出接高位片级联输入，高位片输出为总结果。</li>
+  <li><b>74138</b>：3-8 译码器，输出<b>低有效</b>——输入为 i 时只有 Y<sub>i</sub> = 0；使能 G<sub>1</sub> = 1、G<sub>2A</sub> = G<sub>2B</sub> = 0。实现函数：F = Σm(i) → 对应输出端接一个<b>与非门</b>。扩展：使能端当高位地址（3-8 → 4-16），4 片 → 5-32。</li>
+  <li><b>74151</b>：8 选 1，W = Σ m<sub>i</sub>·D<sub>i</sub>；有 W、<span class="bar">W</span> 互补输出，使能端 ST 低有效。<b>降维法</b>：变量数比地址端多时，多出的变量接到 D<sub>i</sub>（可取 0、1、X、<span class="n">X</span>）；如 74153（双 4 选 1）地址接 A、B，D 端接 C 或 <span class="n">C</span>。</li>
+  <li><b>编码器</b>：普通二进制编码器输入互斥；<b>优先编码器</b>输入可同时有效，按优先级高的输出（74LS148）。</li>
+</ul>
 
-    <div class="q">例 4（课件·序列检测器例1）设计「101」序列检测器（Moore，JK 触发器）<span class="tag src">课件原例</span></div>
-    <div class="ans">
-      <p>① 原始状态表：A：x=0→A，x=1→B；B：x=0→C，x=1→B；C：x=0→A，x=1→D；D：x=0→C，x=1→B；仅 D 输出 Z = 1。</p>
-      <p>② 4 个状态不可化简；③ 编码 <b>A = 00，B = 01，C = 10，D = 11</b>（y<sub>2</sub>y<sub>1</sub>）；</p>
-      <p>④ 次态真值表代入 JK 激励表 → 卡诺图化简：<b>J<sub>2</sub> = <span class="n">x</span>y<sub>1</sub></b>，<b>K<sub>2</sub> = <span class="n">x</span><span class="n">y</span><sub>1</sub> + xy<sub>1</sub> = x ⊙ y<sub>1</sub></b>，<b>J<sub>1</sub> = x</b>，<b>K<sub>1</sub> = <span class="n">x</span></b>，<b>Z = y<sub>2</sub>y<sub>1</sub></b>；</p>
-      <p>⑤ 电路用 2 个 JK 触发器 + 组合门（J<sub>2</sub>、K<sub>2</sub>、J<sub>1</sub>、K<sub>1</sub> 四式），验证 00→01→10→11 全部状态均有效，无挂起。</p>
-    </div>
-
-    <div class="q">例 5（补充）把 D 触发器接成 T 触发器<span class="tag">补充</span></div>
-    <div class="ans"><p>D = T ⊕ Q<sup>n</sup>：把 Q<sup>n</sup> 经异或门接回 D 端，T = 1 时翻转、T = 0 时保持。</p></div>
-
-    <div class="q">例 6（补充）用 D 触发器设计模 3 同步计数器（00→01→10→00），检查自启动<span class="tag">补充</span></div>
-    <div class="ans"><p>N = 3 → m = 2，设状态 Q<sub>2</sub>Q<sub>1</sub>。次态表：00→01、01→10、10→00，11 作无关项。D<sub>2</sub> = Q<sub>1</sub><span class="n">Q</span><sub>2</sub>（仅 01 时为 1），D<sub>1</sub> = <span class="n">Q</span><sub>2</sub><span class="n">Q</span><sub>1</sub>（仅 00 时为 1）；输出 Z = Q<sub>2</sub><span class="n">Q</span><sub>1</sub>。无效状态 11 代入：D<sub>2</sub> = 0、D<sub>1</sub> = 0 → 次态 00，且 Z = 0，<b>能自启动、无错误输出</b>。</p></div>
-
-    <div class="q">例 7（补充）「101」序列检测器若改用 Mealy 型要几个状态？<span class="tag">补充</span></div>
-    <div class="ans"><p>3 个：A（初态）、B（已收到 1）、C（已收到 10）。在 C 状态输入 1 时输出 1 并回到 B（可重叠检测），比 Moore 型少 1 个状态；代价是输出为脉冲，输入端毛刺会直接传出去。</p></div>
-  </div>
+<div class="box warn"><div class="t">易错点</div>
+① 74138 的输出是低有效：函数“最小项之和”要接<b>与非门</b>汇总，接或门就反了。<br>
+② 做减法时 C<sub>0</sub> 必须接 1（B 异或 M 后 +1），漏了就是 A + <span class="n">B</span>，结果差 1。<br>
+③ 74151 的 D<sub>i</sub> 不只是接 0/1，降维时要接变量或反变量；地址 A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> 从高位到低位，D<sub>i</sub> 的 i 按 ABC 的二进制值对应。
 </div>
 
-<!-- ===================== 06 第6章 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">06</span>第 6 章　异步时序逻辑电路<small>课件 56 页 · 作业 P179 · 要点只要求「了解」</small></h2>
-  <div class="course"><b>配套课程｜脉冲异步与电平异步：</b>《数字逻辑（数字电路）速成指南》第 6.1–6.9 节（6.1 脉冲异步分析-模 4 计数器 22:34；6.2 非钟控序列检测器 45:25；6.3 五种触发器的激励表 14:10；6.4 异步设计-模 8 计数器 28:30；6.9 电平异步时序逻辑电路）—— <span class="u">https://www.bilibili.com/video/BV1kv4y1r7Do</span></div>
-
-  <h3 class="sub">知识地图</h3>
-  <p class="fine">6.1 异步时序的特点与分类（脉冲异步、电平异步）→ 6.2 脉冲异步的分析（例 6.1 模 3 计数器）→ 6.3 脉冲异步的设计 → 6.4 电平异步（流程表、竞争与冒险，了解）。</p>
-
-  <h3 class="sub">核心结论</h3>
-  <ul>
-    <li><b>与同步的区别</b>：没有统一的时钟脉冲；状态变化由输入直接引起；可分为<b>脉冲异步</b>（输入为脉冲，触发器可用时钟型或非时钟型）与<b>电平异步</b>（输入为电平变化）。</li>
-    <li><b>脉冲异步输入信号的 4 条限制</b>：① 输入是脉冲信号；② 相邻脉冲的<b>宽度</b>要足够，保证触发器可靠翻转；③ 两个脉冲的<b>间隔</b>要足够，保证前一次响应已稳定；④ <b>不允许两个及以上输入端同时出现脉冲</b>。</li>
-    <li><b>由此</b>：n 个输入只需考虑 n 种「单脉冲」输入 + 输入全 0，<b>不是 2<sup>n</sup> 种组合</b>。</li>
-    <li><b>输出</b>：Mealy 型输出为脉冲，Moore 型输出为电平；写状态图时每条边标「有效输入/输出」。</li>
-    <li><b>分析的关键差别</b>：<b>CP 端也当成激励函数</b>处理——CP 有脉冲（有效沿到）才按 D / J、K 更新，CP 无脉冲时触发器保持。</li>
-    <li><b>分析步骤</b>：写输出与激励 → 次态真值表 → 状态表/图 → 功能。设计步骤同同步，只是次态表只列 n 种单脉冲输入；多输入同时为 1 的情况可作无关项；<b>保持状态取 CP = 0、输入任意</b>（最稳妥），改变状态取 CP = 1 + 激励值。</li>
-  </ul>
-
-  <div class="box warn">
-    <span class="t">易错点</span>
-    ① 忘判 CP：按同步思维把 D 直接当次态——错，CP 无效时保持。<br>
-    ② 次态真值表列全 2<sup>n</sup> 组合——错，只列 n 种单脉冲。<br>
-    ③ 时钟端的「小圆圈」表示下降沿触发：只在下降沿更新；没画圆圈是上升沿。<br>
-    ④ 设计完查无效状态：例 6.1 的 10 就是挂起状态（停在 10 不动），必须指出来。
-  </div>
-
-  <h3 class="sub">课件同源例题</h3>
-  <div class="qa">
-    <div class="q">例 1（课件 6.2.1 例6.1）分析 D 触发器组成的脉冲异步电路：D<sub>2</sub> = <span class="n">Q</span><sub>2</sub>，CP<sub>2</sub> = x·Q<sub>1</sub>，D<sub>1</sub> = <span class="n">Q</span><sub>2</sub>，CP<sub>1</sub> = x，Z = Q<sub>2</sub>Q<sub>1</sub>x<span class="tag src">课件原例</span></div>
-    <div class="ans">
-      <p>CP<sub>1</sub> = x：每个 x 脉冲 Q<sub>1</sub> 都更新；CP<sub>2</sub> = x·Q<sub>1</sub>：只有 Q<sub>1</sub> = 1 时 Q<sub>2</sub> 才随 x 更新。</p>
-      <p>00：Q<sub>1</sub> = 0 → Q<sub>2</sub> 保持 0，Q<sub>1</sub> ← D<sub>1</sub> = 1 → 01；01：Q<sub>1</sub> = 1 → Q<sub>2</sub> ← D<sub>2</sub> = 1，Q<sub>1</sub> ← D<sub>1</sub> = 1 → 11；11：Q<sub>2</sub> ← D<sub>2</sub> = 0，Q<sub>1</sub> ← D<sub>1</sub> = 0 → 00，此时 Z = 1。</p>
-      <p>循环 <b>00→01→11→00</b> 为模 3 计数器，Z 每第三个脉冲出一次 1；状态 10 时 CP<sub>2</sub> = x·0 = 0，Q<sub>2</sub> 保持 1，Q<sub>1</sub> 被清 0 → <b>10 是挂起状态</b>（说明该电路不能自启动）。</p>
-    </div>
-
-    <div class="q">例 2（补充）四个下降沿触发的 D 触发器：D<sub>i</sub> = <span class="n">Q</span><sub>i</sub>，CP<sub>1</sub> = x，CP<sub>i</sub> = Q<sub>i−1</sub>（i = 2,3,4），判断功能<span class="tag">补充</span></div>
-    <div class="ans"><p>每个触发器在各自时钟的<b>下降沿</b>翻转（D = Q̄）。CP<sub>1</sub> = x 的下降沿 Q<sub>1</sub> 翻转；Q<sub>1</sub> 由 1→0 的下降沿触发 Q<sub>2</sub>，Q<sub>2</sub> 由 1→0 再触发 Q<sub>3</sub>……即低位由 1→0 时高位翻转，状态逐级传递（不是同时翻转）→ <b>模 16 二进制加法计数器</b>（异步计数器）。</p></div>
-  </div>
+<div class="box warn"><div class="t">易错点（计数器与寄存器）</div>
+① 74161 异步清零：计到 1010 瞬间就清，计数 0000–1001（模 10），清零信号 Q<sub>3</sub>Q<sub>1</sub>；74163 同步清零要提前一拍（检 M−1）。② 74193 双时钟别同时给脉冲。③ 环形不自启动，扭环形可自启动。
 </div>
+</section>
 
-<!-- ===================== 07 第7章 page1 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">07</span>第 7 章　中规模通用集成电路及其应用<small>课件 186 页 · 作业 P223</small></h2>
-  <div class="course"><b>配套课程｜加法器、译码器、数据选择器、计数器：</b>王文俊 4.7 加法器（34:19）—— <span class="u">https://www.bilibili.com/video/BV1yL4y1H7FX/</span> ；4.4 译码器（44:38）—— <span class="u">https://www.bilibili.com/video/BV1iZ4y1Q77H/</span> ；4.6 数据选择器（58:35）—— <span class="u">https://www.bilibili.com/video/BV16Z4y197Vr/</span> ；6.12 任意进制计数器（51:55）—— <span class="u">https://www.bilibili.com/video/BV1fF411z7ye/</span></div>
+<!-- ========== 07 第7章 计数器与例题 ========== -->
+<section class="page" id="p13" data-chapter="7" data-name="中规模通用集成电路" data-desc="计数器、寄存器与例题">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 7 章 中规模通用集成电路及其应用</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">07</span>计数器、寄存器与第 7 章例题</h2>
+<ul>
+  <li><b>74161</b>：4 位同步二进制计数器；<b>异步清零</b>（R<sub>D</sub> 低有效）、同步置数（LD 低有效）、EP、ET 计数使能，RCO = ET·Q<sub>3</sub>Q<sub>2</sub>Q<sub>1</sub>Q<sub>0</sub>；<b>74160</b> 是其十进制版，<b>74163</b> 是同步清零。</li>
+  <li><b>74193</b>：4 位同步可逆计数器，<b>双时钟</b>（CPU 加计数、CPD 减计数，另一个接高电平），异步清零（高有效）、异步置数（低有效），有 BO、CO 借/进位。</li>
+  <li><b>模 M 两法</b>：<b>清零法</b>——从 0 计起，译出状态 S<sub>M</sub> 送回清零端立即复位；<b>置数法</b>——置入初值 S<sub>i</sub>，译出终态送 LD，共取 M 个状态。</li>
+  <li><b>74194</b>：4 位双向移位寄存器；异步清零、保持、左移、右移、并行置数五种功能。<b>环形</b>：末级输出直接反馈到首级（n 个有效状态）；<b>扭环形</b>：末级取反后反馈（2n 个有效状态）。</li>
+</ul>
 
-  <h3 class="sub">知识地图</h3>
-  <p class="fine">7.1 二进制并行加法器 74283（扩展、加减、代码转换、BCD 修正）→ 7.2 数值比较器 7485 → 7.3 译码器 74138 / 74139、编码器 → 7.4 数据选择器 74151 / 74153 → 7.5 计数器 74161 / 74160 / 74193 → 7.6 寄存器 74194。所有器件的用法都是「功能表 → 级联扩展 → 实现自定义函数」。</p>
-
-  <h3 class="sub">核心结论</h3>
-  <ul>
-    <li><b>半加 / 全加</b>：S = A ⊕ B，C = AB；S<sub>i</sub> = A<sub>i</sub>⊕B<sub>i</sub>⊕C<sub>i−1</sub>，C<sub>i</sub> = A<sub>i</sub>B<sub>i</sub>+C<sub>i−1</sub>(A<sub>i</sub>⊕B<sub>i</sub>)。</li>
-    <li><b>74283</b>：4 位超前进位加法器；C<sub>0</sub> 进位输入、FC<sub>4</sub> 进位输出；片内并行先行，<b>片间级联是行波</b>。扩展：低 4 位 FC<sub>4</sub> 接高 4 位 C<sub>0</sub>。</li>
-    <li><b>74283 作加减</b>：B 端每片都异或 M，C<sub>0</sub> 接 M → M = 0 时 A+B；M = 1 时 A+<span class="n">B</span>+1 = A−B（补码减法）。</li>
-    <li><b>代码转换</b>：8421→余 3：A 接输入码，B 接 0011，C<sub>0</sub> = 0。</li>
-    <li><b>BCD 加法修正</b>：两片 74283 级联；和 &gt; 9 或 FC<sub>4</sub> = 1 时低 4 位再加 0110；判别式 <b>C = FC<sub>4</sub> + F<sub>4</sub>F<sub>2</sub> + F<sub>4</sub>F<sub>3</sub></b>（F 为未修正的 4 位和，FC<sub>4</sub> 为未修正进位）。</li>
-    <li><b>7485</b>：4 位比较器，级联输入 A&gt;B、A&lt;B、A=B；单片使用时接 0、0、1。扩展：低位片三个输出接高位片级联输入，高位片输出为总结果。</li>
-    <li><b>74138</b>：3-8 译码器，输出<b>低有效</b>——输入为 i 时只有 Y<sub>i</sub> = 0，即 <span class="bar">Y<sub>i</sub></span> = m<sub>i</sub>；使能 G<sub>1</sub> = 1、G<sub>2A</sub> = G<sub>2B</sub> = 0。</li>
-    <li><b>用 74138 实现函数</b>：F = Σm(i) → 把对应的几个输出端（低有效）接一个<b>与非门</b>：F = <span class="bar">Y<sub>i1</sub>·Y<sub>i2</sub>·…</span>。扩展：使能端当高位地址（3-8 → 4-16），4 片 → 5-32。</li>
-    <li><b>74151</b>：8 选 1，W = Σ m<sub>i</sub>·D<sub>i</sub>（i 由 A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> 决定）；有 W、<span class="bar">W</span> 互补输出，使能端 ST 低有效。</li>
-    <li><b>降维法</b>：变量数比地址端多时，把多出的变量接到 D<sub>i</sub>，D<sub>i</sub> 可取 0、1、X、<span class="n">X</span>；如 74153（双 4 选 1）实现 3 变量函数，地址接 A、B，D 端接 C 或 <span class="n">C</span>。</li>
-    <li><b>编码器</b>：普通二进制编码器输入互斥（一次只一个 1）；<b>优先编码器</b>输入可同时有效，按优先级高的输出（74LS148）。</li>
-  </ul>
-
-  <div class="box warn">
-    <span class="t">易错点</span>
-    ① 74138 的输出是低有效：函数「最小项之和」要接<b>与非门</b>汇总，接或门就反了。<br>
-    ② 做减法时 C<sub>0</sub> 必须接 1（B 异或 M 后 +1），漏了就是 A + <span class="n">B</span>，结果差 1。<br>
-    ③ 74151 的 D<sub>i</sub> 不只是接 0/1，降维时要接变量或反变量。<br>
-    ④ 数据选择器下标：地址 A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> 从高位到低位，D<sub>i</sub> 的 i 按 ABC 的二进制值对应。
-  </div>
+<h3 class="sub">课件同源例题</h3>
+<div class="qa">
+  <div class="q"><span class="num">例 1</span>用 74283 将 8421 码转余 3 码。<span class="cite">课件例7.1</span></div>
+  <p><span class="ans">解</span>A<sub>4</sub>–A<sub>1</sub> 接 8421 码，B<sub>4</sub>–B<sub>1</sub> 接 0011，C<sub>0</sub> = 0，输出 S<sub>4</sub>–S<sub>1</sub> 即余 3 码：N + 3。</p>
 </div>
-
-<!-- ===================== 07 第7章 page2 ===================== -->
-<div class="page">
-  <h3 class="sub">7.5 计数器与 7.6 寄存器（续核心结论）</h3>
-  <ul>
-    <li><b>74161</b>：4 位同步二进制计数器；<b>异步清零</b>（R<sub>D</sub> 低有效）、同步置数（LD 低有效）、EP、ET 计数使能，RCO = ET·Q<sub>3</sub>Q<sub>2</sub>Q<sub>1</sub>Q<sub>0</sub> 为进位输出；<b>74160</b> 是它的十进制版（计到 1001 进 RCO）。<b>74163</b> 是同步清零。</li>
-    <li><b>74193</b>：4 位同步可逆计数器，<b>双时钟</b>（CPU 加计数、CPD 减计数，另一个接高电平），异步清零（高有效）、异步置数（低有效），有 BO、CO 借/进位。</li>
-    <li><b>任意进制（模 M）两法</b>：<b>清零法</b>——从 0 计起，译出状态 S<sub>M</sub> 送回清零端立即复位（异步清零时 S<sub>M</sub> 是暂态，只闪一下）；<b>置数法</b>——置入初值 S<sub>i</sub>，译出终态送 LD，共取 M 个状态。</li>
-    <li><b>74194</b>：4 位双向移位寄存器；异步清零、保持、左移、右移、并行置数五种功能。<b>环形</b>：末级输出直接反馈到首级（有效状态 n 个，不改变内容只移位）；<b>扭环形</b>：末级取反后反馈（有效状态 2n 个）。</li>
-  </ul>
-
-  <div class="box warn">
-    <span class="t">易错点（续）</span>
-    ① 74161 异步清零：计到 1010 瞬间就清，计数 0000–1001（模 10），清零信号 Q<sub>3</sub>Q<sub>1</sub>；74163 同步清零要提前一拍（检 M−1）。② 74193 双时钟别同时给脉冲。③ 环形不自启动，扭环形可自启动。
-  </div>
-
-  <h3 class="sub">课件同源例题</h3>
-  <div class="qa">
-    <div class="q">例 1（课件例7.1）用 74283 将 8421 码转余 3 码<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>A<sub>4</sub>–A<sub>1</sub> 接 8421 码，B<sub>4</sub>–B<sub>1</sub> 接 0011，C<sub>0</sub> = 0，输出 S<sub>4</sub>–S<sub>1</sub> 即余 3 码：N + 3。</p></div>
-
-    <div class="q">例 2（课件例7.2）用 74283 设计 4 位二进制并行可控加减法器<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>一片 74283 + 4 个异或门：a<sub>4</sub>a<sub>3</sub>a<sub>2</sub>a<sub>1</sub> 接 A 端，b<sub>4</sub>b<sub>3</sub>b<sub>2</sub>b<sub>1</sub> 各自与 M 异或后接 B 端，<b>M 同时接 C<sub>0</sub></b>。M = 0：A + B + 0 = A + B；M = 1：A + <span class="n">B</span> + 1 = A − B（补码减法）。</p></div>
-
-    <div class="q">例 3（课件·74138 例1）用 74138 实现全加器<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>A<sub>i</sub>、B<sub>i</sub>、C<sub>i−1</sub> 接 A<sub>2</sub>A<sub>1</sub>A<sub>0</sub>，使能 G<sub>1</sub> = 1、G<sub>2A</sub> = G<sub>2B</sub> = 0。S<sub>i</sub> = Σm(1,2,4,7) → <b><span class="bar">Y<sub>1</sub>·Y<sub>2</sub>·Y<sub>4</sub>·Y<sub>7</sub></span></b>；C<sub>i</sub> = Σm(3,5,6,7) → <b><span class="bar">Y<sub>3</sub>·Y<sub>5</sub>·Y<sub>6</sub>·Y<sub>7</sub></span></b>。</p></div>
-
-    <div class="q">例 4（课件·74151 例1）用 74151 实现 F(A,B,C) = Σm(2,3,5,6)<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> = ABC；D<sub>0</sub> = D<sub>1</sub> = D<sub>4</sub> = D<sub>7</sub> = 0，<b>D<sub>2</sub> = D<sub>3</sub> = D<sub>5</sub> = D<sub>6</sub> = 1</b>；W = F。ST 接地（有效）。</p></div>
-
-    <div class="q">例 5（课件·4 选 1 例2）用 74153（4 选 1）降维实现同上的 F = Σm(2,3,5,6)<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>A<sub>1</sub>A<sub>0</sub> = AB；F 对 C 展开：D<sub>0</sub> = 0，D<sub>1</sub> = 1，D<sub>2</sub> = C，D<sub>3</sub> = <span class="n">C</span>。验证：AB = 10 → F = C；AB = 11 → F = <span class="n">C</span>。</p></div>
-
-    <div class="q">例 6（课件·74193 例1）用 74193 的置数端（LD）构成模 10 计数器<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>置数法：先置初值 <b>0110</b>（6），状态序列 0110→0111→…→1111 共 10 个；74193 是<b>异步置数</b>，第 11 个状态 <b>0000</b> 一出现就译码出置数信号送 LD（低有效），立即回到 0110。也可用异步清零端 Cr（高有效）：计 0000–1001、译 1010 清零，同样模 10。</p></div>
-
-    <div class="q">例 7（课件·74194 例1/例2）74194 构成模 4 环形与模 8 扭环形计数器<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>移位方向 Q<sub>3</sub>→Q<sub>2</sub>→Q<sub>1</sub>→Q<sub>0</sub>。<b>环形</b>（串入接 Q<sub>0</sub>）：1100→0110→0011→1001→1100，模 4（n 态）；<b>扭环形</b>（串入接 <span class="n">Q</span><sub>0</sub>）：0000→1000→1100→1110→1111→0111→0011→0001→0000，模 8（2n 态）。</p></div>
-  </div>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>用 74283 设计 4 位并行可控加减法器。<span class="cite">课件例7.2</span></div>
+  <p><span class="ans">解</span>一片 74283 + 4 个异或门：a<sub>4</sub>…a<sub>1</sub> 接 A，b<sub>4</sub>…b<sub>1</sub> 各自与 M 异或后接 B，<b>M 同时接 C<sub>0</sub></b>。M = 0：A + B；M = 1：A + <span class="n">B</span> + 1 = A − B。</p>
 </div>
+<div class="qa">
+  <div class="q"><span class="num">例 3</span>用 74138 实现全加器。<span class="cite">课件·74138 例1</span></div>
+  <p><span class="ans">解</span>A<sub>i</sub>、B<sub>i</sub>、C<sub>i−1</sub> 接 A<sub>2</sub>A<sub>1</sub>A<sub>0</sub>，G<sub>1</sub> = 1、G<sub>2A</sub> = G<sub>2B</sub> = 0。S<sub>i</sub> = Σm(1,2,4,7) → <b><span class="bar">Y<sub>1</sub>·Y<sub>2</sub>·Y<sub>4</sub>·Y<sub>7</sub></span></b>；C<sub>i</sub> = Σm(3,5,6,7) → <b><span class="bar">Y<sub>3</sub>·Y<sub>5</sub>·Y<sub>6</sub>·Y<sub>7</sub></span></b>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 4</span>用 74151 实现 F(A,B,C) = Σm(2,3,5,6)。<span class="cite">课件·74151 例1</span></div>
+  <p><span class="ans">解</span>A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> = ABC；D<sub>0</sub> = D<sub>1</sub> = D<sub>4</sub> = D<sub>7</sub> = 0，<b>D<sub>2</sub> = D<sub>3</sub> = D<sub>5</sub> = D<sub>6</sub> = 1</b>；ST 接地，输出 W = F。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 5</span>用 74153（4 选 1）降维实现同上的 F = Σm(2,3,5,6)。<span class="cite">课件·4 选 1 例2</span></div>
+  <p><span class="ans">解</span>A<sub>1</sub>A<sub>0</sub> = AB；F 对 C 展开：D<sub>0</sub> = 0，D<sub>1</sub> = 1，D<sub>2</sub> = C，D<sub>3</sub> = <span class="n">C</span>。验证：AB = 10 → F = C；AB = 11 → F = <span class="n">C</span>。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 6</span>用 74193 的置数端（LD）构成模 10 计数器。<span class="cite">课件·74193 例1</span></div>
+  <p><span class="ans">解</span>置数法：初值 <b>0110</b>，计 0110→…→1111 共 10 态；异步置数，第 11 态 <b>0000</b> 一出现就送 LD（低有效）回 0110。清零法：计 0000–1001、译 1010 清零（Cr 高有效）。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 7</span>74194 构成模 4 环形与模 8 扭环形计数器。<span class="cite">课件·74194 例1、例2</span></div>
+  <p><span class="ans">解</span>Q<sub>3</sub>→Q<sub>2</sub>→Q<sub>1</sub>→Q<sub>0</sub> 移位。<b>环形</b>（串入 Q<sub>0</sub>）：1100→0110→0011→1001→1100，模 4；<b>扭环形</b>（串入 <span class="n">Q</span><sub>0</sub>）：0000→1000→1100→1110→1111→0111→0011→0001→0000，模 8（2n 态）。</p>
+</div>
+</section>
 
-<!-- ===================== 08 第8章 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">08</span>第 8 章　可编程逻辑器件<small>课件 35 页 · 作业 P254</small></h2>
-  <div class="course"><b>配套课程｜PLD 与阵列：</b>王文俊 4.11 可编程逻辑器件（18:28）—— <span class="u">https://www.bilibili.com/video/BV1QZ4y197LS/</span> ；速成指南 8.1 PROM 和 PLA（29:11）—— <span class="u">https://www.bilibili.com/video/BV1kv4y1r7Do</span></div>
+<!-- ========== 08 第8章 ========== -->
+<section class="page" id="p14" data-chapter="8" data-name="可编程逻辑器件" data-desc="PROM、PLA 与阵列">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　第 8 章 可编程逻辑器件</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">08</span>可编程逻辑器件：PROM 与 PLA</h2>
+<div class="course"><b>配套课程：</b><a href="https://www.bilibili.com/video/BV1QZ4y197LS/">王文俊 4.11 可编程逻辑器件（18:28）</a>　<a href="https://www.bilibili.com/video/BV1kv4y1r7Do">速成指南 8.1 PROM 和 PLA（29:11）</a></div>
+<p class="small"><b>知识地图：</b>8.1 PLD 基本结构（与阵列 + 或阵列）→ 8.2 分类（PROM、PLA、PAL、GAL、ISP）→ 8.3 用 PROM 设计（全译码）→ 8.4 用 PLA 设计（最简与或）→ 8.5 读阵列图与容量。</p>
 
-  <h3 class="sub">知识地图</h3>
-  <p class="fine">8.1 PLD 基本结构（与阵列 + 或阵列）→ 8.2 分类（PROM、PLA、PAL、GAL、ISP）→ 8.3 用 PROM 设计（全译码）→ 8.4 用 PLA 设计（最简与或）→ 8.5 读阵列图与容量。</p>
-
-  <h3 class="sub">核心结论</h3>
-  <ul>
-    <li><b>基本结构</b>：PLD = <b>与阵列 + 或阵列</b>。任何输出都是输入变量的「与或」函数；每个与项由一根竖线（横线）表示，<b>×</b> 表示连接（该输入参与该与项 / 该与项送入该或门），空白表示不连接。</li>
-    <li><b>分类表</b>：</li>
-  </ul>
-  <table>
-    <tr><th style="width:11%">类型</th><th style="width:14%">与阵列</th><th style="width:14%">或阵列</th><th>特点</th></tr>
-    <tr><td>PROM</td><td>固定（全译码）</td><td>可编程</td><td>2<sup>n</sup> 个最小项全部产生，容量 2<sup>n</sup>×m；适合真值表型数据（代码转换、查表）</td></tr>
-    <tr><td>PLA</td><td>可编程</td><td>可编程</td><td>与项可以精简，容量 n-p-m（输入–与项–输出）；最灵活</td></tr>
+<h3 class="sub">核心结论</h3>
+<ul>
+  <li><b>基本结构</b>：PLD = <b>与阵列 + 或阵列</b>；任何输出都是输入变量的“与或”函数；<b>×</b> 表示连接，空白表示不连接。</li>
+</ul>
+<table class="compact">
+  <thead><tr><th style="width:11%">类型</th><th style="width:14%">与阵列</th><th style="width:16%">或阵列</th><th>特点</th></tr></thead>
+  <tbody>
+    <tr><td>PROM</td><td>固定（全译码）</td><td>可编程</td><td>2<sup>n</sup> 个最小项全部产生，容量 2<sup>n</sup>×m；适合查表型数据</td></tr>
+    <tr><td>PLA</td><td>可编程</td><td>可编程</td><td>与项可以精简，容量 n-p-m；最灵活</td></tr>
     <tr><td>PAL</td><td>可编程</td><td>固定</td><td>每个输出固定分到几个与项，灵活性居中，速度较快</td></tr>
     <tr><td>GAL</td><td>可编程</td><td>固定 + OLMC</td><td>输出逻辑宏单元可配置极性/反馈/寄存器，可电擦写，兼容 PAL</td></tr>
-  </table>
-  <ul>
-    <li><b>用 PROM 设计</b>：写真值表 → 算容量（n 输入 m 输出 → 2<sup>n</sup>×m）→ 或阵列按 F = 1 的行连 ×。PROM 的与阵列固定，<b>不能省与项</b>。</li>
-    <li><b>用 PLA 设计</b>：化简得最简与或 → 列出所有<b>不同的与项</b> P<sub>0</sub>…P<sub>k</sub> → 与阵列按每个 P 需要哪些变量的原/反连 × → 或阵列按每个输出需要哪些 P 连 ×。</li>
-    <li><b>容量记法</b>：PLA 写 n-p-m（如 3-6-3：3 输入、6 个与项、3 个输出）；PROM 写 2<sup>n</sup>×m（如 16×4）。</li>
-    <li><b>ISP</b>：在系统编程，器件焊在板上仍可下载。</li>
-  </ul>
+  </tbody>
+</table>
+<ul>
+  <li><b>用 PROM 设计</b>：写真值表 → 算容量（n 输入 m 输出 → 2<sup>n</sup>×m）→ 或阵列按 F = 1 的行连 ×；与阵列固定，<b>不能省与项</b>。</li>
+  <li><b>用 PLA 设计</b>：化简得最简与或 → 列出所有<b>不同的与项</b> P<sub>0</sub>…P<sub>k</sub> → 与阵列按每个 P 需要哪些原/反变量连 × → 或阵列按每个输出需要哪些 P 连 ×。容量记法：PLA 写 n-p-m，PROM 写 2<sup>n</sup>×m。</li>
+  <li><b>ISP</b>：在系统编程，器件焊在板上仍可下载。</li>
+</ul>
 
-  <div class="box warn">
-    <span class="t">易错点</span>
-    ① 把 PROM 与阵列也当可编程——它固定，全部最小项都在。② PLA 的与项数 p 要数「全部输出用到的不同与项」，重复的只算一次（例 2 中 7 个与项，不是 4 个输出各写一遍）。③ 读阵列图时同一根竖线是一个与项，别把横向的或项看混。④ 用 PLA 要写最简与或式，用标准式就退化成 PROM 了。
-  </div>
-
-  <h3 class="sub">课件同源例题</h3>
-  <div class="qa">
-    <div class="q">例 1（课件 8.1 例1）用 PROM 实现 4 位二进制 → 格雷码转换<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>输入 B<sub>3</sub>B<sub>2</sub>B<sub>1</sub>B<sub>0</sub>，输出 G<sub>3</sub>G<sub>2</sub>G<sub>1</sub>G<sub>0</sub>：G<sub>3</sub> = B<sub>3</sub>，G<sub>2</sub> = B<sub>3</sub>⊕B<sub>2</sub>，G<sub>1</sub> = B<sub>2</sub>⊕B<sub>1</sub>，G<sub>0</sub> = B<sub>1</sub>⊕B<sub>0</sub>。容量 <b>16×4</b>；或阵列按 16 行真值表连 ×（每列按 G = 1 的行）。</p></div>
-
-    <div class="q">例 2（课件 8.2 例1）用 PLA 实现同一转换<span class="tag src">课件原例</span></div>
-    <div class="ans"><p>最简与或：G<sub>3</sub> = B<sub>3</sub>；G<sub>2</sub> = B<sub>3</sub><span class="n">B</span><sub>2</sub> + <span class="n">B</span><sub>3</sub>B<sub>2</sub>；G<sub>1</sub> = B<sub>2</sub><span class="n">B</span><sub>1</sub> + <span class="n">B</span><sub>2</sub>B<sub>1</sub>；G<sub>0</sub> = B<sub>1</sub><span class="n">B</span><sub>0</sub> + <span class="n">B</span><sub>1</sub>B<sub>0</sub>。</p><p>7 个与项：P<sub>0</sub> = B<sub>3</sub>，P<sub>1</sub> = B<sub>3</sub><span class="n">B</span><sub>2</sub>，P<sub>2</sub> = <span class="n">B</span><sub>3</sub>B<sub>2</sub>，P<sub>3</sub> = B<sub>2</sub><span class="n">B</span><sub>1</sub>，P<sub>4</sub> = <span class="n">B</span><sub>2</sub>B<sub>1</sub>，P<sub>5</sub> = B<sub>1</sub><span class="n">B</span><sub>0</sub>，P<sub>6</sub> = <span class="n">B</span><sub>1</sub>B<sub>0</sub>；或阵列：G<sub>3</sub> = P<sub>0</sub>，G<sub>2</sub> = P<sub>1</sub>+P<sub>2</sub>，G<sub>1</sub> = P<sub>3</sub>+P<sub>4</sub>，G<sub>0</sub> = P<sub>5</sub>+P<sub>6</sub>（容量 4-7-4，与项比 PROM 的 16 个省 9 个）。</p></div>
-
-    </div>
+<div class="box warn"><div class="t">易错点</div>
+① 把 PROM 与阵列也当可编程——它固定，全部最小项都在。② PLA 的与项数 p 要数“全部输出用到的不同与项”，重复的只算一次（例 2 是 7 个与项）。③ 读阵列图时同一根竖线是一个与项。④ 用 PLA 要写最简与或式，用标准式就退化成 PROM 了。
 </div>
 
-<!-- ===================== 附 作业与速记 ===================== -->
-<div class="page">
-  <h2 class="sec"><span class="idx">附</span>作业清单与考前速记</h2>
+<h3 class="sub">课件同源例题</h3>
+<div class="qa">
+  <div class="q"><span class="num">例 1</span>用 PROM 实现 4 位二进制 → 格雷码转换。<span class="cite">课件 8.1 例1</span></div>
+  <p><span class="ans">解</span>输入 B<sub>3</sub>B<sub>2</sub>B<sub>1</sub>B<sub>0</sub>，输出 G<sub>3</sub> = B<sub>3</sub>，G<sub>2</sub> = B<sub>3</sub>⊕B<sub>2</sub>，G<sub>1</sub> = B<sub>2</sub>⊕B<sub>1</sub>，G<sub>0</sub> = B<sub>1</sub>⊕B<sub>0</sub>。容量 <b>16×4</b>；或阵列按 16 行真值表连 ×。</p>
+</div>
+<div class="qa">
+  <div class="q"><span class="num">例 2</span>用 PLA 实现同一转换。<span class="cite">课件 8.2 例1</span></div>
+  <p><span class="ans">解</span>G<sub>3</sub> = B<sub>3</sub>；G<sub>2</sub> = B<sub>3</sub><span class="n">B</span><sub>2</sub> + <span class="n">B</span><sub>3</sub>B<sub>2</sub>；G<sub>1</sub> = B<sub>2</sub><span class="n">B</span><sub>1</sub> + <span class="n">B</span><sub>2</sub>B<sub>1</sub>；G<sub>0</sub> = B<sub>1</sub><span class="n">B</span><sub>0</sub> + <span class="n">B</span><sub>1</sub>B<sub>0</sub>。共 7 个与项：P<sub>0</sub> = B<sub>3</sub>，P<sub>1</sub> = B<sub>3</sub><span class="n">B</span><sub>2</sub>，P<sub>2</sub> = <span class="n">B</span><sub>3</sub>B<sub>2</sub>，P<sub>3</sub> = B<sub>2</sub><span class="n">B</span><sub>1</sub>，P<sub>4</sub> = <span class="n">B</span><sub>2</sub>B<sub>1</sub>，P<sub>5</sub> = B<sub>1</sub><span class="n">B</span><sub>0</sub>，P<sub>6</sub> = <span class="n">B</span><sub>1</sub>B<sub>0</sub>；或阵列：G<sub>3</sub> = P<sub>0</sub>，G<sub>2</sub> = P<sub>1</sub>+P<sub>2</sub>，G<sub>1</sub> = P<sub>3</sub>+P<sub>4</sub>，G<sub>0</sub> = P<sub>5</sub>+P<sub>6</sub>（容量 4-7-4）。</p>
+</div>
+</section>
 
-  <h3 class="sub">作业对照表（课程要点 + 各章课件末页）</h3>
-  <table>
-    <tr><th style="width:6%">章</th><th style="width:14%">页码</th><th style="width:36%">题号</th><th>习题答案文件里有没有</th></tr>
+<!-- ========== 练习 闭卷自测 ========== -->
+<section class="page" id="p15" data-kind="quiz" data-minutes="8">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　闭卷自测</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">练习</span>8 分钟闭卷自测</h2>
+<p>合上讲义，只写依据和结果。八题都取自前文例题的同类变式，完成后到第 16 页核对答案并回看对应讲解。</p>
+<div class="quick">
+<h3 class="sub">01　补码运算</h3><p>写出 [25]<sub>补</sub> 与 [−40]<sub>补</sub>（8 位），相加求 25 − 40 的补码，再把它还原成原码与真值。</p>
+<h3 class="sub">02　最小项化简</h3><p>F(A,B,C) = Σm(1,3,5,7)，写出最简与或式。</p>
+<h3 class="sub">03　险象判别</h3><p>F = AB + <span class="n">A</span>C 在什么条件下出现险象？是哪一型？画出消除后的表达式。</p>
+<h3 class="sub">04　触发器激励</h3><p>JK 触发器现态 Q<sup>n</sup> = 0，要翻到 1，J、K 各取什么值？现态 Q<sup>n</sup> = 1 要保持 1 呢？</p>
+<h3 class="sub">05　状态编码</h3><p>一个同步时序电路有 5 个有效状态，状态编码至少需要几位触发器？</p>
+<h3 class="sub">06　74161 清零法</h3><p>用 74161 的异步清零端构成模 10 计数器（0000–1001），清零信号取自哪个状态？表达式是什么？</p>
+<h3 class="sub">07　数据选择器</h3><p>用 74151 实现 F(A,B,C) = Σm(0,1,2,4)，D<sub>0</sub>…D<sub>7</sub> 各接什么？</p>
+<h3 class="sub">08　PROM 与 PLA</h3><p>4 输入 4 输出的函数，用 PROM 实现时或阵列最多需要多少个与项？改用 PLA 最简与或后与项数会怎样变化？</p>
+</div>
+</section>
+
+<!-- ========== 答案 ========== -->
+<section class="page" id="p16" data-kind="answers">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　闭卷自测</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">答案</span>自测逐题核对与回看</h2>
+<div class="quick">
+<h3 class="sub">01　补码运算 <a href="#p3">第 3 页</a>　<a href="#p4">例 6</a></h3>
+<p>25 = 0001 1001；40 = 0010 1000，取反加 1 得 [−40]<sub>补</sub> = 1101 1000。相加 0001 1001 + 1101 1000 = <b>1111 0001</b>（无进位）；最高位是 1，数值位取反加 1 得原码 <b>1000 1111</b> = −15（15 = 0000 1111）。</p>
+<h3 class="sub">02　最小项化简 <a href="#p5">第 5 页</a>　<a href="#p6">例 5</a></h3>
+<p>m<sub>1</sub>、m<sub>3</sub>、m<sub>5</sub>、m<sub>7</sub> 四种取值里 C 都为 1（001、011、101、111），一组四格圈得 <b>F = C</b>。</p>
+<h3 class="sub">03　险象判别 <a href="#p7">第 7 页</a>　<a href="#p8">例 7、例 8</a></h3>
+<p>B = C = 1 时 F = A + <span class="n">A</span>，为<b>静态偏 1 型（1-0-1）险象</b>；加冗余项 BC 消除：<b>F = AB + <span class="n">A</span>C + BC</b>。其余取值代入不出现 X + <span class="n">X</span>。</p>
+<h3 class="sub">04　触发器激励 <a href="#p9">第 9 页</a></h3>
+<p>0 → 1：J = 1、K = d（取 J = 1，K 任意，常取 0）；1 → 1 保持：J = d、K = 0（常取 J = 0、K = 0）。</p>
+<h3 class="sub">05　状态编码 <a href="#p9">第 9 页</a></h3>
+<p>2<sup>m−1</sup> &lt; 5 ≤ 2<sup>m</sup> → m = <b>3 位</b>（2 位只能编 4 个状态）。还剩 3 个未用状态，设计后要检查自启动。</p>
+<h3 class="sub">06　74161 清零法 <a href="#p13">第 13 页</a></h3>
+<p>异步清零是计到 1010 的瞬间清掉，故清零信号取自暂态 <b>1010</b>，表达式 <b>Q<sub>3</sub>Q<sub>1</sub></b>（Q<sub>3</sub> = 1、Q<sub>1</sub> = 1）。若换成同步清零的 74163，要提前一拍取 1001 = Q<sub>3</sub>Q<sub>0</sub>。</p>
+<h3 class="sub">07　数据选择器 <a href="#p12">第 12 页</a>　<a href="#p13">例 4</a></h3>
+<p>F = 1 的下标是 0、1、2、4 → <b>D<sub>0</sub> = D<sub>1</sub> = D<sub>2</sub> = D<sub>4</sub> = 1</b>，D<sub>3</sub> = D<sub>5</sub> = D<sub>6</sub> = D<sub>7</sub> = 0；A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> 接 ABC，ST 接地，输出取 W。</p>
+<h3 class="sub">08　PROM 与 PLA <a href="#p14">第 14 页</a></h3>
+<p>PROM 的与阵列固定，4 输入产生全部 2<sup>4</sup> = <b>16 个最小项</b>，容量 16×4；PLA 的与阵列可编程，只需最简与或式里出现的<b>不同与项</b>（重复的只算一次），一般远少于 16 个。</p>
+</div>
+</section>
+
+<!-- ========== 速查 ========== -->
+<section class="page" id="p17" data-kind="guide">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　考前速查</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">速查</span>考前速查表</h2>
+<div class="quick">
+<table>
+  <thead><tr><th style="width:14%">考点</th><th style="width:42%">成立条件与公式</th><th style="width:36%">最常见的误用</th><th style="width:8%">页</th></tr></thead>
+  <tbody>
+    <tr><td>补码减法</td><td>[X<sub>1</sub>−X<sub>2</sub>]<sub>补</sub> = [X<sub>1</sub>]<sub>补</sub> + [−X<sub>2</sub>]<sub>补</sub>；符号位一起算，进位丢掉</td><td>忘了数值位取反后加 1；把进位当成溢出</td><td><a href="#p3">3</a></td></tr>
+    <tr><td>余 3 码加法</td><td>余 3 码 = 8421 + 0011；无进位 −3，有进位 +3</td><td>修正方向记反</td><td><a href="#p3">3</a></td></tr>
+    <tr><td>对偶与反演</td><td>对偶只换 · ↔ +、0 ↔ 1；反演再逐个变量取反；长非号不动</td><td>对偶时把变量取反；反演时顺序乱、漏括号</td><td><a href="#p5">5</a></td></tr>
+    <tr><td>最小项/最大项</td><td>m<sub>i</sub>：原变量取 1、反变量取 0；M<sub>i</sub> 相反，M<sub>i</sub> = <span class="n">m</span><sub>i</sub></td><td>下标取反；把 Σm 与 ΠM 下标当成相同</td><td><a href="#p5">5</a></td></tr>
+    <tr><td>卡诺图</td><td>行、列按 00,01,11,10；圈 2<sup>k</sup> 格；圈 0 得 <span class="bar">F</span></td><td>标号按二进制排；圈 0 的结果直接当 F</td><td><a href="#p6">6</a></td></tr>
+    <tr><td>与非式</td><td>最简与或两次取反：F = <span class="bar">P<sub>1</sub>·P<sub>2</sub>·…</span></td><td>漏最外层非号，写成 P<sub>1</sub>·P<sub>2</sub></td><td><a href="#p7">7</a></td></tr>
+    <tr><td>险象</td><td>代入其余变量得 X + <span class="n">X</span> 才有险象；加冗余项 BC 消除</td><td>看到 A 与 <span class="n">A</span> 并存就判有险象</td><td><a href="#p8">8</a></td></tr>
+    <tr><td>触发器激励</td><td>JK：0→0 取 0d，0→1 取 1d，1→0 取 d1，1→1 取 d0；RS 表按 R、S 序</td><td>把 JK 的 d 与 D、T 的填写混；RS 列序看反</td><td><a href="#p9">9</a></td></tr>
+    <tr><td>状态编码</td><td>2<sup>m−1</sup> &lt; N ≤ 2<sup>m</sup>；设计完查无效状态是否自启动</td><td>只算 2<sup>m</sup> ≥ N 不代入检查</td><td><a href="#p9">9</a></td></tr>
+    <tr><td>脉冲异步</td><td>只列 n 种单脉冲 + 全 0；CP 端当激励，CP 无效则保持</td><td>按同步思维把 D 直接当次态；列全 2<sup>n</sup> 行</td><td><a href="#p11">11</a></td></tr>
+    <tr><td>74138 / 74151</td><td>74138 输出低有效，F = Σm 接与非门；74151：W = Σm<sub>i</sub>D<sub>i</sub></td><td>74138 接或门；降维时 D<sub>i</sub> 只接 0/1</td><td><a href="#p12">12</a></td></tr>
+    <tr><td>74283 / 74161 / 74193</td><td>74283 做减法 C<sub>0</sub> = 1；74161 异步清零取 S<sub>M</sub>；74193 双时钟、异步置数</td><td>漏 C<sub>0</sub>；74163 同步清零还取 S<sub>M</sub>；两个时钟同时给脉冲</td><td><a href="#p13">13</a></td></tr>
+    <tr><td>PROM / PLA</td><td>PROM：与阵列固定，2<sup>n</sup>×m；PLA：与或都可编程，n-p-m</td><td>把 PROM 与阵列当可编程；PLA 与项重复计数</td><td><a href="#p14">14</a></td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<!-- ========== 作业对照 ========== -->
+<section class="page" id="p18" data-kind="guide">
+<div class="chapter"><span>逻辑设计（数字逻辑）　/　作业与收尾</span><a href="#p2">返回目录</a></div>
+<h2 class="sec"><span class="idx">附</span>作业对照与一句话总结</h2>
+<div class="quick">
+<h3 class="sub">作业对照（课程要点 + 各章课件末页）</h3>
+<table class="compact">
+  <thead><tr><th style="width:6%">章</th><th style="width:12%">页码</th><th style="width:42%">题号</th><th>习题答案文件里有没有</th></tr></thead>
+  <tbody>
     <tr><td>1</td><td>P18</td><td>1.5(2)、1.6(3)、1.9(2)、1.10、1.11(1)、1.12</td><td>有（1.1–1.12）</td></tr>
     <tr><td>2</td><td>—</td><td>要点未列；答案含 2.1–2.11，建议全做（含 2.8 卡诺图）</td><td>有</td></tr>
     <tr><td>3</td><td>—</td><td>无课件；答案含 3.1–3.16（3.1–3.11 门电路，3.12–3.16 触发器）</td><td>有</td></tr>
-    <tr><td>4</td><td>P114</td><td>4.2、4.3、4.4、4.6、4.8、4.9、4.10、4.12</td><td><b>没有</b>（答案从 3.16 直接跳第五章）</td></tr>
+    <tr><td>4</td><td>P114</td><td>4.2、4.3、4.4、4.6、4.8、4.9、4.10、4.12</td><td>没有（答案从 3.16 直接跳到第五章）</td></tr>
     <tr><td>5</td><td>P151–153</td><td>5.2～5.15</td><td>有（5.1–5.15）</td></tr>
     <tr><td>6</td><td>P179</td><td>6.2</td><td>有（6.1–6.15）</td></tr>
     <tr><td>7</td><td>P223</td><td>7.2、7.4、7.8、7.9</td><td>有（7.1–7.15）</td></tr>
     <tr><td>8</td><td>P254</td><td>8.1、8.5</td><td>只有 8.1</td></tr>
-  </table>
+  </tbody>
+</table>
 
-  <div class="two">
-    <div class="box key">
-      <span class="t">必背公式</span>
-      ① [X<sub>1</sub>±X<sub>2</sub>]<sub>补</sub> = [X<sub>1</sub>]<sub>补</sub> + [±X<sub>2</sub>]<sub>补</sub><br>
-      ② 格雷码 G<sub>i</sub> = B<sub>i+1</sub> ⊕ B<sub>i</sub><br>
-      ③ 冗余定理 AB + <span class="n">A</span>C + BC = AB + <span class="n">A</span>C<br>
-      ④ 消去 A + <span class="n">A</span>B = A + B；并项 AB + A<span class="n">B</span> = A<br>
-      ⑤ RS：Q<sup>n+1</sup> = S + <span class="n">R</span>Q<sup>n</sup>，RS = 0<br>
-      ⑥ JK：Q<sup>n+1</sup> = J<span class="n">Q</span><sup>n</sup> + <span class="n">K</span>Q<sup>n</sup>；T：Q<sup>n+1</sup> = T ⊕ Q<sup>n</sup><br>
-      ⑦ 编码位数 2<sup>m</sup> ≥ N；2 变量最小项 4 个、3 变量 8 个<br>
-      ⑧ 74138：Y<sub>i</sub> 低有效，F = Σm → 与非门汇总<br>
-      ⑨ 74151：W = Σ m<sub>i</sub>D<sub>i</sub><br>
-      ⑩ BCD 修正：C = FC<sub>4</sub> + F<sub>4</sub>F<sub>2</sub> + F<sub>4</sub>F<sub>3</sub>，加 0110<br>
-      ⑪ 余 3 码 = 8421 码 + 0011；全加 S = A⊕B⊕C<sub>i−1</sub>
-    </div>
-    <div class="box warn">
-      <span class="t">一考就错</span>
-      ① 对偶不反变量，反演才反变量。<br>
-      ② 最小项下标「原=1、反=0」，最大项相反。<br>
-      ③ 卡诺图行列 00,01,11,10；圈 0 得 F̄。<br>
-      ④ 与非式最外层是与非门，别漏最外层非号。<br>
-      ⑤ 余 3 码相加：无进位减 3，有进位加 3。<br>
-      ⑥ 险象只在其余变量取特定值时出现，须代入判断。<br>
-      ⑦ Mealy 输出与输入有关，Moore 只与现态有关。<br>
-      ⑧ 完全确定表用等效（隐含表），不完全确定用相容 + 最小闭覆盖。<br>
-      ⑨ 脉冲异步 CP 端当激励，CP 无效时保持。<br>
-      ⑩ 74138 输出低有效 → 与非门；74161 异步清零 vs 74163 同步清零。<br>
-      ⑪ 74283 做减法 C<sub>0</sub> = 1 不能漏。<br>
-      ⑫ 74193 双时钟，另一个时钟端接高电平。
-    </div>
-  </div>
-
-  <div class="box key" style="margin-top:8pt">
-    <span class="t">一句话总结</span>
-    第 1 章记住「补码、余 3、格雷」三件事，第 2 章记住「反演规则 + 最小项 + 卡诺图四步」，第 4 章记住「分析四步、设计五步、与非式两次取反、险象加冗余项」，第 5 章背下四种触发器激励表和设计五步，第 6 章只记「脉冲异步 ≤ n 种单脉冲、CP 当激励」，第 7 章会读 74138/74151/74161/74193 的真值表并做扩展，第 8 章分清 PROM（全最小项）与 PLA（最简与项）。
-  </div>
-
-  <div class="foot">本讲义由 7 章课件（861 页）＋《逻辑设计-课程要点》13 页＋《数字逻辑课后习题答案》146 页整理 · 例题答案逐题重算 · 缺第 3 章课件与第 2 章卡诺图节，已标注</div>
+<div class="box key"><div class="t">一句话总结</div>
+第 1 章记住补码、余 3、格雷三件事；第 2 章记住反演规则、最小项、卡诺图四步；第 4 章记住分析四步、设计五步、与非式两次取反、险象加冗余项；第 5 章背下四种触发器激励表和设计五步；第 6 章只记脉冲异步只列 n 种单脉冲、CP 当激励；第 7 章会读 74138、74151、74161、74193 的功能表并做扩展；第 8 章分清 PROM（全最小项）与 PLA（最简与项）。
 </div>
+</div>
+<div class="refs">本讲义整理自 7 章课件（861 页，第 1、2、4、5、6、7、8 章）、<a href="#p2">《逻辑设计-课程要点》13 页与《数字逻辑课后习题答案》146 页</a>；缺第 3 章课件，第 2 章卡诺图按教材补写，已在 <a href="#p2">索引页</a> 写明。</div>
+</section>
 
 </body>
 </html>

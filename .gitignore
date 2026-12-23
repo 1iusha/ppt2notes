@@ -1,29 +1,27 @@
-# 课程资料与产出物：不要入库（课件版权属任课教师）
+# 本地原件、转换结果、讲义与网页输出
 raw/
 src/
 slides/
 course/
-out/*
-!out/.gitkeep
-
-# 课件文件本身
+out/
+!/out/
+/out/*
+!/out/.gitkeep
 *.ppt
 *.pptx
 *.pptm
-
-# 讲义产物（含课件原文与答案，按需自行决定是否公开）
-*-p*.png
 *.pdf
+*-p*.png
 
-# Python / 系统
+# 保留两个公开资料目录中的 PDF，不放开临时文件、缓存或源 PPT
+!/examples/**/*.pdf
+!/雨课堂课件/**/*.pdf
+
+# Python 与编辑器
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 .DS_Store
 Thumbs.db
 .vscode/
-
-# 成品样张：允许入库
-!examples/**
-
-# 雨课堂课件：单独存放，允许入库
-!雨课堂课件/**

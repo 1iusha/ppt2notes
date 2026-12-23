@@ -1,4 +1,4 @@
 interface:
   display_name: "课件转在线网页"
-  short_description: "将课件或课程笔记制作成可搜索、可自测、适配手机的独立静态网页"
+  short_description: "将课件或课程笔记制作成可搜索、可按章选看视频、适配手机的独立静态网页"
   default_prompt: "请用 $ppt2web 把这门课的资料做成带章节目录、搜索和考前速查的在线阅读页。"

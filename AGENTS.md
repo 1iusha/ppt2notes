@@ -5,7 +5,7 @@
 | 交付物 | 先读 | 使用的模板和命令 |
 |---|---|---|
 | 打印讲义、A4 PDF | [ppt2notes](SKILL.md) 与 [打印规范](references/print.md) | 复制 templates/notes.html，执行 scripts/build_notes.py。保留白底、青绿色章号、34pt 宋体封面标题与 10.3pt 正文。 |
-| 在线网页、课程网站 | [ppt2web](ppt2web/SKILL.md) 与 [网页规范](ppt2web/references/reader.md) | 复制 ppt2web/templates/course.html，执行 ppt2web/scripts/build_web.py，使用 ppt2web/assets/reader 内的薄荷渐变、几何插图与响应式布局。 |
+| 在线网页、课程网站 | [ppt2web](ppt2web/SKILL.md) 与 [网页规范](ppt2web/references/reader.md) | 复制 ppt2web/templates/course.html，执行 ppt2web/scripts/build_web.py，禁止另写页面外壳或样式。用相同命令追加 --check 验证成品。网页只保留配套视频、速查与学习进度，移除独立自测。 |
 
 - 只制作讲义时不要生成站点。只制作网页时不要打印或要求用户先提供 PDF。网页可附加用户明确要求的现有文件。
 - 保留原章号，核对公式、例题、图表和页码。先替换样例课程数据，再按对应入口的技术复核清单验收。生成脚本负责排版，作者或模型负责提取、撰写与核实。

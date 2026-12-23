@@ -1,6 +1,7 @@
 """Browser smoke checks for a generated course directory, without network access."""
 import argparse
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -59,6 +60,10 @@ with sync_playwright() as pw:
         if not attached:
             check(not tab.locator('a[href*="notes.pdf"]').count(), 'dangling PDF link')
         aligned = bool(tab.locator('.chapterline a[href^="notes.pdf#page="]').count())
+        check(not tab.locator('[data-kind=quiz],[data-kind=answers],.timer,.test,textarea,[data-minutes]').count(), 'retired tools')
+        check(not tab.locator('style,[style]:not(svg,svg *,#meter)').count(), 'unexpected custom theme')
+        check(tab.locator('#playlist a').count()==tab.locator('.course a').count(), 'video index incomplete')
+        check(tab.locator('.tool.guide').count()==1, 'guide missing')
         capture('home')
         total = tab.locator('#content section').count()
         chapter = tab.locator('.unit').first
@@ -67,13 +72,17 @@ with sync_playwright() as pw:
         tab.click('#resume')
         tab.wait_for_selector(first+':visible')
         capture('lesson')
+        pdf_page = 1
         for n in range(2,total+2):
             tab.evaluate('n => location.hash = "p"+n', n)
             tab.wait_for_selector(f'#p{n}:visible')
             check(tab.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{width} overflow p{n}')
             check(tab.locator('#content section:visible').count()==1, 'page switch')
             if aligned:
-                check(tab.locator(f'#p{n} .chapterline > a').get_attribute('href') == f'notes.pdf#page={n}', 'PDF link')
+                url_pdf = tab.locator(f'#p{n} .chapterline > a').get_attribute('href')
+                next_page = int(url_pdf.removeprefix('notes.pdf#page='))
+                check(next_page > pdf_page, 'invalid PDF sequence')
+                pdf_page = next_page
         if width in (390,1350):
             tab.click('#find')
             tab.fill('#modal input', tab.locator(first+' h1').text_content())
@@ -88,18 +97,27 @@ with sync_playwright() as pw:
             tab.click('.brand')
             check(tab.locator('.unit.done').count()==1, 'progress')
             tab.click('#theme')
-            if tab.locator('.tool.test').count():
-                tab.click('.tool.test')
-                tab.click('#start')
-                tab.wait_for_function("document.querySelector('#start').textContent === '暂停'")
-                tab.click('#start')
-                tab.click('#reset')
-                check(tab.inner_text('.timer time') == tab.locator('body').get_attribute('data-minutes').zfill(2) + ':00', 'timer reset')
-                tab.locator('textarea').first.fill('A ∩ B')
-                tab.click('.timer a')
-                tab.wait_for_selector('.reply:visible')
-                tab.reload()
-                check('A ∩ B' in tab.locator('.reply').first.inner_text(), 'answer lost')
+            tab.reload()
+            check(tab.locator('.unit.done').count()==1, 'progress after refresh')
+            if tab.locator('#openVideos').count():
+                tab.click('#openVideos')
+                tab.locator('#playlist a').first.click()
+                tab.wait_for_selector('#content .course:visible')
+                for button in tab.locator('#content .course:visible .watch').all():
+                    if '收起' not in button.text_content():
+                        button.click()
+                    video = button.locator('..').locator('a').get_attribute('href')
+                    params = parse_qs(urlsplit(tab.locator('iframe').get_attribute('src')).query)
+                    source = urlsplit(video)
+                    vid = source.path.split('/')[2]
+                    part = parse_qs(source.query).get('p',['1'])
+                    check(params.get('page')==part, 'wrong episode')
+                    check(params.get('bvid')==[vid] or params.get('aid')==[vid[2:]], 'wrong video')
+                tab.click('.brand')
+                tab.wait_for_selector('iframe', state='detached')
+                check(not tab.locator('iframe').count(), 'player left open')
+            tab.click('.tool.guide')
+            tab.wait_for_selector('[data-kind=guide]:visible')
             check(tab.locator('html').get_attribute('data-theme') == 'dark', 'theme')
             capture('dark')
         check(not errors, errors)

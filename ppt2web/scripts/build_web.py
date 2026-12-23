@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import shutil
+import tempfile
 from html import escape as esc
 from pathlib import Path
 from string import Template
@@ -13,7 +14,7 @@ from fixmath import residue
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'assets' / 'reader'
 ICONS = json.loads((ASSETS / 'icons.json').read_text(encoding='utf-8'))
-LABELS = {'quiz': '限时自测', 'answers': '自测答案', 'guide': '考前速查', 'index': '资料索引'}
+LABELS = {'guide': '考前速查', 'index': '资料索引'}
 
 
 def require(condition, message):
@@ -36,8 +37,13 @@ def validate(doc):
     require(pages and pages[0].get('data-kind') == 'index', 'p2 须为资料索引')
     ids = doc.xpath('//@id')
     require(len(set(ids)) == len(ids), '存在重复 id')
-    require(not doc.xpath('//script|//iframe|//object|//embed|//base|//link|//form|//style[not(parent::head)]'),
+    require(not doc.xpath('//script|//iframe|//object|//embed|//base|//link|//form|//style|//textarea|//button|//input|//dialog|//nav|//header|//footer|//aside|//main'),
             '请使用无脚本的自包含课程内容')
+    require(not doc.xpath('//*[@style and not(ancestor-or-self::svg)]'),
+            '只填写课程内容。外观由统一模板生成，正文请移除内联样式')
+    require(not doc.xpath('//*[@data-minutes or @data-kind="quiz" or @data-kind="answers"]')
+            and not re.search(r'限时自测|闭卷自测|开始计时|自测答案', doc.text_content()),
+            '请移除网页自测、答案页和相关链接，保留正文例题解析')
     for el in doc.iter():
         for key, value in el.attrib.items():
             require(not key.lower().startswith('on') and key != 'srcdoc', '不允许内联事件')
@@ -48,7 +54,7 @@ def validate(doc):
                         (value.startswith('#') and value[1:] in ids), f'链接不存在或不受支持 {value}')
     for a in doc.xpath('//a[starts-with(@href,"#")]'):
         require(re.fullmatch(r'#p[1-9][0-9]*', a.get('href')), '站内链接请指向 #pN')
-    chapters, extra, counts = [], {}, {}
+    chapters, extra = [], {}
     for n, page in enumerate(pages, 2):
         require(page.get('id') == f'p{n}', f'请按顺序编号，预期 p{n}')
         require(len(page.xpath('./h2')) == 1, f'p{n} 需要唯一 h2')
@@ -56,18 +62,13 @@ def validate(doc):
         if kind != 'lesson':
             require(kind in LABELS and kind not in extra, f'p{n} 工具页类型重复或未知')
             extra[kind] = n
-            if kind in ('quiz', 'answers'):
-                headings = page.xpath('.//h3')
-                require(headings and all(h.getnext() is not None and h.getnext().tag == 'p' for h in headings),
-                        f'p{n} 每题使用 h3 后跟 p')
-                counts[kind] = len(headings)
             continue
         if page.get('data-chapter'):
             no = int(page.get('data-chapter'))
             require(no > 0 and all(c['no'] != no for c in chapters), '章号须为唯一正整数')
             name, desc = page.get('data-name', '').strip(), page.get('data-desc', '').strip()
             require(name and desc, f'p{n} 章首缺少 data-name 或 data-desc')
-            chapters.append(dict(no=no, name=esc(name), desc=esc(desc), first=n, end=n-1, count=0))
+            chapters.append(dict(no=no, name=esc(name), desc=esc(desc), first=n, end=n-1, count=0, old=int(page.get('data-previous-start', n))))
         require(chapters and chapters[-1]['end'] == n-1, f'p{n} 缺少章首属性')
         ch = chapters[-1]
         ch['end'] = n
@@ -75,11 +76,11 @@ def validate(doc):
             require(q.find_class('q') and q.find_class('ans'), f'p{n} 例题缺少题面或解答')
             ch['count'] += 1
     require(chapters and 'guide' in extra, '至少需要一章和一页考前速查')
-    require(counts.get('quiz') == counts.get('answers'), '自测题与解答须成对且数量相同')
-    return pages, chapters, extra, counts.get('quiz', 0)
+    require(extra['guide'] == len(pages)+1, '速查表应放在最后')
+    return pages, chapters, extra
 
 
-def section(page, n, chapters, extra, minutes, page_links):
+def section(page, n, chapters, page_links):
     kind = page.get('data-kind', 'lesson')
     label = '复习工具'
     for ch in chapters:
@@ -108,6 +109,7 @@ def section(page, n, chapters, extra, minutes, page_links):
         wrapper.append(table)
     for course in page.find_class('course'):
         links = course.xpath('.//a/@href')
+        require(len(links)==1 and links[0].startswith('https://'), '每个 .course 只放一条 HTTPS 分集链接')
         if links and re.match(r'https://(?:www\.)?bilibili\.com/video/(?:BV\w+|av\d+)(?:[/?]|$)', links[0]):
             course.text = (course.text or '').replace('配套视频　', '')
             span = html.Element('span')
@@ -115,49 +117,42 @@ def section(page, n, chapters, extra, minutes, page_links):
             span.extend(list(course))
             course.append(html.fragment_fromstring(f'<button class="watch">{icon("play")}播放</button>'))
             course.append(span)
-    if kind == 'quiz':
-        for p in page.xpath('.//p'):
-            if p.text:
-                p.text = p.text.replace('完成后翻页核对。', '完成后可在答案页逐题核对。')
-        questions = page.xpath('.//h3')
-        questions[0].addprevious(html.fragment_fromstring(
-            f'<div class="timer"><time>{minutes:02}:00</time><button id="start" class="primary">开始计时</button>'
-            f'<button id="reset">重置</button><a href="#p{extra["answers"]}">查看答案</a></div>'))
-        for q in questions:
-            q.getnext().addnext(html.fragment_fromstring('<textarea rows="2" placeholder="写下你的答案…"></textarea>'))
     body = ''.join(markup(node) + esc(node.tail or '') for node in page)
-    jump = (f'<a href="notes.pdf#page={n}" target="_blank" rel="noopener">PDF · {n:02} {icon("diag")}</a>'
+    pdf_num = int(page.get('data-pdf-page', n))
+    require(pdf_num > 0, '无效的 PDF 页码')
+    jump = (f'<a href="notes.pdf#page={pdf_num}" target="_blank" rel="noopener">PDF · {pdf_num:02} {icon("diag")}</a>'
             if page_links else '')
     return (f'<section id="p{n}" data-kind="{kind}" hidden><div class="chapterline">{label} {jump}</div>'
             f'<h1>{title}</h1>{body}</section>\n')
 
 
-def website(doc, slug, parent, attached=False, page_links=False):
-    pages, chapters, extra, count = validate(doc)
+def website(doc, slug, parent, attached=False, page_links=False, related=None):
+    pages, chapters, extra = validate(doc)
     cover = doc.find_class('cover')[0]
     require(len(cover.xpath('.//h1')) == 1, '封面需要唯一 h1')
+    legacy = cover.get('data-legacy-prefix', '')
+    require(not legacy or re.fullmatch(r'[a-z0-9.-]+\.', legacy), '旧版进度前缀格式有误')
     name = cover.find('.//h1').text_content().strip()
     require(name, '缺少课程名')
-    minutes = int(pages[extra['quiz']-2].get('data-minutes', '20')) if count else 20
-    require(1 <= minutes <= 180, '计时应为 1–180 分钟')
     title = esc(name)
     menu = f'<a href="#home" class="tohome">{icon("back")}课程概览</a>'
     units = ''
     for i, ch in enumerate(chapters):
         color = str((1, 2, 3, 4, 5, 6, 7, 9)[i % 8])
-        target = f'href="#p{ch["first"]}" data-end="{ch["end"]}"'
+        target = f'href="#p{ch["first"]}" data-end="{ch["end"]}" data-original="{ch["old"]}" data-number="{ch["no"]}"'
         text = f'<em>{ch["no"]:02}</em>{ch["name"]}'
         units += (f'<a class="unit u{color}" {target}><span class="tile">{icon(color)}</span>'
                   f'<span class="ut"><strong>{text}</strong><span>{ch["desc"]}</span></span>'
                   f'<span class="numq">{ch["count"]} 道例题</span>{icon("next")}</a>\n')
         menu += f'<a {target}>{text}</a>'
     menu += '<hr>' + ''.join(f'<a href="#p{extra[k]}">{v}</a>' for k,v in LABELS.items() if k in extra)
+    videos = len(doc.find_class('course'))
     tools = ''
-    for key, style, shape, note in [('quiz','test','clock', f'{count} 道题 · {minutes} 分钟'),
-                                     ('guide','guide','bolt','常用公式与易错点')]:
-        if key in extra:
-            tools += (f'<a class="tool {style}" href="#p{extra[key]}"><span class="art">{icon(shape)}</span>'
-                      f'<span><strong>{LABELS[key]}</strong><small>{note}</small></span>{icon("next")}</a>')
+    if videos:
+        tools = (f'<button class="tool videos" id="openVideos" aria-haspopup="dialog"><span class="art">{icon("play")}</span>'
+                 f'<span><strong>配套视频</strong><small>按章选看 · {videos} 节</small></span>{icon("next")}</button>')
+    tools += (f'<a class="tool guide" href="#p{extra["guide"]}"><span class="art">{icon("bolt")}</span>'
+              f'<span><strong>考前速查</strong><small>公式与易错点</small></span>{icon("next")}</a>')
     lessons = sum(ch['end'] - ch['first'] + 1 for ch in chapters)
     stats = [f'{len(chapters)} 个章节', f'{sum(c["count"] for c in chapters)} 道例题', f'{lessons} 个小节']
     download = fallback = ''
@@ -167,18 +162,22 @@ def website(doc, slug, parent, attached=False, page_links=False):
                     f'{icon("download")}<span>下载 PDF</span></a>')
         secondary = f'<a class="outline" href="notes.pdf" target="_blank" rel="noopener">{icon("file")}预览 PDF</a>'
         fallback = '，或直接<a href="notes.pdf">打开 PDF</a>'
-    if page_links:
-        stats[-1] = f'{len(pages)+1} 页讲义'
+    back = f'<a href="../">{esc(parent)} {icon("diag")}</a>' if parent else ''
+    if related:
+        label, path = related
+        require(not parent and label.strip() and re.fullmatch(r'(?:\.\./|\./)?(?:[a-z0-9-]+/)*', path)
+                and path, '请给出同站课程名称和相对目录，勿与 --parent 混用')
+        back = f'<a href="{esc(path)}">{esc(label)} {icon("diag")}</a>'
     hint = esc(cover.get('data-hint',''))
     shell = Template((ASSETS / 'shell.html').read_text(encoding='utf-8'))
-    return shell.substitute(title=title, slug=slug, minutes=minutes, length=' long' if len(name)>4 else '',
+    return shell.substitute(title=title, slug=slug, legacy=legacy, length=' long' if len(name)>4 else '',
         english=esc(cover.get('data-english','COURSE NOTES').upper()), source=esc(cover.get('data-source','在线复习')),
         download=download, secondary=secondary, fallback=fallback,
-        back=f'<a href="../">{esc(parent)} {icon("diag")}</a>' if parent else '',
+        back=back,
         stats=' · '.join(stats), numbers='<i></i>'.join(stats), down=icon('down'), check=icon('check'),
         first=chapters[0]['first'], index=extra['index'], total=len(chapters), units=units, menu=menu,
         hint=f'<p class="hint">{hint}</p>' if hint else '', tools=tools,
-        sections=''.join(section(p,n,chapters,extra,minutes,page_links) for n,p in enumerate(pages,2)))
+        sections=''.join(section(p,n,chapters,page_links) for n,p in enumerate(pages,2)))
 
 
 def build(args):
@@ -197,13 +196,23 @@ def build(args):
             require(pdf.read(5) == b'%PDF-', '附件缺少有效 PDF 文件头')
     else:
         require(not target.exists(), '目录内有旧的 PDF 附件，请改用干净目录以免意外发布')
-    site = website(doc, args.slug, args.parent, bool(args.pdf), args.page_links)
+    if args.check:
+        with tempfile.TemporaryDirectory() as tmp:
+            expected = Path(tmp)
+            build(argparse.Namespace(**{**vars(args), 'out': expected, 'check': False}))
+            for file in expected.iterdir():
+                actual = args.out / file.name
+                require(actual.is_file() and actual.read_bytes() == file.read_bytes(),
+                        f'{file.name} 与模板重新生成的文件不同，请用原命令重建')
+        print(f'OK  模板和内容一致  {args.out}')
+        return
+    site = website(doc, args.slug, args.parent, bool(args.pdf), args.page_links, args.related)
     args.out.mkdir(exist_ok=True, parents=True)
     for file in ('mark.svg','surface.svg','style.css','reader.js'):
         shutil.copyfile(ASSETS/file, args.out/file)
     if args.pdf and args.pdf.resolve() != target.resolve():
         shutil.copyfile(args.pdf, target)
-    (args.out / 'index.html').write_text(site, encoding='utf-8')
+    (args.out / 'index.html').write_text(site, encoding='utf-8', newline='\n')
     print(f'OK  {args.out / "index.html"}')
 
 
@@ -212,6 +221,8 @@ if __name__ == '__main__':
     parser.add_argument('html', type=Path)
     parser.add_argument('--slug', required=True, help='unique course id')
     parser.add_argument('--out', type=Path, required=True, help='dedicated site directory')
+    parser.add_argument('--related', nargs=2, metavar=('NAME','PATH'), help='sibling course and relative directory')
+    parser.add_argument('--check', action='store_true', help='compare against a clean rebuild without editing the site')
     parser.add_argument('--parent', help='label for an optional link to ../')
     parser.add_argument('--pdf', type=Path, help='optional existing PDF for preview and download')
     parser.add_argument('--page-links', action='store_true', help='link to PDF pages only after confirming alignment')

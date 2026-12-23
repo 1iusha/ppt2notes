@@ -20,7 +20,7 @@
     <tr><td>3</td><td><a href="#p4">栈</a></td><td>反复入栈、出栈后，谁在栈顶？</td></tr>
   </tbody>
 </table>
-<div class="box key"><div class="t">复习顺序</div>先做每章例题，再用 5 分钟完成<a href="#p5">闭卷自测</a>，最后核对<a href="#p6">答案</a>并回看<a href="#p7">速查表</a>。</div>
+<div class="box key"><div class="t">复习顺序</div>先做每章例题，再打开<a href="#p5">速查表</a>，从易错点回看推导。</div>
 <p class="small">材料范围为两节原创示例，未使用外部课件、作业或视频。</p>
 </section>
 
@@ -51,24 +51,7 @@
 <div class="box warn"><div class="t">易错点</div>出栈前先判断栈是否为空。栈顶的下标取决于实现时用它指向当前元素还是下一空位。</div>
 </section>
 
-<section class="page" id="p5" data-kind="quiz" data-minutes="5">
-<h2>5 分钟闭卷自测</h2>
-<div class="quick">
-<p>以下两题为原创练习。每题先写依据，再写结果，完成后核对答案。</p>
-<h3 class="sub">01　移动次数</h3><p>数组容量为 10，已有 6 个元素。分别在原表下标 0 和 6 插入一个元素，两种情况各移动几个原元素？</p>
-<h3 class="sub">02　混合操作</h3><p>从空栈开始，依次压入 1、压入 2、弹出、压入 3、弹出。写出两次输出及最后留在栈中的元素。</p>
-</div>
-</section>
-
-<section class="page" id="p6" data-kind="answers">
-<h2>逐题核对与回看</h2>
-<div class="quick">
-<h3 class="sub">01　移动次数 <a href="#p3">回看顺序表</a></h3><p>代入 n − i。首部插入要移动全部 6 个元素，尾部插入移动 0 个。两种情况都无需扩容。</p>
-<h3 class="sub">02　混合操作 <a href="#p4">回看栈</a></h3><p>第一次弹出 2，栈中留下 1。压入 3 后，第二次弹出 3，栈中仍留下 1。</p>
-</div>
-</section>
-
-<section class="page" id="p7" data-kind="guide">
+<section class="page" id="p5" data-kind="guide">
 <h2>考前速查表</h2>
 <div class="quick"><table>
 <thead><tr><th>题型</th><th>检查条件</th><th>回看</th></tr></thead>

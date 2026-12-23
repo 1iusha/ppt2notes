@@ -38,7 +38,7 @@ python scripts/extract.py course/demo/raw/chapter1.pptx course/demo/out/chapter1
 ## 整理内容
 
 - **讲义**　复制 [notes.html](../templates/notes.html)，填写封面、索引、正文、例题与速查。按实际阅读量和解题时间估算复习时长，视频另计，重复分集只计一次。
-- **网页**　复制 [course.html](../ppt2web/templates/course.html)，按知识点分节。搜索、主题与进度由页面脚本提供。不同课程使用不同标识。
+- **网页**　复制 [course.html](../ppt2web/templates/course.html)，按知识点分节。搜索、主题与进度由页面脚本提供。不同课程使用不同标识。将打印稿中的独立自测和答案页从网页内容中移除，保留例题的解题步骤。禁止另写主题或手工修改成品。沿用构建命令加 `--check` 复验。
 - **配套课程**　记录视频来源、分集、时长与查询日期，链接放在相关标题下。按[讲义规范](../references/print.md#配套视频)或[网页规范](../ppt2web/references/reader.md#配套视频)检查热度口径和链接。
 - **内容复核**　初稿自检后按[打印复核清单](../references/technical-review.md)或[网页复核清单](../ppt2web/references/technical-review.md)独立复算。修正并复验 P0、P1 问题，记录实际复核方式和未核实项。
 
@@ -74,6 +74,6 @@ python ppt2web/scripts/check_reader.py out/site --screenshots out/preview
 
 ## 附件与兼容命令
 
-网页命令加 `--pdf 已有文件.pdf` 可附上现成讲义。只有逐节确认网页与 PDF 页码一致时才加 `--page-links`。切换课程或移除旧附件时选择干净的输出目录。需要发布时只使用核对过的站点文件。
+网页命令加 `--pdf 已有文件.pdf` 可附上现成讲义。核实分节位置后才加 `--page-links`。印刷稿有额外练习页时，给对应网页 section 写 `data-pdf-page` 标明实际 PDF 页码。切换课程或移除旧附件时选择干净的输出目录。需要发布时只使用核对过的站点文件。
 
 [旧版建站命令](../scripts/build.py) 和 [旧版检查命令](../scripts/check_reader.py) 保留兼容入口，分别转交 [build_web.py](../ppt2web/scripts/build_web.py) 和 [check_reader.py](../ppt2web/scripts/check_reader.py)。建站命令不会自动生成 PDF。

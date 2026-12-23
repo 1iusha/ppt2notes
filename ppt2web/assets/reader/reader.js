@@ -1,7 +1,7 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
-const {course, minutes, title} = document.body.dataset;
+const {course, title} = document.body.dataset;
 const prefix = 'ppt2notes.' + course + '.';
 const read = (key, fallback) => {
   try { return localStorage.getItem(prefix + key) ?? fallback; }
@@ -15,11 +15,31 @@ const titles = Object.fromEntries(pages.map(s => [s.id, s.querySelector('h1').te
 const units = all('#chapters .unit');
 const startOf = a => Number(a.hash.slice(2));
 const contains = (a,n) => n >= startOf(a) && n <= Number(a.dataset.end || startOf(a));
+// Old readers keyed progress by the first section. Retain it when a chapter moves.
+const legacy = document.body.dataset.legacy;
+const keyFor = link => 'chapter.' + link.dataset.number;
+if (legacy && !read('migrated', '')) {
+  try {
+    for (const link of units) {
+      const done = localStorage.getItem(legacy + '#p' + link.dataset.original);
+      if (done === '1' && !read(keyFor(link), '')) save(keyFor(link), '1');
+    }
+    const last = Number(localStorage.getItem(legacy + 'last')?.slice(1));
+    const prev = [...units].reverse().find(a => +a.dataset.original <= last);
+    if (prev) save('last', 'p' + Math.min(+prev.dataset.end, startOf(prev) + last - Number(prev.dataset.original)));
+    const theme = localStorage.getItem(legacy + 'theme');
+    if (theme === 'dark' && !read('theme', '')) {
+      document.documentElement.dataset.theme = theme;
+      save('theme', theme);
+    }
+    save('migrated', '1');
+  } catch {}
+}
 const chapters = units.map(a => ({
   link: a, label: a.querySelector('.numq').textContent, bar: document.createElement('span'),
-  done: read(a.hash,'0') === '1'
+  done: read(keyFor(a),'0') === '1'
 }));
-let current, pendingHit;
+let current, pendingHit, pendingVideo;
 for (const ch of chapters) {
   $('#segments').append(ch.bar);
   for (let i = startOf(ch.link); i <= +ch.link.dataset.end; i++) {
@@ -54,7 +74,7 @@ function progress() {
     $('#complete span').textContent = current.done ? '本章已学完 · 撤销' : '标记本章已学完';
   }
   const last = read('last','');
-  if (Object.hasOwn(titles,last)) {
+  if (pages.some(p=>p.id===last && p.dataset.kind==='lesson')) {
     $('#resume').href = '#' + last;
     $('#resume span').textContent = '继续阅读';
     $('#resume').title = titles[last];
@@ -62,7 +82,7 @@ function progress() {
 }
 $('#complete').onclick = () => {
   current.done = !current.done;
-  save(current.link.hash, current.done ? '1' : '0');
+  save(keyFor(current.link), current.done ? '1' : '0');
   progress();
 };
 function meter() {
@@ -77,6 +97,10 @@ function turn(selector, n, label) {
 }
 function route() {
   const id = location.hash.slice(1);
+  if (!Object.hasOwn(titles,id) && /^p[0-9]+$/.test(id)) {
+    const alias = pages.find(p => p.querySelector('.chapterline > a')?.hash === '#page=' + id.slice(1));
+    if (alias) { location.replace('#' + alias.id); return; }
+  }
   const valid = Object.hasOwn(titles,id);
   const n = valid ? Number(id.slice(1)) : 0;
   closeVideo();
@@ -97,6 +121,11 @@ function route() {
   turn('#next',n+1,'下一页 →');
   progress();
   scrollTo(0,0);
+  if (pendingVideo && pendingVideo.closest('section').id === id) {
+    pendingVideo.scrollIntoView({block:'center'});
+    pendingVideo.querySelector('button')?.click();
+  }
+  pendingVideo = null;
   if (pendingHit && pendingHit.closest('section').id === id) {
     pendingHit.scrollIntoView({block:'center'});
     pendingHit.animate([{backgroundColor:'var(--glow)'},{backgroundColor:'transparent'}],1600);
@@ -127,10 +156,10 @@ for (const d of all('dialog')) {
 }
 $('#jump').onclick = () => $('#drawer').showModal();
 
-// Keep search local. Index only original handout text, excluding answers entered by the reader.
+// Keep search local. Index only original handout text, including linked lessons.
 const normalize = text => text.replace(/\s+/g,'').toLowerCase();
 const index = pages.map(page => {
-  const items = [...page.querySelectorAll('h1,h3,h4,.q,p,li,tr,.eq,.fml,.t,pre,code,figcaption,.course span')];
+  const items = [...page.querySelectorAll('h1,h3,h4,.q,p,li,tr,.eq,.fml,.t,pre,code,figcaption,.course')];
   const chapter = page.querySelector('.chapterline').firstChild.textContent.trim();
   return {page, chapter, fields: items.map(node => ({node, value: normalize(node.textContent)}))};
 });
@@ -167,6 +196,7 @@ function search() {
 }
 function openSearch() {
   $('#drawer').close();
+  $('#videos').close();
   $('#modal').showModal();
   query.focus();
   query.select();
@@ -198,7 +228,9 @@ function closeVideo() {
 }
 for (const button of all('.watch')) {
   button.onclick = () => {
-    if (player) return closeVideo();
+    const same = player?.previousElementSibling === button.closest('.course');
+    closeVideo();
+    if (same) return;
     const course = button.closest('.course');
     const url = new URL(course.querySelector('a').href);
     const id = url.pathname.split('/')[2];
@@ -213,48 +245,23 @@ for (const button of all('.watch')) {
     button.lastChild.textContent = '收起';
   };
 }
-const solutions = all('[data-kind=answers] h3');
-all('[data-kind=quiz] textarea').forEach((box,i) => {
-  const reply = document.createElement('p');
-  reply.className = 'reply';
-  solutions[i].after(reply);
-  box.setAttribute('aria-label','第 ' + (i+1) + ' 题答案');
-  box.value = read('answer.'+i,'');
-  const sync = () => {
-    reply.hidden = !box.value.trim();
-    reply.textContent = '你的答案　' + box.value;
-  };
-  sync();
-  box.oninput = () => { save('answer.'+i, box.value); sync(); };
-});
-
-if ($('#start')) {
-  const duration = Number(minutes) * 60000;
-  let remaining = +read('remaining',duration), until = +read('until',0);
-  function storeTime() { save('remaining',remaining); save('until',until); }
-  function tick() {
-    if (until) {
-      remaining = Math.max(0,until-Date.now());
-      if (!remaining) { until = 0; storeTime(); }
+// Build the directory from the exact links shown in the lesson.
+const playlist = $('#playlist');
+for (const ch of chapters) {
+  const group = document.createElement('div');
+  const heading = document.createElement('h3');
+  heading.textContent = ch.link.querySelector('strong').textContent.replace(/^(\d+)/, '$1　');
+  group.append(heading);
+  for (let n = startOf(ch.link); n <= +ch.link.dataset.end; n++) {
+    for (const video of all('#p' + n + ' .course')) {
+      const link = document.createElement('a');
+      link.href = '#p' + n;
+      link.textContent = video.querySelector('a').textContent.replace(/\s*↗$/, '');
+      link.onclick = e => { if (!e.ctrlKey && !e.metaKey) pendingVideo = video; };
+      group.append(link);
     }
-    const s = Math.ceil(remaining/1000);
-    $('.timer time').textContent = [Math.floor(s/60),s%60].map(i=>String(i).padStart(2,'0')).join(':');
-    $('#start').textContent = until ? '暂停' : !s ? '时间到' : remaining === duration ? '开始计时' : '继续';
-    $('#start').disabled = !s;
   }
-  $('#start').onclick = () => {
-    tick();
-    until = until ? 0 : Date.now()+remaining;
-    storeTime();
-    tick();
-  };
-  $('#reset').onclick = () => {
-    until = 0;
-    remaining = duration;
-    storeTime();
-    tick();
-  };
-  tick();
-  setInterval(()=>{ if (until) tick(); },250);
+  if (group.children.length > 1) playlist.append(group);
 }
+$('#openVideos')?.addEventListener('click', () => $('#videos').showModal());
 route();

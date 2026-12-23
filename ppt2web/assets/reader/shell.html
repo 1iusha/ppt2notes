@@ -4,7 +4,7 @@
 <meta name="description" content="$title · $stats">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ppt2notes.$slug.theme')||'light'}catch{}</script>
-<script defer src="reader.js"></script></head><body data-course="$slug" data-minutes="$minutes" data-title="$title">
+<script defer src="reader.js"></script></head><body data-course="$slug" data-legacy="$legacy" data-title="$title">
 <header class="top"><div class="frame bar-top">
 <a href="#home" class="brand"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" fill="#087564"><path d="M2 6 16 11V32L2 26Z"/><path d="M20 11 34 6V26L20 32Z"/><path d="M18 8 7 4 18 1 29 4Z" fill="#65b99e"/></svg>在线复习</a>
 <details id="courses"><summary><span>$title</span> $down</summary><div class="popover"><a href="#home">$title $check</a>$back</div></details>
@@ -35,5 +35,6 @@ $tools
 </main>
 <footer class="frame"><span>$source</span>$back</footer>
 <dialog id="modal"><div class="query"><svg class="ico isearch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" autocomplete="off" placeholder="搜索章节、公式或例题" aria-label="搜索关键词"><button aria-label="关闭"><svg class="ico iclose" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div><div id="results"></div></dialog>
+<dialog id="videos" aria-labelledby="videoTitle"><div class="query"><strong id="videoTitle">配套视频</strong><button aria-label="关闭视频目录">关闭</button></div><div id="playlist"></div></dialog>
 <dialog id="drawer"><button aria-label="关闭目录"><svg class="ico iclose" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button><nav>$menu</nav></dialog>
 </body></html>

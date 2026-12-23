@@ -5,9 +5,11 @@
 | 我要做什么 | 制作说明 | 内容模板 | 生成结果 |
 | --- | --- | --- | --- |
 | 打印、批注、考前复习 | [ppt2notes](SKILL.md) | [讲义 HTML](templates/notes.html) | A4 PDF，带目录、例题和速查表 |
-| 在手机或电脑上阅读 | [ppt2web](ppt2web/SKILL.md) | [网页 HTML](ppt2web/templates/course.html) | 静态网站，支持搜索、阅读进度和自测 |
+| 在手机或电脑上阅读 | [ppt2web](ppt2web/SKILL.md) | [网页 HTML](ppt2web/templates/course.html) | 静态网站，支持视频目录、搜索、速查和阅读进度 |
 
-**直接查看**　[数字逻辑设计 · 18 页](examples/数字逻辑设计/数字逻辑设计-知识点与例题精讲.pdf)　·　[计算机系统基础 · 23 页](examples/计算机系统基础/计算机系统基础-知识点与例题精讲.pdf)　·　[离散数学 · 26 份课件](雨课堂课件/离散数学/README.md)
+**在线阅读**　[数字逻辑](https://1iusha.github.io/)　·　[离散数学](https://1iusha.github.io/discrete-math/)　·　[网页源稿与构建参数](examples/README.md#在线阅读页)
+
+**打印样张与原课件**　[数字逻辑设计 · 18 页](examples/数字逻辑设计/数字逻辑设计-知识点与例题精讲.pdf)　·　[计算机系统基础 · 23 页](examples/计算机系统基础/计算机系统基础-知识点与例题精讲.pdf)　·　[离散数学 · 26 份课件](雨课堂课件/离散数学/README.md)
 
 ## 从自己的课件开始
 
@@ -15,7 +17,7 @@
 
 > 请按 ppt2notes 整理一份 A4 讲义。先核对考试范围和缺章，按考点写解题方法与例题推导，保留课件页码，附自测和答案。
 
-> 请按 ppt2web 做一份在线阅读页。按章节组织内容，保留课件出处，加入配套视频、搜索和限时自测，先在本地检查。
+> 请按 ppt2web 做一份在线阅读页。按章节组织内容，保留课件出处，加入配套视频、搜索和速查。只改内容稿，使用随附生成器构建并运行一致性检查。
 
 两条流程默认逐章找视频。先确认分集覆盖考点，再优先选**播放量和点赞数都高**的课程。合集数据与单集数据分开核对，题号吻合的习题可作为补充。具体规则见[讲义选课](references/print.md#配套视频)和[网页选课](ppt2web/references/reader.md#配套视频)。
 
@@ -38,6 +40,7 @@ python scripts/build_notes.py templates/notes.html --out out/notes.pdf
 ```sh
 python -m pip install lxml
 python ppt2web/scripts/build_web.py ppt2web/templates/course.html --slug data-structures --out out/site
+python ppt2web/scripts/build_web.py ppt2web/templates/course.html --slug data-structures --out out/site --check
 ```
 
 打开 `out/site/index.html`。每门课程使用独立的 `--slug` 和输出目录。生成网页无需打印环境，默认不附 PDF，也不自动发布。

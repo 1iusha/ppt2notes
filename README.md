@@ -9,9 +9,11 @@
 
 **在线阅读**　[计算机系统基础](https://1iusha.github.io/computer-systems/)　·　[数字逻辑](https://1iusha.github.io/)　·　[离散数学](https://1iusha.github.io/discrete-math/)　·　[网页源稿与构建参数](examples/README.md#在线阅读页)
 
-**计算机系统基础**　[期末讲义 · 442 页](examples/计算机系统基础/计算机系统基础-期末题库与课件大题详解.pdf)　·　[题型索引](https://1iusha.github.io/computer-systems/#p2)　·　[考前速查](https://1iusha.github.io/computer-systems/#p76)
+**计算机系统基础**　[新版精讲 · 35 页](examples/计算机系统基础/计算机系统基础-课件与题库精讲.pdf)　·　[复习路线](https://1iusha.github.io/computer-systems/#p2)　·　[考前速查](https://1iusha.github.io/computer-systems/#p35)
 
-覆盖第 1、3 至 8 章。网页版可搜索 138 组课件大题、189 道单选、99 道应用题和 100 个问答，并按题跳转到 PDF。
+以期末知识点为线索，对照第 1、3 至 8 章课件，重编为 32 节。每节包含解题步骤、例题、变式、易错点和来源页码。例如[第 29 页](https://1iusha.github.io/computer-systems/#p29)用两组不同的起始地址解释同一条 CALL 为什么分别填 9 和 7。
+
+**配套题库**　[按题型查找](https://1iusha.github.io/computer-systems/bank/#p2)　·　[原版 PDF · 442 页](examples/计算机系统基础/计算机系统基础-期末题库与课件大题详解.pdf)。保留 138 组课件大题、189 道单选、99 道应用题和 100 个问答。
 
 **打印样张与原课件**　[数字逻辑设计 · 18 页](examples/数字逻辑设计/数字逻辑设计-知识点与例题精讲.pdf)　·　[计算机系统基础旧版 · 23 页](examples/计算机系统基础/计算机系统基础-知识点与例题精讲.pdf)　·　[离散数学 · 26 份课件](雨课堂课件/离散数学/README.md)
 

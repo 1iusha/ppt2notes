@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>计算机系统基础 · 知识点与例题</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* 单文件模板，颜色和字体可在这里统一调整。 */
+  :root {
+    --ink:#18282b; --accent:#087462; --muted:#506267; --line:#c8d6d4;
+    --sans:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;
+    --serif:"Noto Serif CJK SC","Songti SC","SimSun",serif;
+  }
+  @page {
+    size:A4; margin:17mm 18mm 17mm;
+    @bottom-right {
+      content:counter(page) "  /  " counter(pages);
+      color:#506267; font:9pt Arial,sans-serif;
+    }
+  }
+  @page :first { @bottom-right { content:none } }
+  * { box-sizing:border-box }
+  body { margin:0; font:10.5pt/1.72 var(--sans); color:var(--ink);
+         -webkit-print-color-adjust:exact; print-color-adjust:exact }
+  h1,h2,h3,h4,p,figure { margin:0 }
+  p,ul,ol { margin:1.6mm 0; orphans:2; widows:2 }
+  ul,ol { padding-left:5.5mm }
+  li { margin:.8mm 0 }
+  li::marker, a { color:var(--accent) }
+  a { text-underline-offset:3px; text-decoration-thickness:.6pt }
+  img,svg { max-width:100%; height:auto }
+  figure { margin:4mm auto; text-align:center }
+  figcaption,.meta,.small,.foot { font-size:9pt; color:var(--muted) }
+  .mono,code { font: .94em/1.5 Consolas,"Cascadia Mono",monospace }
+  .two,.durrow { display:flex; gap:7mm }
+  .two > *, .durcell { flex:1; min-width:0 }
+
+  /* 封面用自然高度，长课名可以换行。 */
+  .cover { padding-top:6mm }
+  .kicker { color:var(--accent); letter-spacing:2pt; font-size:10pt; font-weight:600;
+            border-top:1.3pt solid; padding-top:4mm }
+  .hero { display:flex; gap:6mm; align-items:center; margin:16mm 0 12mm }
+  .hero > div { flex:1; min-width:0 }
+  .hero svg { flex:none; width:34%; color:var(--accent) }
+  h1 { font:700 34pt/1.35 var(--serif); letter-spacing:.02em }
+  .cover .sub { font-size:14pt; color:var(--muted); margin-top:4mm }
+  .cover .meta { font-size:10pt; padding-top:5mm; border-top:.6pt solid var(--line) }
+  .tip { margin:5mm 0 }
+  .durwrap { margin-top:12mm }
+  .durhead,.box .t { display:block; font-weight:700; color:var(--accent); margin-bottom:1.5mm }
+  .durrow { border-block:.6pt solid var(--line); padding:5mm 0; gap:4mm }
+  .dn { font:600 19pt/1.3 Arial,sans-serif; font-variant-numeric:tabular-nums }
+  .du,.dl { font-size:9pt; color:var(--muted) }
+  .du { margin-left:1mm }
+  .dl { display:block; margin-top:1mm }
+  .durtotal { margin-top:4mm; font-size:10pt }
+
+  /* 章节、配课与例题 */
+  .page { break-before:page }
+  h2.sec { font:700 20pt/1.45 var(--serif); padding-bottom:3.5mm; margin-bottom:5mm;
+           border-bottom:1pt solid var(--accent) }
+  .idx { font:500 17pt Arial,sans-serif; color:var(--accent); margin-right:5mm }
+  h3.sub { margin:6mm 0 2mm; font-size:13pt; color:var(--accent) }
+  h4 { margin:3mm 0 1.5mm; font-size:11pt }
+  .course { margin:0 0 4mm; font-size:9.5pt; color:var(--muted) }
+  .course .u, .link { overflow-wrap:anywhere }
+  .box { margin:4mm 0; padding:.6mm 0 .6mm 4mm; border-left:1.5pt solid var(--line) }
+  .box.key { border-color:var(--accent) }
+  .box.warn { border-color:var(--ink) }
+  .box.warn .t { color:var(--ink) }
+  .box > :last-child,.qa > :last-child { margin-bottom:0 }
+  .qa { margin:4mm 0 }
+  .qa + .qa { border-top:.5pt solid var(--line); padding-top:4mm }
+  .q { font-weight:700; margin-bottom:1.5mm }
+  .qa > p { margin-left:5mm }
+  .ans { color:var(--accent); font-weight:700; margin-right:2mm }
+  .foot { border-top:.5pt solid var(--line); padding-top:2.5mm; margin-top:6mm }
+
+  /* 横线表，重复表头，数字等宽。 */
+  table { width:100%; border-collapse:collapse; margin:3mm 0; font-size:10pt;
+          font-variant-numeric:tabular-nums; line-height:1.55 }
+  th,td { text-align:left; padding:2mm 2.5mm; vertical-align:top;
+          border-bottom:.5pt solid var(--line); overflow-wrap:anywhere }
+  th { color:var(--accent); border-bottom:1pt solid currentColor }
+  .matrix :is(th,td) { text-align:center }
+  .matrix :last-child:is(td,th) { font-weight:700 }
+  thead { display:table-header-group }
+
+  /* 保留 fixmath.py 使用的分式、根号和上划线。 */
+  .n { text-decoration:overline; padding-inline:.5px }
+  .bar { display:inline-block; border-top:1pt solid; padding:1px 1.5px 0; line-height:1.2 }
+  sup,sub { white-space:nowrap; line-height:0 }
+  .fml,.m.blk { display:block; text-align:center; font-size:12pt; line-height:1.9; margin:3mm 0 }
+  .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center;
+        margin-inline:1mm; line-height:1.35 }
+  .fr > .nu { border-bottom:.8pt solid; padding:0 1.6mm .5mm }
+  .fr > .de { padding:.5mm 1.6mm 0 }
+  .sq { border-top:.8pt solid; padding-inline:1px }
+  @media print {
+    h2,h3,h4,.q,.t,caption { break-after:avoid }
+    .box,.qa,tr,figure,.fml,.m.blk,.durrow { break-inside:avoid }
+  }
+  @media screen {
+    html { background:#eef1f1 }
+    body { max-width:210mm; margin:6mm auto; background:white; padding:clamp(16px,6vw,18mm) }
+    .page { margin-top:14mm; border-top:1px solid var(--line); padding-top:12mm }
+  }
+  @media screen and (max-width:600px) {
+    h1 { font-size:24pt }
+    .durrow { display:grid; grid-template-columns:1fr 1fr }
+    .two { display:block }
+    .hero { margin:8mm 0 }
+    th,td { padding:1.5mm 1mm }
+  }
+  body {font-size:10.3pt;line-height:1.65} .refs {break-before:avoid} .chapter { display:flex;justify-content:space-between;color:var(--muted);font-size:9pt; margin-bottom:2.4mm;letter-spacing:.04em }
+  .chapter a,.refs a,.cite { text-decoration:none }
+  .cite { font-size:8.6pt; margin-left:3mm; white-space:nowrap;font-weight:400 }
+  .refs { color:var(--muted);font-size:8.5pt;margin-top:3.5mm;border-top:.55pt solid var(--line);padding-top:2mm }
+  .refs a {margin-right:4mm}
+  .eq {font-size:11.5pt;text-align:center;margin:2.6mm 0;font-family:"DejaVu Sans",var(--sans)}
+  .qa>p {margin-left:0}
+  .qa {margin:3.3mm 0}
+  h3.sub {margin:4.5mm 0 1.6mm}
+  .sub + .qa {margin-top:1.5mm}
+  .compact :is(th,td) { font-size:9.4pt;padding:1.55mm }
+  .chapter, .course, .small {line-height:1.55}
+  .box {margin:3.5mm 0}
+  .idx {font-size:16pt}
+  .map td:first-child {white-space:nowrap}
+  .map td:last-child {text-align:right}
+  .map td,.map th {padding:2.15mm 1mm}
+  .map th:last-child {text-align:right}
+  .toc a {text-decoration:none}
+  .matrix :is(td,th) {padding:1.55mm}
+  .qa b {color:#125f58}
+  .q {line-height:1.58}
+  .q .num {color:var(--accent);margin-right:2.5mm}
+  figure{margin:2.8mm 0}
+  .small b{color:var(--ink)}
+  .hero {margin:9mm 0}
+  h2.sec {margin-bottom:3.4mm}
+  .quick {font-size:10.4pt;line-height:1.65} .quick h3.sub {font-size:11.6pt;margin:4.6mm 0 1.2mm} .quick h3 a{float:right;font-size:9pt;font-weight:400}
+  .course {margin-bottom:3.2mm}
+  .cover .durwrap {margin-top:6mm}
+  .durrow {padding:3mm 0}
+  .two {gap:5mm}
+  .mono {font-family:"DejaVu Sans Mono",monospace}
+  .matrix :last-child:is(td) {font-weight:400} .quick table td:last-child {white-space:nowrap} .quick table td:first-child{width:24%} .quick table td {padding:1.9mm 1mm}
+  @media screen { .page {scroll-margin-top:2mm} }
+</style>
+</head>
+<body>
+<div class="cover" id="p1"><div class="kicker">计算机系统　 /　期末复习讲义</div>
+<div class="hero"><div><h1>计算机系统基础</h1><div class="sub">从数据表示到程序执行</div></div><svg viewBox="0 0 210 195" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M105 10 22 68 22 129 105 185 188 129 188 68Z"/>
+      <path d="M105 10V68L22 129M105 68 188 129M105 185V129L22 68M105 129 188 68"/>
+      <g fill="white" stroke-width="2.5">
+        <circle cx="22" cy="68" r="6"/><circle cx="105" cy="68" r="6"/><circle cx="188" cy="68" r="6"/>
+        <circle cx="22" cy="129" r="6"/><circle cx="105" cy="129" r="6"/><circle cx="188" cy="129" r="6"/>
+      </g>
+      <g fill="currentColor"><circle cx="105" cy="10" r="6"/><circle cx="105" cy="185" r="6"/></g>
+    </svg></div>
+<div class="meta">7 章　·　32 节　·　64 道例题与变式　·　32 节配套视频</div>
+<p class="tip">先用课件中的数值推一遍，再遮住解答做第二题。若答案不同，依次检查位宽、符号、地址单位和输入条件。</p>
+<table class="compact"><thead><tr><th>章节</th><th>主题</th><th>起始页</th></tr></thead>
+<tbody><tr><td>01</td><td><a href="#p3">计算机系统概论</a></td><td>3</td></tr>
+<tr><td>03</td><td><a href="#p6">数据的机器级表示</a></td><td>6</td></tr>
+<tr><td>04</td><td><a href="#p11">数据的基本运算</a></td><td>11</td></tr>
+<tr><td>05</td><td><a href="#p15">指令集体系结构</a></td><td>15</td></tr>
+<tr><td>06</td><td><a href="#p19">程序的机器级表示</a></td><td>19</td></tr>
+<tr><td>07</td><td><a href="#p26">程序的链接</a></td><td>26</td></tr>
+<tr><td>08</td><td><a href="#p31">程序的加载和执行</a></td><td>31</td></tr>
+</tbody></table>
+<p>建议分三次阅读，每次约 50 分钟。先读第 1、3、4 章，再看第 5、6 章，最后用第 7、8 章追踪完整调用。</p>
+<div class="meta"><a href="#p2">资料索引</a>　·　<a href="#p35">考前速查</a>　·　<a href="https://1iusha.github.io/computer-systems/">在线阅读</a>　·　<a href="https://1iusha.github.io/computer-systems/bank/">配套题库</a></div></div>
+<section class="page" id="p2"><h2 class="sec"><span class="idx">00</span>资料索引与复习路线</h2>
+<p>本讲义将 7 份课件与《计算机系统导论》期末题库中的相关考点配对。课件页从各文件封面算起，题库页指原 442 页 PDF。本讲义与网页共用同一节序。</p><table class="compact"><thead><tr><th>原章</th><th>课件主题</th><th>页数</th><th>精讲页</th></tr></thead>
+<tbody><tr><td>01</td><td><a href="#p3">计算机系统概论</a></td><td>66</td><td><a href="#p3">3–5</a></td></tr>
+<tr><td>03</td><td><a href="#p6">数据的机器级表示</a></td><td>70</td><td><a href="#p6">6–10</a></td></tr>
+<tr><td>04</td><td><a href="#p11">数据的基本运算</a></td><td>96</td><td><a href="#p11">11–14</a></td></tr>
+<tr><td>05</td><td><a href="#p15">指令集体系结构</a></td><td>82</td><td><a href="#p15">15–18</a></td></tr>
+<tr><td>06</td><td><a href="#p19">程序的机器级表示</a></td><td>112</td><td><a href="#p19">19–25</a></td></tr>
+<tr><td>07</td><td><a href="#p26">程序的链接</a></td><td>97</td><td><a href="#p26">26–30</a></td></tr>
+<tr><td>08</td><td><a href="#p31">程序的加载和执行</a></td><td>52</td><td><a href="#p31">31–34</a></td></tr>
+</tbody></table><div class="box key"><div class="t">范围与页码</div><p>按主教材排除第 2 章、4.1、4.4.1 至 4.4.4、4.5、5.3.6 和 5.4。第 4 章不展开重复的布尔运算和补码乘法。题库按指导书另行编号。 8 份课件共 602 页，其中第 2 章 27 页。其余 575 页按上述范围选讲，不按页数平均分配。</p></div><h3 class="sub">三条复习路线</h3><table class="compact"><thead><tr><th>卡在哪里</th><th>建议顺序</th></tr></thead>
+<tbody><tr><td>同一位串读出不同的值</td><td><a href="#p7">补码</a> → <a href="#p8">类型提升</a> → <a href="#p11">标志</a> → <a href="#p17">跳转</a></td></tr>
+<tr><td>汇编和 C 对不上</td><td><a href="#p15">地址与宽度</a> → <a href="#p19">栈帧</a> → <a href="#p23">数组</a> → <a href="#p25">对齐</a></td></tr>
+<tr><td>不清楚程序怎样跑起来</td><td><a href="#p26">符号</a> → <a href="#p29">重定位</a> → <a href="#p32">装入进程</a> → <a href="#p33">执行</a></td></tr>
+</tbody></table><p class="small"><a href="https://1iusha.github.io/computer-systems/bank/#p2">打开配套题库索引</a>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf">下载 442 页题库</a>　·　<a href="#p35">考前速查</a></p><p class="small">约定：H 或 0x 表示十六进制，B 为字节。默认采用题设的 IA-32 小端模型。图表按原条件重绘，例题为课件或题库改编，变式用于迁移练习。</p>
+</section>
+<section class="page" id="p3"><h2 class="sec"><span class="idx">01</span>一条指令怎样走过数据通路</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=3">南京大学 · 袁春风 · P3 结构模型与工作原理 · 19:10</a></div>
+<p>主存同时存放指令和数据。CPU 在取指阶段按 PC 读出指令并送进 IR，到了执行阶段，才按操作码决定是否还要访问主存。判断用途要看访问发生在哪一步。</p>
+<h3 class="sub">先分寄存器，再分两种访问</h3>
+<table class="compact"><thead><tr><th>操作</th><th>地址从哪里来</th><th>数据往哪里去</th></tr></thead>
+<tbody><tr><td>取指</td><td>PC → MAR</td><td>主存 → MDR → IR</td></tr>
+<tr><td>读操作数</td><td>指令指定的地址 → MAR</td><td>主存 → MDR → r0</td></tr>
+<tr><td>写结果</td><td>指令指定的地址 → MAR</td><td>r0 → MDR → 主存</td></tr>
+<tr><td>寄存器运算</td><td>指令中的寄存器编号</td><td>源寄存器 → ALU → 目的寄存器</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 01</span>模型机 M 有 16 个 8 位单元和 4 个寄存器。M[5]=16，M[6]=33。依次执行 E6、04、E5、11、F7，M[7] 变成多少？</div>
+<p><span class="ans">解　</span>E6 把 33 取到 r0。04 把 r0 复制到 r1，给下次取数腾出 r0。E5 读出 16，11 使 r0 加上 r1，F7 把和 49 写进 7 号单元。</p><p>五条指令各取一次，另有两次读数和一次写数。按每次访问一个单元计，共访存 8 次，其中读 7 次、写 1 次。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 02</span>若第一条改为 E7，且 M[7] 初值为 0，最终结果和访存次数怎样变？</div>
+<p><span class="ans">解　</span>高四位 E 仍表示读数，低四位 0111 整体表示地址 7。r1 保存的数从 33 变为 0，结果变为 16。指令类型和条数未变，仍访存 8 次。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>地址线宽度取决于可选单元数。16 个单元需 4 位，4 个寄存器需 2 位，数据宽度另算。</p></div><div class="refs"><span class="cite">第 1 章课件第 19–35、41 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=19">题库第 19 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p4"><h2 class="sec"><span class="idx">01</span>从源文件追到可执行程序</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=5">南京大学 · 袁春风 · P5 程序开发与运行环境 · 15:23</a></div>
+<p>源程序里的一行函数调用要经过翻译、地址确定和装入，才会成为正在执行的机器指令。判断故障发生在哪一步，先问此时手中是什么文件。</p>
+<h3 class="sub">按产物判断处理阶段</h3>
+<table class="compact"><thead><tr><th>阶段</th><th>典型产物</th><th>在这一步解决什么</th></tr></thead>
+<tbody><tr><td>预处理</td><td>.i</td><td>展开宏与头文件</td></tr>
+<tr><td>编译</td><td>.s</td><td>选择指令、安排寄存器和控制流</td></tr>
+<tr><td>汇编</td><td>.o</td><td>编码为机器字节，留下待解析引用</td></tr>
+<tr><td>链接</td><td>可执行文件</td><td>合并节、解析符号、修补地址</td></tr>
+<tr><td>加载</td><td>进程地址空间</td><td>建立映射，准备入口和运行环境</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 03</span>main.c 声明并调用 add，add 的函数体只写在 add.c。为什么只编译 main.c 能得到 main.o，单独链接却失败？</div>
+<p><span class="ans">解　</span>声明已经给出调用所需的参数及返回类型。汇编器可以先编码调用指令，把 add 记为未定义符号，并留下一条重定位记录。</p><p>构建可执行文件时要找到实现。若其他输入都不提供 add，链接就会失败。加入定义它的 add.o，才有目标地址可填。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 04</span>两台处理器执行相同指令，却采用不同的流水线和缓存。变化发生在哪一层？</div>
+<p><span class="ans">解　</span>指令编码与可见寄存器属于 ISA。流水线、缓存和执行单元属于微结构。参数传递、寄存器保存和对象文件约定还受 ABI 约束。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>能读懂相同机器指令，不保证应用能跨操作系统直接运行，还要核对 ABI 与运行库。</p></div><div class="refs"><span class="cite">第 1 章课件第 38–55 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=28">题库第 28 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p5"><h2 class="sec"><span class="idx">01</span>从异常现象反推程序条件</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=15">南京大学 · 袁春风 · P15 C 整数运算实例 · 15:09</a></div>
+<p>从输入值开始，写出表达式的实际类型、机器运算的位宽，最后追到分支或访存。若已经发生未定义行为，只解释题设机器上看到的现象。</p>
+<h3 class="sub">先检查边界，再解释输出</h3>
+<table class="compact"><thead><tr><th>观察到的现象</th><th>先核对</th><th>可以验证的条件</th></tr></thead>
+<tbody><tr><td>空数组仍进入循环</td><td>长度是否无符号</td><td>代入 0，手算循环上界</td></tr>
+<tr><td>复制相同数据耗时不同</td><td>数组访问顺序</td><td>计算相邻两次访问的字节跨度</td></tr>
+<tr><td>局部变量值意外改变</td><td>访问是否越界</td><td>只在题设布局中比较对象范围</td></tr>
+<tr><td>相同位串读出不同数</td><td>数据类型与读取指令</td><td>区分按位解释和数值转换</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 05</span>unsigned int len 为 32 位，循环从 i=0 开始，条件为 i ≤ len−1。传入 len=0 时，为什么条件仍成立？</div>
+<p><span class="ans">解　</span>常量 1 被转换为 unsigned int。零减一按模 2³² 回绕，得到 4294967295。第一次比较为 0 ≤ 4294967295，循环体会尝试读取首元素。</p><p>空数组没有可读的首元素。改用与长度匹配的无符号下标和 i &lt; len，可让 0 &lt; 0 在入口直接失败。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 06</span>对行主序 int a[2048][2048]，每个 int 占 4 B。连续读一行和连续读一列的地址跨度各是多少？</div>
+<p><span class="ans">解　</span>横向只跨过一个元素，为 4 B。纵向跨过一整行，为 2048 × 4 = 8192 B。顺序读一行通常更能利用已取入的相邻数据。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>不能从跨度直接推出运行时间倍数。缓存、编译优化和访问规模都会影响实测时间。</p></div><div class="refs"><span class="cite">第 1 章课件第 58–66 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=32">题库第 32 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p6"><h2 class="sec"><span class="idx">03</span>整数和小数怎样换进制</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=10">南京大学 · 袁春风 · P10 二、八、十六进制转换 · 19:50</a></div>
+<p>先把整数和小数拆开。整数除基后从最后一个余数开始读，小数乘基后按取出整数部分的顺序读。写完检查小数点两侧的位权。</p>
+<h3 class="sub">十进制小数转二进制的四步</h3>
+<table class="compact"><thead><tr><th>当前余数</th><th>乘 2 后</th><th>取出的一位</th></tr></thead>
+<tbody><tr><td>0.6875</td><td>1.375</td><td>1，余 0.375</td></tr>
+<tr><td>0.375</td><td>0.75</td><td>0，余 0.75</td></tr>
+<tr><td>0.75</td><td>1.5</td><td>1，余 0.5</td></tr>
+<tr><td>0.5</td><td>1.0</td><td>1，余数归零</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 07</span>把课件中的 835.6875 换成二进制、八进制和十六进制。怎样用一次分组完成后两步？</div>
+<p><span class="ans">解　</span>835 = 512 + 256 + 64 + 2 + 1，故整数部分为 1101000011。按上表得到小数部分 .1011。两部分拼成 1101000011.1011₂。</p><p>从小数点向两侧每三位分组，得到 1503.54₈。每四位分组，得到 343.B₁₆。反算 3×256 + 4×16 + 3 + 11÷16，正好回到原数。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 08</span>若把小数部分换成 0.63，为什么乘 2 很多次也不能恰好结束？</div>
+<p><span class="ans">解　</span>0.63 = 63÷100，已约成最简分数。分母含因子 5，不能整除任何 2 的整数次幂，因此二进制小数无限循环。限定精度时应说明舍入方式。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>分组缺位时，整数在左端补零，小数在右端补零。在小数点旁边插零会改变数值。</p></div><div class="refs"><span class="cite">第 3 章课件第 5–15 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=70">题库第 70 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p7"><h2 class="sec"><span class="idx">03</span>补码、原码和移码的边界</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=12">南京大学 · 袁春风 · P12 模运算与补码 · 16:50</a></div>
+<p>编码题的第一行应写明位宽、是否为纯小数、编码规则。n 位补码的最高位权为负，其余位和无符号数相同。因而最高位为 1 时，可用无符号值减去 2ⁿ。</p>
+<h3 class="sub">用同一位串检验四种规则</h3>
+<table class="compact"><thead><tr><th>解释方式</th><th>位串 1000 0101</th><th>得到的值</th></tr></thead>
+<tbody><tr><td>无符号整数</td><td>128 + 4 + 1</td><td>133</td></tr>
+<tr><td>原码整数</td><td>符号为负，数值位为 5</td><td>−5</td></tr>
+<tr><td>补码整数</td><td>−128 + 4 + 1</td><td>−123</td></tr>
+<tr><td>偏置为 128 的移码</td><td>133 − 128</td><td>5</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 09</span>用 8 位原码和补码表示 −5。为什么把正数的最高位改成 1 不能直接得到它的补码？</div>
+<p><span class="ans">解　</span>+5 为 0000 0101。原码保留绝对值，只改符号，得到 1000 0101。补码要找与 5 相加后低 8 位全零的数，即 256−5=251。</p><p>251 写作 1111 1011。把它与 0000 0101 相加得到 1 0000 0000，丢掉第九位就回到零。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 10</span>若 8 位位串 1000 0000 是补码，解释成整数和一位符号、七位小数时各是多少？</div>
+<p><span class="ans">解　</span>作为整数，只有最高位贡献 −128。作为纯小数，整数值再除以 128，得到 −1。最大正纯小数为 127÷128，因此 +1 不能表示。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>原码有两个零，补码只有一个零。8 位补码的最小数没有同宽的正数与它对应。</p></div><div class="refs"><span class="cite">第 3 章课件第 16–28 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=77">题库第 77 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p8"><h2 class="sec"><span class="idx">03</span>先提升再比较，谁会变成无符号数</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=14">南京大学 · 袁春风 · P14 无符号数和有符号数 · 14:31</a></div>
+<p>采用课件的 32 位 int、16 位 short、8 位 char 模型。先做整数提升，再决定两个操作数的公共类型。小类型的无符号标记不一定保留到比较阶段。</p>
+<h3 class="sub">把每一步的值写在同一行</h3>
+<table class="compact"><thead><tr><th>操作数</th><th>提升与公共类型</th><th>实际比较</th></tr></thead>
+<tbody><tr><td>1 与 −1</td><td>两者均为 int</td><td>1 &gt; −1</td></tr>
+<tr><td>1u 与 −1</td><td>统一为 unsigned int</td><td>1 &lt; 4294967295</td></tr>
+<tr><td>unsigned short 的 1 与 −1</td><td>两者提升或保持为 int</td><td>1 &gt; −1</td></tr>
+<tr><td>unsigned int 的 0 与 −1</td><td>统一为 unsigned int</td><td>0 &lt; 4294967295</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 11</span>signed char c=−1，unsigned int a=1，unsigned short b=1。分别求 a&gt;c 和 b&gt;c 的真假。</div>
+<p><span class="ans">解　</span>c 先提升为 int，仍为 −1。与 a 比较时，int 与 unsigned int 同等级，负数转成无符号的 0xFFFFFFFF。于是 a&gt;c 为假。</p><p>b 的全部取值 0 至 65535 都能由 int 表示，因而提升为 int。此时双方是 1 和 −1，b&gt;c 为真。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 12</span>8 位模式 0xFF 分别通过有符号和无符号扩展到 32 位，结果有什么区别？</div>
+<p><span class="ans">解　</span>按有符号 8 位解释为 −1，符号扩展得到 0xFFFFFFFF。按无符号解释为 255，零扩展得到 0x000000FF。低八位一样，高位由源类型决定。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>普通 char 是否带符号取决于实现。题干没有明确时，应写出采用的约定。</p></div><div class="refs"><span class="cite">第 3 章课件第 29–35、67 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=81">题库第 81 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p9"><h2 class="sec"><span class="idx">03</span>IEEE 754 单精度的编码与还原</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=17">南京大学 · 袁春风 · P17 IEEE 754 规格化数 · 18:08</a></div>
+<p>一个单精度数占 32 位。按 1、8、23 位依次切出符号 S、存储阶 E 和小数字段 F。先用 E 分类，才知道有效数前面有没有隐含的 1。</p>
+<h3 class="sub">按阶码分类</h3>
+<table class="compact"><thead><tr><th>阶码 E</th><th>小数字段</th><th>解释规则</th></tr></thead>
+<tbody><tr><td>1 至 254</td><td>任意</td><td>有效数 1.F，真阶 E−127</td></tr>
+<tr><td>0</td><td>非零</td><td>有效数 0.F，真阶 −126</td></tr>
+<tr><td>0</td><td>全零</td><td>由 S 区分正零与负零</td></tr>
+<tr><td>255</td><td>零或非零</td><td>全零为无穷，非零为 NaN</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 13</span>将 BEE00000H 还原为十进制。为什么阶码不能直接取开头两个十六进制数字？</div>
+<p><span class="ans">解　</span>首位是符号位。展开后按字段切分为 1 | 01111101 | 110…0。S=1，E=125，F 的前两位均为 1，其余为零。</p><p>真阶为 125−127=−2，有效数为 1+1÷2+1÷4=1.75。结果为 −1.75 × 2⁻² = −0.4375。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 14</span>反向编码 −12.75，再从十六进制结果验算。</div>
+<p><span class="ans">解　</span>12.75 = 1100.11₂ = 1.10011₂ × 2³。符号为 1，存储阶为 130，尾数字段写 10011 后补 18 个零。拼接为 C14C0000H。验算 1.59375 × 8 = 12.75。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>最小正规格化数为 2⁻¹²⁶，最小正非规格化数为 2⁻¹⁴⁹。两类在交界处的间距相同。</p></div><div class="refs"><span class="cite">第 3 章课件第 36–49 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=89">题库第 89 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p10"><h2 class="sec"><span class="idx">03</span>沿递增地址读字节</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=21">南京大学 · 袁春风 · P21 内存中的字节排列 · 19:45</a></div>
+<p>先标明对象占几个字节，再从最低地址开始画格。小端把最低有效字节放在最低地址，大端把最高有效字节放在那里。交换的是整字节的顺序。</p>
+<h3 class="sub">将 00ABCDEFH 从地址 1000 开始存放</h3>
+<table class="compact"><thead><tr><th>地址</th><th>小端</th><th>大端</th></tr></thead>
+<tbody><tr><td>1000</td><td>EF</td><td>00</td></tr>
+<tr><td>1001</td><td>CD</td><td>AB</td></tr>
+<tr><td>1002</td><td>AB</td><td>CD</td></tr>
+<tr><td>1003</td><td>00</td><td>EF</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 15</span>按上表的小端存储，从地址 1001 读一个无符号 16 位数。再只改写最低地址的一个字节为 12H，原 32 位值变成什么？</div>
+<p><span class="ans">解　</span>假设机器允许该未对齐读取。1001 和 1002 两处依次为 CD、AB，前者占低位，拼成 ABCDH。若只读一个字节，则结果是 CDH。</p><p>只改地址 1000 会替换原数的低八位，其他字节不动。重新从高有效字节写到低有效字节，得到 00ABCD12H。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 16</span>字符串 &quot;12&quot; 和整数 12 在小端机器中有什么区别？</div>
+<p><span class="ans">解　</span>ASCII 字符串依次存 31H、32H 和结尾的 00H，共 3 B。32 位整数 12 存 0C 00 00 00，共 4 B。字符串中的字符次序不会随字节序反转。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>地址加 1 代表跨过一个可寻址单元。按字节编址时，一个 int 指针加 1 常常跨过 4 B。</p></div><div class="refs"><span class="cite">第 3 章课件第 52–70 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=100">题库第 100 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p11"><h2 class="sec"><span class="idx">04</span>从一次运算读出四个标志</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=27">南京大学 · 袁春风 · P27 加减法产生的标志 · 15:56</a></div>
+<p>n 位加减器只产生一组结果位。减法 X−Y 可改成 X 加上 Y 的逐位取反再加 1。电路不需要先知道数是否有符号，解释时才按类型挑选标志。</p>
+<h3 class="sub">四个标志回答四个问题</h3>
+<table class="compact"><thead><tr><th>标志</th><th>观察对象</th><th>什么时候置 1</th></tr></thead>
+<tbody><tr><td>ZF</td><td>截断后的所有位</td><td>结果全零</td></tr>
+<tr><td>SF</td><td>截断后的最高位</td><td>最高位为 1</td></tr>
+<tr><td>CF</td><td>无符号运算</td><td>加法有进位，x86 减法有借位</td></tr>
+<tr><td>OF</td><td>有符号运算</td><td>数学结果超出同宽补码范围</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 17</span>按 8 位运算计算 107+46。为什么结果为负时 CF 仍能等于 0？</div>
+<p><span class="ans">解　</span>107=6BH，46=2EH。相加得 99H，即 1001 1001。没有第九位进位，故 CF=0。结果非零且最高位为 1，得到 ZF=0，SF=1。</p><p>无符号解释为 153。补码解释为 153−256=−103，两个正数相加却得到负数，故 OF=1。数学结果 153 超过了有符号上限 127。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 18</span>四位机器计算 1001−0110 得 0011。怎样判断原来两个数谁小？</div>
+<p><span class="ans">解　</span>按无符号读是 9−6，没有借位，CF=0。按补码读是 −7−6，真值 −13 越界，OF=1。虽然 SF=0，但 SF 与 OF 不同，故 −7 小于 6。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>比较相等直接看 ZF。对有符号小于关系，只有已知 OF=0 时才能单看 SF。</p></div><div class="refs"><span class="cite">第 4 章课件第 23–32 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=130">题库第 130 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p12"><h2 class="sec"><span class="idx">04</span>溢出检查为什么要放在运算之前</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=28">南京大学 · 袁春风 · P28 溢出公式与例题 · 16:56</a></div>
+<p>区别机器给出的低位和 C 语言保证的结果。无符号运算按模回绕。标准 C 的有符号整数加减一旦溢出，程序就没有可依赖的结果。可以先把边界移到比较式中。</p>
+<h3 class="sub">设目标有符号类型下限为 L、上限为 H</h3>
+<table class="compact"><thead><tr><th>运算</th><th>第二项的符号</th><th>越界条件</th></tr></thead>
+<tbody><tr><td>x + y</td><td>y &gt; 0</td><td>x &gt; H − y</td></tr>
+<tr><td>x + y</td><td>y &lt; 0</td><td>x &lt; L − y</td></tr>
+<tr><td>x − y</td><td>y &gt; 0</td><td>x &lt; L + y</td></tr>
+<tr><td>x − y</td><td>y &lt; 0</td><td>x &gt; H + y</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 19</span>检查 x−y 能否表示时，直接检查 x+(−y) 有什么漏洞？设 x、y 都是 32 位 int。</div>
+<p><span class="ans">解　</span>取 y=−2147483648。单独求 −y 需要表示 2147483648，已经超过上限。即使随后与 x 相加能够回到合法区间，中间一步也出错了。</p><p>当 y&lt;0 时，直接比较 x 与 H+y。这里 H+y=−1，所以 x=0 时越界，x=−1 时恰好得到 2147483647。两次判断都不用求 −y。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 20</span>两个无符号 8 位量为 250 和 12。相加后写回 8 位，怎样识别回绕？</div>
+<p><span class="ans">解　</span>完整和为 262，写回后剩 6。回绕后的 6 小于 250。也可以先判断 250 &gt; 255−12。在 C 中两个窄整数常先提升为 int，要按实际写回宽度判断。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>比较式中的阈值本身也要可表示。先按 y 的正负分支，可以保证表中的阈值不会先溢出。</p></div><div class="refs"><span class="cite">第 4 章课件第 28–35 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=137">题库第 137 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p13"><h2 class="sec"><span class="idx">04</span>常数除法中的负数纠偏</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=30">南京大学 · 袁春风 · P30 整数除法 · 21:40</a></div>
+<p>整数除法向零截断。对负数做算术右移，相当于向负无穷取整。两者只在有余数时差 1。以下采用 32 位补码、算术右移和正除数 32。</p>
+<h3 class="sub">把除法改写为移位</h3>
+<table class="compact"><thead><tr><th>被除数</th><th>直接算术右移 5 位</th><th>先给负数加 31 再移位</th></tr></thead>
+<tbody><tr><td>65</td><td>2</td><td>2</td></tr>
+<tr><td>−65</td><td>−3</td><td>−2</td></tr>
+<tr><td>−64</td><td>−2</td><td>−2</td></tr>
+<tr><td>−1</td><td>−1</td><td>0</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 21</span>不用除法、循环或条件语句，怎样按课件模型计算 x 除以 32 的整数商？</div>
+<p><span class="ans">解　</span>把 x 算术右移 31 位得到符号掩码。与 31 按位与，非负数得到 0，负数得到 31。表达式为 (x + ((x &gt;&gt; 31) &amp; 31)) &gt;&gt; 5。</p><p>以 −65 为例，补偿后是 −34，算术右移 5 位得到 −2。代回 −65 = (−2) × 32 − 1，余数绝对值小于除数，符号与被除数一致。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 22</span>同样的思路能否直接用来把 20x 改为移位加法？以无符号 x=13 为例。</div>
+<p><span class="ans">解　</span>把 20 拆成 16+4，分别左移 4 位和 2 位得到 208 和 52，相加得 260。无符号运算按目标位宽取模。移位乘法不需要除法用到的纠偏项。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>负有符号数右移的行为与采用的语言约定有关。题目给出汇编指令时还要分清 SAR 和 SHR。</p></div><div class="refs"><span class="cite">第 4 章课件第 70–73 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=138">题库第 138 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p14"><h2 class="sec"><span class="idx">04</span>浮点加减、规格化与舍入</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=31">南京大学 · 袁春风 · P31 浮点加减 · 22:52</a></div>
+<p>先将较小的指数对齐到较大的指数，再做有效数加减。相消会出现前导零，需要左移并减小指数。保留足够的低位，最后再按题设规则舍入。</p>
+<h3 class="sub">用课件中的两个数观察相消</h3>
+<table class="compact"><thead><tr><th>步骤</th><th>二进制有效数</th><th>指数</th></tr></thead>
+<tbody><tr><td>表示 0.5</td><td>1.000</td><td>−1</td></tr>
+<tr><td>表示 −0.4375</td><td>−1.110</td><td>−2</td></tr>
+<tr><td>对齐到较大指数</td><td>−0.111</td><td>−1</td></tr>
+<tr><td>有效数相加</td><td>0.001</td><td>−1</td></tr>
+<tr><td>左移三位恢复规格化</td><td>1.000</td><td>−4</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 23</span>按上表计算 0.5 + (−0.4375)。为什么最后的指数从 −1 降到 −4？</div>
+<p><span class="ans">解　</span>有效数从 0.001₂ 变成 1.000₂，相当于乘 8。为了保持值不变，指数必须减 3。最终结果为 2⁻⁴ = 0.0625，和十进制相减一致。</p><p>若对阶时直接丢掉小数部分，就看不到相消后留下的有效位。保护位、舍入位和粘滞位共同记录保留范围之外的信息。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 24</span>为什么把 1234567890 写入单精度后会得到 1234567936？</div>
+<p><span class="ans">解　</span>该数在 2³⁰ 与 2³¹ 之间，单精度间距是 2⁷=128。相邻两点为 1234567808 和 1234567936，距离分别为 82 和 46，取更近的上点。双精度能精确表示此整数。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>当被舍弃的部分恰好等于半个间距时，默认就近取偶选保留末位为 0 的那个值。</p></div><div class="refs"><span class="cite">第 4 章课件第 75–89、95 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=143">题库第 143 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p15"><h2 class="sec"><span class="idx">05</span>先算地址，再看读写宽度</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=38">南京大学 · 袁春风 · P38 IA-32 寻址 · 08:29</a></div>
+<p>IA-32 的 AT&amp;T 记法 D(B,I,S) 给出有效地址 D+B+I×S，比例因子可取 1、2、4、8。完成地址计算后，再由操作码判断是否访问该处的数据。</p>
+<h3 class="sub">假定 EBX=1000H，ECX=3，内存按小端排列</h3>
+<table class="compact"><thead><tr><th>操作</th><th>算出的值</th><th>实际动作</th></tr></thead>
+<tbody><tr><td>8(%ebx,%ecx,4)</td><td>1000H + 12 + 8</td><td>有效地址为 1014H</td></tr>
+<tr><td>leal 到 EAX</td><td>00001014H</td><td>只写地址，不读该处数据</td></tr>
+<tr><td>movl 到 EAX</td><td>从 1014H 取四字节</td><td>替换整个 EAX</td></tr>
+<tr><td>movw 到 AX</td><td>从 1014H 取两字节</td><td>保留 EAX 高 16 位</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 25</span>若 1014H 起的字节是 78 56 34 12，原 EAX 为 AABBCCDDH。分别独立执行表中的 movl 和 movw，结果是什么？</div>
+<p><span class="ans">解　</span>movl 的四字节从低到高依次填入寄存器，得到 12345678H。movw 只装入低 16 位，AX 变成 5678H。</p><p>高半部仍是 AABBH，所以第二个结果是 AABB5678H。两条指令的有效地址相同，访问宽度不同。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 26</span>课件中 short b[4][4] 的基址为十进制 504。求 b[2][3] 的地址。</div>
+<p><span class="ans">解　</span>一行占 4×2=8 B。先跨两行再跨三列，得到 504+2×8+3×2=526。若用 LEA 取地址，结果为 526，不能由此知道元素值。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>百分号标记寄存器，美元符号标记立即数。单独的 8、$8 和 8(%ebp) 含义不同。</p></div><div class="refs"><span class="cite">第 5 章课件第 4–16、22–33 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=184">题库第 184 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p16"><h2 class="sec"><span class="idx">05</span>写回目的数与寄存器别名</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=41">南京大学 · 袁春风 · P41 数据传送指令 · 14:08</a></div>
+<p>先确定语法。Intel 常把目的操作数写在前面，AT&amp;T 常写在后面。再用 b、w、l 判断访问 1、2、4 字节，最后框出被改写的寄存器位或内存范围。</p>
+<h3 class="sub">对照两种书写方式</h3>
+<table class="compact"><thead><tr><th>Intel 写法</th><th>AT&amp;T 写法</th><th>写回范围</th></tr></thead>
+<tbody><tr><td>mov bl,255</td><td>movb $255,%bl</td><td>EBX 最低 8 位</td></tr>
+<tr><td>mov ebp,esp</td><td>movl %esp,%ebp</td><td>EBP 全部 32 位</td></tr>
+<tr><td>mov [ebp+20],dx</td><td>movw %dx,20(%ebp)</td><td>目标位置起的 2 B</td></tr>
+<tr><td>add ax,bx</td><td>addw %bx,%ax</td><td>AX 和算术标志</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 27</span>AX=FFFAH，BX=FFF0H，执行 addw %bx,%ax。写出完整和、写回结果及四个标志。</div>
+<p><span class="ans">解　</span>完整和为 1FFEAH。只保留低 16 位，AX=FFEAH，BX 不变。产生进位，因此 CF=1。低 16 位非零且最高位为 1，所以 ZF=0，SF=1。</p><p>按补码读是 −6 加 −16 得 −22，仍在范围内，OF=0。若原 EAX 高半部是 1234H，完整寄存器就变成 1234FFEAH。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 28</span>第 43 页给出 EAX=B4H、EBX=11H。地址 EAX+4×EBX 处双字为 A0H。把该数乘 −16 写回 EAX，结果是什么？</div>
+<p><span class="ans">解　</span>有效地址是 B4H+44H=F8H。取出 A0H 即十进制 160，乘 −16 得 −2560，32 位补码为 FFFFF600H。源内存和 EBX 都保持不变。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>不要把第 43 页的 A0H 和另一道题中的 B0H 混用。写回后才改变 EAX，寻址用旧值。</p></div><div class="refs"><span class="cite">第 5 章课件第 34–43 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=191">题库第 191 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p17"><h2 class="sec"><span class="idx">05</span>从 CMP 的减法顺序还原条件</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=48">南京大学 · 袁春风 · P48 条件跳转实例 · 21:33</a></div>
+<p>AT&amp;T 的 cmpl %edx,%eax 按 EAX−EDX 更新标志，不存回差。先写出这个顺序，再看分支采用有符号还是无符号条件。相同的结果位可以走向不同分支。</p>
+<h3 class="sub">给比较结果配上正确的跳转</h3>
+<table class="compact"><thead><tr><th>关系</th><th>无符号条件</th><th>有符号条件</th></tr></thead>
+<tbody><tr><td>等于</td><td>JE，ZF=1</td><td>JE，ZF=1</td></tr>
+<tr><td>小于</td><td>JB，CF=1</td><td>JL，SF 与 OF 不同</td></tr>
+<tr><td>小于等于</td><td>JBE，CF 或 ZF 为 1</td><td>JLE，ZF=1 或 SF 与 OF 不同</td></tr>
+<tr><td>大于</td><td>JA，CF=ZF=0</td><td>JG，ZF=0 且 SF=OF</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 29</span>令 EAX=0，EDX=FFFFFFFFH。执行上述 CMP 后，JBE 和 JLE 分别跳转吗？</div>
+<p><span class="ans">解　</span>截断后的差为 1。无符号看，0 减 4294967295 产生借位，所以 CF=1。结果非零，ZF=0，JBE 成立。</p><p>按有符号读是 0−(−1)=1，SF=0，OF=0。JLE 的两个条件都不成立。这正是空数组上界回绕后仍可能进入循环的机器级原因。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 30</span>如果交换 CMP 的两个操作数，想继续表达原来的无符号 EAX ≤ EDX，跳转要改成什么？</div>
+<p><span class="ans">解　</span>此时比较的是 EDX−EAX。原关系等价于 EDX ≥ EAX，因此改用 JAE，检查 CF=0。取两者相等再验一次，确认等号没有丢失。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>条件码只反映最近一次改写相应标志的指令。中间插入算术指令时要重新追踪。</p></div><div class="refs"><span class="cite">第 5 章课件第 48–58 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=201">题库第 201 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p18"><h2 class="sec"><span class="idx">05</span>浮点栈何时把数舍入到内存</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=51">南京大学 · 袁春风 · P51 x87 运算实例 · 15:04</a></div>
+<p>老式 IA-32 题目常用 x87 浮点栈。ST(0) 是当前栈顶。沿指令追踪每个值的来源、栈深变化和保存精度，尤其要看同一结果有没有先写入较窄的内存格式。</p>
+<h3 class="sub">辨认课件里的四个动作</h3>
+<table class="compact"><thead><tr><th>指令</th><th>输入解释</th><th>对浮点栈的影响</th></tr></thead>
+<tbody><tr><td>fld1</td><td>常数 1</td><td>压入 1</td></tr>
+<tr><td>fidivl m</td><td>内存中的 32 位整数</td><td>栈顶除以该整数</td></tr>
+<tr><td>fstpl m</td><td>按双精度格式写内存</td><td>保存后弹出</td></tr>
+<tr><td>fldl m</td><td>内存中的双精度数</td><td>重新压栈</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 31</span>f(x) 返回 1.0 除以 x。课件给出两次 f(10) 比较不等的旧编译结果，怎样从存储路径解释？</div>
+<p><span class="ans">解　</span>0.1 不能用有限二进制小数精确表示。若第一次结果先写成 binary64，第二次仍保留更多有效位，两者用于比较的近似值就可能不同。</p><p>从内存重载第一次结果，只能把已经舍入的数放进较宽的寄存器，不能找回丢失的低位。若双方都按同一精度落存再读取，结果可相等。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 32</span>内存低四字节表示 int 值 5。应如何把它作为整数装入浮点栈？为什么不能直接用 fldl？</div>
+<p><span class="ans">解　</span>fildl 对 32 位有符号整数做数值转换，得到 5.0。fldl 则把连续 8 B 当作双精度位串，还会读取接下来的 4 B，无法由原条件确定结果。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>这道题依赖给出的 x87 执行路径。编译选项、求值精度或存储指令改变后，应重新跟踪。</p></div><div class="refs"><span class="cite">第 5 章课件第 59–71 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=204">题库第 204 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p19"><h2 class="sec"><span class="idx">06</span>沿着一次调用画出两个栈帧</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=55">南京大学 · 袁春风 · P55 函数间传参 · 12:05</a></div>
+<p>以下采用 i386 栈传参、保留 EBP 的标准序言。把 caller 的帧基址记为 B，只用这一套坐标记录地址。进入 add 后，再将同一地址换成相对新 EBP 的偏移。</p>
+<h3 class="sub">caller 已执行 subl $24,%esp</h3>
+<table class="compact"><thead><tr><th>地址</th><th>进入 add 并建帧后</th><th>存放内容</th></tr></thead>
+<tbody><tr><td>B−20</td><td>新 EBP + 12</td><td>第二个实参 80</td></tr>
+<tr><td>B−24</td><td>新 EBP + 8</td><td>第一个实参 125</td></tr>
+<tr><td>B−28</td><td>新 EBP + 4</td><td>CALL 保存的后继地址</td></tr>
+<tr><td>B−32</td><td>新 EBP + 0</td><td>add 保存的旧 EBP，即 B</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 33</span>caller 把 125 和 80 传给 add。为什么 add 用 8(%ebp) 取首参？返回后 ESP 指向哪里？</div>
+<p><span class="ans">解　</span>调用前 ESP=B−24。CALL 压入 4 B 返回地址，pushl %ebp 再压入 4 B。movl %esp,%ebp 使新 EBP=B−32。把它加 8，正好回到 B−24。</p><p>EAX 接收 125+80=205。add 恢复旧帧并执行普通 ret 后，ESP 回到 B−24。caller 再将 EAX 写入本地 sum 所在的 B−4。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 34</span>若 B=1000H，求首参、返回地址和新帧基址的十六进制地址。</div>
+<p><span class="ans">解　</span>三个偏移 24、28、32 是十进制，换成十六进制为 18H、1CH、20H。依次相减得到 0FE8H、0FE4H、0FE0H。首参比返回地址高 4 B。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>预留 24 B 表示栈顶一次下移 24 字节。只有当题设明确采用这个序言时，才能套用首参偏移 8。</p></div><div class="refs"><span class="cite">第 6 章课件第 4–12 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=242">题库第 242 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p20"><h2 class="sec"><span class="idx">06</span>传值、传地址与对象的生存期</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=56">南京大学 · 袁春风 · P56 调用过程实例 · 10:42</a></div>
+<p>函数得到的形参都是值的副本。传入指针时，副本里存的是地址，所以被调函数既可以改变自己的指针变量，也可以通过解引用改变调用者拥有的对象。</p>
+<h3 class="sub">从实参一路追到写回对象</h3>
+<table class="compact"><thead><tr><th>动作</th><th>所在位置</th><th>调用者可见的变化</th></tr></thead>
+<tbody><tr><td>传入 int x</td><td>参数槽保存整数副本</td><td>仅修改形参不会改变原值</td></tr>
+<tr><td>传入 int *p</td><td>参数槽保存地址副本</td><td>修改 p 本身不改变原指针</td></tr>
+<tr><td>执行 *p=7</td><td>访问 p 指向的地址</td><td>对应整数被改写为 7</td></tr>
+<tr><td>返回局部量的值</td><td>通过约定的返回位置</td><td>值可保留，自动对象生存期结束</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 35</span>调用前 a=3、b=5。一个函数交换两个 int 形参，另一个函数交换传入的两个地址所指向的整数。两次独立调用分别得到什么？</div>
+<p><span class="ans">解　</span>第一种函数只改变了自己的两个副本，调用者仍有 a=3、b=5。第二种传入 &amp;a 和 &amp;b，先把 *p 暂存，再将 *q 写给 *p，最后把暂存值写给 *q。</p><p>最终 a=5、b=3。若没有暂存，第一次写入就覆盖了原来的 3，第二次再读只会得到 5。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 36</span>题库第 6 章应用 1 给定三个不同地址，原值为 1、2、3。把旧一交给二、旧二交给三、旧三交给一，怎样写回？</div>
+<p><span class="ans">解　</span>先读出全部旧值，再依次写第二处为 1、第三处为 2、第一处为 3。按原地址顺序检查为 3、1、2。这也解释了某些汇编为何先连续装入，再连续写回。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>静态局部量的作用域仍在函数内，但它的值可跨调用保留。自动局部量不能依赖上次调用留下的字节。</p></div><div class="refs"><span class="cite">第 6 章课件第 13–16、21–32 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=247">题库第 247 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p21"><h2 class="sec"><span class="idx">06</span>递归的调用深度与循环的状态</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=57">南京大学 · 袁春风 · P57 递归调用 · 10:54</a></div>
+<p>递归题分两张记录。向下调用时记本层还要用到的值和返回位置，向上返回时才计算本层结果。函数调用次数、同时存活的栈帧数和加法次数可能不同。</p>
+<h3 class="sub">课件的 nn_sum 在 n ≤ 0 时返回 0</h3>
+<table class="compact"><thead><tr><th>当前参数</th><th>下潜时等待的表达式</th><th>回退结果</th></tr></thead>
+<tbody><tr><td>3</td><td>3 + nn_sum(2)</td><td>6</td></tr>
+<tr><td>2</td><td>2 + nn_sum(1)</td><td>3</td></tr>
+<tr><td>1</td><td>1 + nn_sum(0)</td><td>1</td></tr>
+<tr><td>0</td><td>直接返回</td><td>0</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 37</span>按课件每层 16 B 的假设，求 nn_sum(3) 的结果、最大栈空间和执行的求和加法次数。</div>
+<p><span class="ans">解　</span>调用顺序是 3、2、1、0。到达 0 时前三层都没有返回，所以最多同时保留 4 层。只计这四个帧，峰值为 4×16=64 B。</p><p>回退时依次得到 0、1、3、6。基例不做求和加法，故加法有 3 次。若只问相对初始层额外增加多少，则是 3×16=48 B。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 38</span>把同一求和改成循环，每轮令 sum 加上当前 n，再令 n 减 1。怎样证明没有遗漏？</div>
+<p><span class="ans">解　</span>初始 sum=0。每步都保持“sum 加剩余 1 到 n 的和”为初始总和。以 3 为例，状态依次为 (0,3)、(3,2)、(5,1)、(6,0)。循环无需为每次迭代新建帧。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>这里假定没有做消除递归的优化，且中间和可表示。不能把课件的 16 B 当作任意递归函数的固定开销。</p></div><div class="refs"><span class="cite">第 6 章课件第 17–20、57–60 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=250">题库第 250 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p22"><h2 class="sec"><span class="idx">06</span>把跳转表和循环还原成 C 语义</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=60">南京大学 · 袁春风 · P60 循环的机器级实现 · 13:38</a></div>
+<p>遇到间接跳转，先找减去的最小 case 值，再看比较是否为无符号。每个表项保存一个目的地址。多项可以共享代码，某个分支也可能继续执行后一个分支。</p>
+<h3 class="sub">课件 sw_test 用 i=a−10 访问八项表</h3>
+<table class="compact"><thead><tr><th>a 的取值</th><th>表内下标</th><th>执行结果</th></tr></thead>
+<tbody><tr><td>10</td><td>0</td><td>c + 50</td></tr>
+<tr><td>12 或 17</td><td>2 或 7</td><td>b + 50</td></tr>
+<tr><td>14</td><td>4</td><td>b</td></tr>
+<tr><td>15</td><td>5</td><td>先取 b 的低四位，再加 50</td></tr>
+<tr><td>11、13、16 或越界</td><td>空缺项或默认路径</td><td>a</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 39</span>给 a=15，b=35，c=9。为什么结果不是 59？再令 a=9，如何避开越界查表？</div>
+<p><span class="ans">解　</span>15 对应下标 5。把 b=23H 与 0FH 按位与得到 3，覆盖 c。这个 case 没有 break，继续执行加 50 的代码，所以返回 53。</p><p>a=9 时按 32 位机器减法得到 FFFFFFFFH，按无符号看超过 7，跳到默认路径，返回 9。无须访问下标 −1。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 40</span>课件第 60 页每轮把结果左移一位，再并入 x 的最低位，随后将 x 逻辑右移。若只做四轮，输入 1101₂ 得什么？</div>
+<p><span class="ans">解　</span>从右往左依次取 1、0、1、1，结果依次是 1、10、101、1011。四位反转后为 1011₂。原程序固定执行 32 轮，高位补入的零也参与反转。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>表项地址等于表基址加下标乘表项宽度。还要读出该处的目标地址，才知道下一条指令在哪。</p></div><div class="refs"><span class="cite">第 6 章课件第 54–60 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=274">题库第 274 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p23"><h2 class="sec"><span class="idx">06</span>连续矩阵和指针表怎样区分</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=63">南京大学 · 袁春风 · P63 多维数组与指针表 · 18:27</a></div>
+<p>先读声明。int a[2][4] 包含两行连续的 int，a+1 跨过一行。int *b[2] 则含两个指针，b+1 只跨过一个指针槽。相同的双下标写法并不保证相同的内存布局。</p>
+<h3 class="sub">按 int 和指针均为 4 B 计算</h3>
+<table class="compact"><thead><tr><th>表达式</th><th>计算方法</th><th>还要读取什么</th></tr></thead>
+<tbody><tr><td>&amp;a[i][j]</td><td>A + 4×(4i+j)</td><td>只求地址，无需读元素</td></tr>
+<tr><td>a[i][j]</td><td>同上</td><td>读取一个 int</td></tr>
+<tr><td>b[i]</td><td>B + 4i</td><td>读取保存的行指针</td></tr>
+<tr><td>b[i][j]</td><td>先取行首，再加 4j</td><td>读取行指针和目标 int</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 41</span>连续矩阵基址为 1000H，指针表基址为 2000H，表中第二项保存 3100H。分别求 a[1][2] 和 b[1][2] 的地址。</div>
+<p><span class="ans">解　</span>矩阵要跨过 4+2=6 个整数，偏移 24 B 即 18H，地址为 1018H。已知基址就能直接算出该地址。</p><p>指针表第二槽在 2004H，读出 3100H。再跨过两个整数，得到 3108H。不能直接把 2004H 加 8 当作元素地址。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 42</span>课件将 int 数组放在 08048A00H，开头四字节为 01 23 45 67。求首元素与指向第二个元素的地址。</div>
+<p><span class="ans">解　</span>小端把 01 放在最低有效字节，首元素为 67452301H。指针前进一个 int 是加 4 B，第二个地址为 08048A04H。数值和地址要分两列。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>若行指针已经在寄存器中，本条指令的访存次数会减少。计数前必须先确定起始状态。</p></div><div class="refs"><span class="cite">第 6 章课件第 62–71 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=282">题库第 282 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p24"><h2 class="sec"><span class="idx">06</span>字段偏移、结构体和联合体</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=64">南京大学 · 袁春风 · P64 结构体布局与访问 · 20:19</a></div>
+<p>结构体各成员按声明先后分配空间。联合体的成员从同一个起点解释存储区。看到基址加常数时，应同时对照字段偏移、读写宽度和指令究竟是在取值还是取址。</p>
+<h3 class="sub">通讯录结构以 08049200H 为基址</h3>
+<table class="compact"><thead><tr><th>成员</th><th>十进制偏移</th><th>首地址</th></tr></thead>
+<tbody><tr><td>id[8]</td><td>0</td><td>08049200H</td></tr>
+<tr><td>name[12]</td><td>8</td><td>08049208H</td></tr>
+<tr><td>unsigned post</td><td>20</td><td>08049214H</td></tr>
+<tr><td>address[100]</td><td>24</td><td>08049218H</td></tr>
+<tr><td>phone[20]</td><td>124</td><td>0804927CH</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 43</span>设 EDX 保存上表基址，post 的值是 210022。比较 movl 20(%edx),%eax 和 leal 20(%edx),%eax。</div>
+<p><span class="ans">解　</span>id 与 name 一共 20 B，正好满足 4 字节对齐。偏移 20 是十进制，等于 14H。两条指令都先得到 08049214H。</p><p>MOV 读取该处 4 B，EAX 得到整数 210022。LEA 不读这个字段，EAX 得到 08049214H，即 post 的地址。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 44</span>若另一版本把 name 改为 16 字节，其余字段不变，post 和 phone 各自向后移动多少？</div>
+<p><span class="ans">解　</span>id 与 name 合计 24 B；post 偏移为 24，phone 偏移为 24+4+100=128。两个成员都后移 4 B，总长由 144 增至 148 B。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>同一字段名不保证相同偏移。遇到指导书与课件的数组长度不同，应从本题声明重新排布。</p></div><div class="refs"><span class="cite">第 6 章课件第 72–82 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=284">题库第 284 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p25"><h2 class="sec"><span class="idx">06</span>结构体对齐与数组步长</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=67">南京大学 · 袁春风 · P67 对齐实例 · 13:42</a></div>
+<p>从偏移 0 开始，为每个成员找满足其对齐要求的最小位置。排完最后一个成员后，再把总长补到整个结构体对齐量的倍数。下面按 char、short、int 分别对齐到 1、2、4 字节。</p>
+<h3 class="sub">按课件 record 的字段顺序排布</h3>
+<table class="compact"><thead><tr><th>成员</th><th>所占偏移</th><th>为什么从这里开始</th></tr></thead>
+<tbody><tr><td>char a</td><td>0</td><td>对齐量为 1</td></tr>
+<tr><td>int b</td><td>4 至 7</td><td>跳过 1 至 3，共填 3 B</td></tr>
+<tr><td>char c</td><td>8</td><td>紧接前一成员</td></tr>
+<tr><td>short d</td><td>10 至 11</td><td>偏移 9 再填 1 B</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 45</span>record R[64] 占多少字节？若允许重新安排字段，把它改成 int b、short d、char a、char c，能省多少？</div>
+<p><span class="ans">解　</span>原顺序总长 12 B，已满足 4 字节对齐。字段净长为 1+4+1+2=8 B，另有 4 B 内部空隙。64 个对象占 768 B。</p><p>新顺序各偏移为 0、4、6、7，总长 8 B。数组占 512 B，节省 256 B。若文件格式或外部 ABI 已固定，则不能自行改变顺序。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 46</span>原数组基址为 1000H，求 R[3].d 的地址。为什么不可以按净长 8 B 算？</div>
+<p><span class="ans">解　</span>跨过三个完整对象后，还要前进 10 B。偏移 3×12+10=46，即 2EH，地址为 102EH。数组步长使用 sizeof，内部填充也要跨过。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>合法下标范围为 0 至 63。尾部填充和对象间的相邻关系都不能扩大数组边界，访问前先检查长度。</p></div><div class="refs"><span class="cite">第 6 章课件第 83–97、100–102、109–112 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=297">题库第 297 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p26"><h2 class="sec"><span class="idx">07</span>从两个模块判断谁定义了符号</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=79">南京大学 · 袁春风 · P79 链接的基本过程 · 14:38</a></div>
+<p>先在每个源文件内区分声明、定义和实际引用，再合并同名的外部符号。编译器要知道类型，链接器要找到定义，装入器要按文件描述建立可运行的地址空间。</p>
+<h3 class="sub">以 main 调用另一个模块中的 swap 为例</h3>
+<table class="compact"><thead><tr><th>源文件中的对象</th><th>在本文件中的身份</th><th>常见位置</th></tr></thead>
+<tbody><tr><td>带初值的全局数组 buf</td><td>定义并可供外部引用</td><td>.data</td></tr>
+<tr><td>只声明并调用的 swap</td><td>需要其他文件提供定义</td><td>UND</td></tr>
+<tr><td>本文件实现的 swap</td><td>定义函数入口</td><td>.text</td></tr>
+<tr><td>文件内 static 辅助函数</td><td>仅本模块可见</td><td>本地代码符号</td></tr>
+<tr><td>普通自动局部变量</td><td>随调用建立</td><td>寄存器或栈</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 47</span>main.o 定义 buf、调用 swap，swap.o 实现 swap、引用 buf。一个模块能不能同时是定义者和使用者？</div>
+<p><span class="ans">解　</span>按符号逐个检查。对 buf，main.o 提供定义，swap.o 提出需求。对 swap，方向恰好相反。可见“未定义”只描述某符号在当前文件中的状态。</p><p>先给两条跨文件引用各找到定义，再决定代码和数据放在哪里。即使两个名字都能解析，引用中的地址也可能仍需修补。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 48</span>若把 swap.o 的 swap 改为文件内 static，而 main.o 仍调用外部 swap，会怎样？</div>
+<p><span class="ans">解　</span>这个本地符号只能在自身模块中使用。即使名字一样，也不能满足 main.o 的外部引用。没有其他外部定义时，链接可执行文件会报未定义引用。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>函数原型提供调用所需的类型信息。只有声明不等于具有函数体的定义，也不能把声明直接记作弱定义。</p></div><div class="refs"><span class="cite">第 7 章课件第 4–22、36–41 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=336">题库第 336 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p27"><h2 class="sec"><span class="idx">07</span>读 ELF 头、节头和装入段</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=82">南京大学 · 袁春风 · P82 ELF 头与节表 · 25:39</a></div>
+<p>需要定位某个表项时，用文件起点作为坐标。需要判断执行时能否写入时，改看装入段的虚拟地址和权限。节头服务于链接与分析，程序头描述装入。</p>
+<h3 class="sub">三类位置分别从哪里量起</h3>
+<table class="compact"><thead><tr><th>所求位置</th><th>参照点</th><th>计算方法</th></tr></thead>
+<tbody><tr><td>第 i 个节头</td><td>文件开头</td><td>节头表偏移 + i × 表项大小</td></tr>
+<tr><td>节中某个字节</td><td>该节在文件中的起点</td><td>节文件偏移 + 节内偏移</td></tr>
+<tr><td>段内文件数据的运行地址</td><td>段起始虚拟地址</td><td>段基址 + 文件位置 − 段文件偏移</td></tr>
+<tr><td>内存额外补零区</td><td>文件初始化部分之后</td><td>p_memsz − p_filesz</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 49</span>课件 main.o 的节头表从十进制 516 开始，每项 40 B，共 15 项。求整张表的字节区间和下标 3 的起点。</div>
+<p><span class="ans">解　</span>总长度为 15×40=600 B。用左闭右开区间记为 [516,1116)，最后一个有效字节为 1115。下标从 0 开始，故第 3 号表项起点为 516+120=636。</p><p>另一个文件 test.o 的 .text 从 34H 开始，长 5BH，末端为 8FH，不含该位置。.data 从 90H 开始，中间空出 1 B。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 50</span>课件中的可写 LOAD 从虚拟地址 08049F0CH 开始，文件长度 108H，内存长度 110H。哪些地址需要补零？</div>
+<p><span class="ans">解　</span>差额为 8 B。起点加 108H 得 0804A014H，起点加 110H 得 0804A01CH。补零范围是 0804A014H 至 0804A01BH，含两端。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>.bss 可以在内存中占空间而不在文件中逐字节保存零。节的大小和文件中的有效载荷要分别统计。</p></div><div class="refs"><span class="cite">第 7 章课件第 18–34 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=347">题库第 347 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p28"><h2 class="sec"><span class="idx">07</span>同名定义与静态库扫描顺序</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=90">南京大学 · 袁春风 · P90 静态库的扫描顺序 · 10:16</a></div>
+<p>把已选入的模块、已获得的定义和仍未满足的引用分别记在纸上。普通目标文件直接加入。传统静态库扫描只抽取能满足当前需求的成员，并在库内继续处理新需求。</p>
+<h3 class="sub">从左到右模拟一次链接</h3>
+<table class="compact"><thead><tr><th>当前输入</th><th>新增需求</th><th>尚未满足的符号</th></tr></thead>
+<tbody><tr><td>func.o</td><td>需要 x、y</td><td>x、y</td></tr>
+<tr><td>libx.a</td><td>提供 x，另需 z</td><td>y、z</td></tr>
+<tr><td>liby.a</td><td>提供 y</td><td>z</td></tr>
+<tr><td>libz.a</td><td>提供 z</td><td>空集</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 51</span>func.o 同时需要库 X、Y，只有 X 需要 Z。若三个库各出现一次，列出全部可行顺序。</div>
+<p><span class="ans">解　</span>先放 func.o，让 x 和 y 都成为待解析引用。Z 必须出现在 X 后面，因为只有选入 X 中的成员后，才出现对 z 的需求。Y 可以放在这对库之前、之间或之后。</p><p>可行顺序为 XYZ、XZY、YXZ。若先扫描 Z 再扫描 X，传统单遍扫描不会自动回到已经经过的库。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 52</span>两个文件各写一个有外部链接的 int x=10 和 int x=20，能否调整顺序来选中某个值？</div>
+<p><span class="ans">解　</span>这是两个同名强定义，普通链接会报告重复定义。应保留一处定义，另一处使用 extern 声明。库的先后顺序不能修复已经同时选入的两个强定义。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>未初始化的暂定定义是否按 COMMON 处理取决于编译选项。答题时先说明采用的模型。</p></div><div class="refs"><span class="cite">第 7 章课件第 42–59 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=366">题库第 366 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p29"><h2 class="sec"><span class="idx">07</span>为什么同一条 CALL 分别填 9 和 7</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=92">南京大学 · 袁春风 · P92 PC 相对重定位 · 20:29</a></div>
+<p>i386 相对重定位中，S 为目标符号地址，P 为待修改字段的首地址，A 为原字段中的加数。E8 占 1 B，后面是 4 B 位移。原字段 FC FF FF FF 解释成 −4，正好从 P 修正到 P+4。</p>
+<h3 class="sub">两份题设都给出 main 长 12H，swap 按 4 B 对齐</h3>
+<table class="compact"><thead><tr><th>位置</th><th>课件第 68 页</th><th>题库第 331 页</th></tr></thead>
+<tbody><tr><td>main 首址</td><td>08048380H</td><td>08048386H</td></tr>
+<tr><td>未对齐末端</td><td>08048392H</td><td>08048398H</td></tr>
+<tr><td>补齐后的目标 S</td><td>08048394H</td><td>08048398H</td></tr>
+<tr><td>位移字段首址 P</td><td>08048387H</td><td>0804838DH</td></tr>
+<tr><td>顺序后继 P+4</td><td>0804838BH</td><td>08048391H</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 53</span>CALL 在 main 内偏移 6 处。分别给出两套题设中链接后的五字节机器码。</div>
+<p><span class="ans">解　</span>课件中 S−(P+4)=94H−8BH=9。操作码 E8 不动，低字节先写，得到 E8 09 00 00 00。题库中 98H−91H=7，得到 E8 07 00 00 00。</p><p>用执行规则验算，8BH+9=94H，91H+7=98H。两次起点改变了 6 B，目标只改变 4 B，差异来自对齐填充。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 54</span>若改为绝对重定位，buf 在 08049620H，指针 bufp0 紧跟 8 B 的 buf，并保存 &amp;buf[0]。求槽地址和内容。</div>
+<p><span class="ans">解　</span>槽地址是 08049628H。绝对引用按 S+A 填，A=0，槽中应存 08049620H，小端字节为 20 96 04 08。存放位置和所存地址相差 8 B。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>若已用后继地址相减，就不要再减 4。若使用 S+A−P，才把原加数 −4 代入一次。</p></div><div class="refs"><span class="cite">第 7 章课件第 60–73 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=373">题库第 373 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p30"><h2 class="sec"><span class="idx">07</span>动态链接时哪一处内容会改变</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=96">南京大学 · 袁春风 · P96 动态链接入门 · 20:13</a></div>
+<p>共享库可能被放到不同基址。位置无关代码尽量使用模块内固定距离，并通过数据表间接取得外部地址。下面按课件中的 i386 延迟绑定过程分析。</p>
+<h3 class="sub">把代码入口、指针槽和槽内地址分开</h3>
+<table class="compact"><thead><tr><th>部件</th><th>存放内容</th><th>执行时的角色</th></tr></thead>
+<tbody><tr><td>调用点</td><td>一条相对 CALL</td><td>先去本模块的 PLT 入口</td></tr>
+<tr><td>PLT</td><td>短跳转代码</td><td>按 GOT 中的地址间接跳转</td></tr>
+<tr><td>GOT</td><td>地址或待解析信息</td><td>保存当前可用的目的地址</td></tr>
+<tr><td>动态链接器</td><td>符号查找与绑定逻辑</td><td>首次需要时找出函数并更新槽</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 55</span>地址 0804845BH 处有 E8 EC FE FF FF。求第一次跳到的位置。解析成功后，第二次调用还需要经过哪里？</div>
+<p><span class="ans">解　</span>后继为 08048460H。小端位移 FFFFFEECH 是 −114H，因此首先到 0804834CH 的 PLT 入口。该入口通过地址 08049590H 的 GOT 槽跳转。</p><p>首次槽内容引向解析路径。动态链接器找到 ext 后，把入口地址写回槽。再次调用仍经过同一条 CALL 和 PLT 入口，但可从槽内直接取得 ext 的地址。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 56</span>若整个模块移动 1000H，而调用点和本模块的 PLT 入口一起移动，相对 CALL 需要改写吗？</div>
+<p><span class="ans">解　</span>新位移为 (目标+1000H)−(后继+1000H)，增量相消。外部函数可能在另一个模块，因而它的绝对入口仍需由相应的地址槽提供。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>延迟绑定是一种策略。若题设采用立即绑定，装入时就可能已完成符号解析，不必等待第一次调用。</p></div><div class="refs"><span class="cite">第 7 章课件第 81–97 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=390">题库第 390 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p31"><h2 class="sec"><span class="idx">08</span>从段映射到虚拟页与写时复制</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV1RK4y1R7Kf/?p=9">CSAPP · 计算机与移动通信 · P9 虚拟内存 · 31:13</a></div>
+<p>进程看到的是自己的虚拟地址空间。地址先按页大小分为虚拟页号与页内偏移，查映射得到物理页框，再拼回不变的偏移。两个进程可以用不同的虚拟地址映射同一页框。</p>
+<h3 class="sub">4 KiB 页的地址拆分</h3>
+<table class="compact"><thead><tr><th>虚拟地址</th><th>页起点</th><th>页内偏移</th></tr></thead>
+<tbody><tr><td>080482C0H</td><td>08048000H</td><td>2C0H</td></tr>
+<tr><td>080497D0H</td><td>08049000H</td><td>7D0H</td></tr>
+<tr><td>0804A324H</td><td>0804A000H</td><td>324H</td></tr>
+<tr><td>0804AFFCH</td><td>0804A000H</td><td>FFCH</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 57</span>题库第 8 章应用 2 已装入代码页，两个合法数据页尚未驻留。依次访问表中后三个地址，每次读写 4 B，会产生几次首次缺页？</div>
+<p><span class="ans">解　</span>页大小为 1000H，清掉低三位十六进制数即可得到页起点。第一次访问 08049000H 所在页，第二次访问 0804A000H 所在页，各需调入一次。</p><p>第三次仍在第二个数据页。FFCH 到 FFFH 恰为 4 B，不跨页。假定中途没有置换且权限允许，总计两次。若改从 FFEH 开始，则还涉及下一页。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 58</span>父子进程以写时复制方式共享一个私有页。子进程首次写入，父进程不写。需要几个物理页框？</div>
+<p><span class="ans">解　</span>开始共用 1 个页框。子进程写入时取得自己的副本，父进程仍看到原页，共 2 个。真正的共享可写映射则可让双方观察同一页的变化。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>页面暂时不驻留和地址根本没有有效映射需要分开判断。只有合法访问才可能在补页后继续。</p></div><div class="refs"><span class="cite">第 8 章课件第 4–13、17–19 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=413">题库第 413 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p32"><h2 class="sec"><span class="idx">08</span>从命令行到进程切换</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=95">南京大学 · 袁春风 · P95 可执行文件装入 · 14:47</a></div>
+<p>把创建进程、替换程序和交出处理器分开。前台命令的常见过程是 shell 建立子进程，子进程装入目标程序，父进程等待并回收退出状态。每次进入内核不一定都发生切换。</p>
+<h3 class="sub">沿时间线追踪身份</h3>
+<table class="compact"><thead><tr><th>动作</th><th>进程身份</th><th>随后执行什么</th></tr></thead>
+<tbody><tr><td>fork 成功</td><td>多出子进程</td><td>父进程取得子 PID，子进程取得 0</td></tr>
+<tr><td>execve 成功</td><td>调用者 PID 保留</td><td>原用户映像被替换，从新入口继续</td></tr>
+<tr><td>调度切换</td><td>CPU 改为运行另一进程</td><td>保存原现场，恢复下一现场</td></tr>
+<tr><td>子进程退出</td><td>父进程可回收其状态</td><td>等待前台命令的 shell 恢复执行</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 59</span>课件命令为 ld -o test main.o test.o。argc 为多少？argv 中最后两项是什么？若 execve 成功，原调用后的语句还会执行吗？</div>
+<p><span class="ans">解　</span>命令名也计入实参，依次是 ld、-o、test、main.o、test.o，故 argc=5。argv[4] 指向 test.o，argv[5] 是空指针，不计入 argc。</p><p>成功后执行新映像，原调用点不再返回。失败时才可能返回原程序处理错误。动态链接程序通常还会先经过解释器及启动代码。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 60</span>题库中四个进程的存在区间依次为 [1,7)、[5,6)、[3,8)、[2,4)。哪一对不并发？</div>
+<p><span class="ans">解　</span>对任意一对取较晚起点和较早终点。只有前者严格小于后者才有重叠。P2 从 5 开始，P4 在 4 已结束，只有这对不并发，其他五对都有交集。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>并发看时间区间是否交叠。单核上不同进程可以交错执行，不能据此推断它们同一瞬间都在执行。</p></div><div class="refs"><span class="cite">第 8 章课件第 14–22 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=417">题库第 417 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p33"><h2 class="sec"><span class="idx">08</span>逐拍跟踪变长指令与栈写入</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV19J411T7rq/?p=42">南京大学 · 袁春风 · P42 传送指令的执行 · 05:04</a></div>
+<p>每一步记录当前 EIP、指令长度、数据地址、写回位置和下一条 EIP。一次取回的数据可能包括下一条指令的开头。顺序地址只增加当前指令实际消费的字节数。</p>
+<h3 class="sub">课件第 27 页的六条指令，地址只写低四位</h3>
+<table class="compact"><thead><tr><th>起点</th><th>机器字节</th><th>下一个顺序地址</th></tr></thead>
+<tbody><tr><td>8394H</td><td>55</td><td>8395H</td></tr>
+<tr><td>8395H</td><td>89 E5</td><td>8397H</td></tr>
+<tr><td>8397H</td><td>8B 45 0C</td><td>839AH</td></tr>
+<tr><td>839AH</td><td>03 45 08</td><td>839DH</td></tr>
+<tr><td>839DH、839EH</td><td>5D、C3</td><td>先到 839EH，再由 RET 改写 EIP</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 61</span>另一个版本从 080483D4H 开始执行 55H。ESP=BFFF0000H，EBP=BFFF0020H。写出数据地址、四个字节和下条 EIP。</div>
+<p><span class="ans">解　</span>55H 是 push %ebp。ESP 先减 4，得到 BFFEFFFCH。把旧 EBP 按小端写到该处，递增地址上的四字节为 20 00 FF BF。</p><p>此时 EBP 尚未改变，EIP 只加 1，得到 080483D5H。随后 89 E5 才把新 ESP 复制给 EBP。若直接加 4，就会跳过部分指令。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 62</span>回到表中的六条指令。若只计数据访问，两个参数已在栈上，总共读写几次？</div>
+<p><span class="ans">解　</span>push 写一次，寄存器间 mov 不读数据内存。两条带 EBP 偏移的指令各读一次。pop 读回旧 EBP，ret 读取返回地址，共 4 读、1 写。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>两版 add 的首地址和指令条数不同。先抄本题机器字节，再逐条计算，不能从另一版沿用 EIP。</p></div><div class="refs"><span class="cite">第 8 章课件第 24–43 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=428">题库第 428 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p34"><h2 class="sec"><span class="idx">08</span>执行后从哪里继续</h2>
+<div class="course"><a href="https://www.bilibili.com/video/BV1RK4y1R7Kf/?p=8">CSAPP · 计算机与移动通信 · P8 异常控制流 · 42:53</a></div>
+<p>先排查普通控制转移，再看同步异常或异步中断。对每个事件回答三个问题：是谁触发的、系统能否处理、处理后从哪条指令恢复。最后才判断是否发生进程切换。</p>
+<h3 class="sub">按事件来源判断后继</h3>
+<table class="compact"><thead><tr><th>事件</th><th>触发原因</th><th>可能的去向</th></tr></thead>
+<tbody><tr><td>普通 CALL</td><td>程序主动调用</td><td>保存后继，转到目标函数</td></tr>
+<tr><td>合法缺页</td><td>本次访问的页尚未驻留</td><td>补页后重试当前指令</td></tr>
+<tr><td>整数除零</td><td>当前除法指令的除数为零</td><td>必须先处理原因，不能直接照常继续</td></tr>
+<tr><td>时钟中断</td><td>外部异步事件</td><td>在指令边界响应，可能进入调度</td></tr>
+</tbody></table><div class="qa"><div class="q"><span class="num">例题 63</span>课件中 EDX=7FFFFFFFH，EAX=2，执行 leal (%edx,%eax,1),%eax。得到什么？一定会出现溢出异常吗？</div>
+<p><span class="ans">解　</span>这条指令计算两个寄存器之和并保留低 32 位。结果是 80000001H。按补码读为 −2147483647。它不会解引用这个地址，也不更新算术标志。</p><p>该机器结果可以从指令直接推出。若换成标准 C 中两个有符号 int 相加，数学值超出范围，不能据此保证所有编译结果相同。</p></div>
+<div class="qa"><div class="q"><span class="num">变式 64</span>题库应用 2 的静态整数 k 没有显式初始化，执行整数除法前也未改写。能否继续把后面的访存全部列为已发生？</div>
+<p><span class="ans">解　</span>静态存储期的 k 初始为 0。按题设执行到以 k 为除数的机器指令时会先出现除零故障。若要讨论后面的访问，应另行假定故障已处理，或 k 初值改成非零。</p></div>
+<div class="box key"><div class="t">检查方法</div><p>算术标志、异常和进程切换属于不同层次。进入内核处理事件后完全可能仍返回原进程。</p></div><div class="refs"><span class="cite">第 8 章课件第 43–52 页</span>　·　<a href="https://1iusha.github.io/computer-systems/bank/notes.pdf#page=438">题库第 438 页</a>　·　<a href="#p2">资料索引</a></div>
+</section>
+<section class="page" id="p35"><h2 class="sec"><span class="idx">Σ</span>考前速查表</h2>
+<p>先在草稿上写清字长、类型、字节序与地址单位。算完再按最后一列回看原例，检查条件是否相同。</p><table class="compact"><thead><tr><th>考点</th><th>落笔前先确认</th><th>回看</th></tr></thead>
+<tbody><tr><td>模型机</td><td>总访存 = 取指 + 读数据 + 写数据，寄存器传送单独算。</td><td><a href="#p3">03</a></td></tr>
+<tr><td>补码</td><td>最高位为 1 时，用无符号值减 2ⁿ。比较前先提升。</td><td><a href="#p7">07</a></td></tr>
+<tr><td>单精度</td><td>先判断 E 是否为 0 或 255，正规数再减偏置 127。</td><td><a href="#p9">09</a></td></tr>
+<tr><td>比较</td><td>无符号小于看 CF，有符号小于看 SF 与 OF 是否不同。</td><td><a href="#p11">11</a></td></tr>
+<tr><td>负数右移</td><td>除以 32 向零截断，负数先加 31 再算术右移 5 位。</td><td><a href="#p13">13</a></td></tr>
+<tr><td>寻址</td><td>先算 D+B+I×S，再看 MOV 取值还是 LEA 取址。</td><td><a href="#p15">15</a></td></tr>
+<tr><td>栈帧</td><td>标准 i386 帧，旧 EBP 在 +0，返址在 +4，首参在 +8。</td><td><a href="#p19">19</a></td></tr>
+<tr><td>数组</td><td>连续矩阵按整行跨越，指针数组要先读取行地址。</td><td><a href="#p23">23</a></td></tr>
+<tr><td>结构体</td><td>成员逐一对齐，最后把总长补到最大对齐量的倍数。</td><td><a href="#p25">25</a></td></tr>
+<tr><td>重定位</td><td>绝对 S+A，相对 S+A−P。E8 的 P 在操作码后一字节。</td><td><a href="#p29">29</a></td></tr>
+<tr><td>装入</td><td>段内补零长度为 p_memsz−p_filesz。4 KiB 页保留低 12 位。</td><td><a href="#p31">31</a></td></tr>
+<tr><td>执行</td><td>CALL 保存后继地址，RET 取回。缺页修复后重试原指令。</td><td><a href="#p33">33</a></td></tr>
+</tbody></table><div class="box key"><div class="t">同类题的条件差异</div><p>第 5 章先看内存中是 A0H 还是 B0H。第 6 章核对 name 的长度是 12 还是 16。第 7 章先对齐，再算后继地址和目标的差。</p></div><div class="refs"><a href="#p2">资料索引</a>　·　<a href="https://1iusha.github.io/computer-systems/bank/">配套题库</a>　·　<a href="https://1iusha.github.io/computer-systems/">在线阅读</a></div>
+</section>
+</body></html>

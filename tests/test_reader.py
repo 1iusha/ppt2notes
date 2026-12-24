@@ -26,7 +26,7 @@ class Reader(unittest.TestCase):
     def test_live_sources(self):
         for name, slug, count, videos in [('数字逻辑设计', 'logic-design', 32, 28),
                                           ('离散数学', 'discrete-math', 41, 8),
-                                          ('计算机系统基础', 'computer-systems', 138, 32)]:
+                                          ('计算机系统基础', 'computer-systems-notes', 64, 32)]:
             with self.subTest(course=name):
                 source = ROOT / 'examples' / name / 'course.html'
                 folder = self.build(source, slug)
@@ -39,17 +39,42 @@ class Reader(unittest.TestCase):
                 for file in ['reader.js', 'style.css', 'mark.svg', 'surface.svg']:
                     self.assertEqual((folder / file).read_bytes(), (WEB / 'assets/reader' / file).read_bytes())
 
+    def test_systems_lecture_links(self):
+        import fitz
+        src = ROOT / 'examples' / '计算机系统基础'
+        pdf = src / '计算机系统基础-课件与题库精讲.pdf'
+        folder = self.build(src / 'course.html', 'computer-systems-notes',
+                            '--related', '配套题库', './bank/', '--pdf', pdf, '--page-links')
+        page = html.fromstring((folder / 'index.html').read_text(encoding='utf-8'))
+        self.assertIn('./bank/', page.xpath('//*[@id="courses"]//a/@href'))
+        self.assertEqual(page.xpath('//div[@class="chapterline"]/a/@href'),
+                         [f'notes.pdf#page={n}' for n in range(2, 36)])
+        lessons = page.xpath('//section[@data-kind="lesson"]')
+        self.assertEqual(len(lessons), 32)
+        with fitz.open(pdf) as doc:
+            self.assertEqual(len(doc), 35)
+            titles = [(title, n) for level, title, n in doc.get_toc() if level == 2]
+            self.assertEqual(titles, [(el.find('h1').text_content(), n)
+                                      for n, el in enumerate(lessons, 3)])
+            for n, el in enumerate(lessons, 3):
+                self.assertEqual(el.get('id'), f'p{n}')
+                self.assertEqual(len(el.find_class('qa')), 2)
+                self.assertEqual(len(el.find_class('watch')), 1)
+                links = {link.get('uri') for link in doc[n-1].get_links()}
+                for url in el.xpath('.//a[starts-with(@href, "https://")]/@href'):
+                    self.assertIn(url, links)
+
     def test_systems_question_links(self):
         import fitz
         import re
         src = ROOT / 'examples' / '计算机系统基础'
         pdf = src / '计算机系统基础-期末题库与课件大题详解.pdf'
-        args = ['--related', '数字逻辑', '../', '--related', '离散数学', '../discrete-math/']
-        folder = self.build(src / 'course.html', 'computer-systems', *args)
+        args = ['--related', '返回精讲', '../']
+        folder = self.build(src / 'bank.html', 'computer-systems', *args)
         self.assertNotIn('notes.pdf', (folder / 'index.html').read_text(encoding='utf-8'))
-        self.build(src / 'course.html', 'computer-systems', *args, '--pdf', pdf, '--page-links')
+        self.build(src / 'bank.html', 'computer-systems', *args, '--pdf', pdf, '--page-links')
         page = html.fromstring((folder / 'index.html').read_text(encoding='utf-8'))
-        self.assertEqual(page.xpath('//*[@id="courses"]//a/@href'), ['#home', '../', '../discrete-math/'])
+        self.assertEqual(page.xpath('//*[@id="courses"]//a/@href'), ['#home', '../'])
         with fitz.open(pdf) as doc:
             self.assertEqual(len(doc), 442)
             for href in page.xpath('//a[starts-with(@href, "notes.pdf#page=")]/@href'):

@@ -25,7 +25,8 @@ class Reader(unittest.TestCase):
 
     def test_live_sources(self):
         for name, slug, count, videos in [('数字逻辑设计', 'logic-design', 32, 28),
-                                          ('离散数学', 'discrete-math', 41, 8)]:
+                                          ('离散数学', 'discrete-math', 41, 8),
+                                          ('计算机系统基础', 'computer-systems', 138, 32)]:
             with self.subTest(course=name):
                 source = ROOT / 'examples' / name / 'course.html'
                 folder = self.build(source, slug)
@@ -37,6 +38,30 @@ class Reader(unittest.TestCase):
                 self.assertNotIn('自测', page.text_content())
                 for file in ['reader.js', 'style.css', 'mark.svg', 'surface.svg']:
                     self.assertEqual((folder / file).read_bytes(), (WEB / 'assets/reader' / file).read_bytes())
+
+    def test_systems_question_links(self):
+        import fitz
+        import re
+        src = ROOT / 'examples' / '计算机系统基础'
+        pdf = src / '计算机系统基础-期末题库与课件大题详解.pdf'
+        args = ['--related', '数字逻辑', '../', '--related', '离散数学', '../discrete-math/']
+        folder = self.build(src / 'course.html', 'computer-systems', *args)
+        self.assertNotIn('notes.pdf', (folder / 'index.html').read_text(encoding='utf-8'))
+        self.build(src / 'course.html', 'computer-systems', *args, '--pdf', pdf, '--page-links')
+        page = html.fromstring((folder / 'index.html').read_text(encoding='utf-8'))
+        self.assertEqual(page.xpath('//*[@id="courses"]//a/@href'), ['#home', '../', '../discrete-math/'])
+        with fitz.open(pdf) as doc:
+            self.assertEqual(len(doc), 442)
+            for href in page.xpath('//a[starts-with(@href, "notes.pdf#page=")]/@href'):
+                self.assertTrue(1 <= int(href.split('=')[-1]) <= len(doc))
+            examples = [n for level, title, n in doc.get_toc() if level == 3 and title.startswith('例 ')]
+            self.assertEqual([int(q.xpath('.//a/@href')[0].split('=')[-1]) for q in page.find_class('qa')], examples)
+            keys = ''.join(re.findall(r'^[A-D]+$', doc[-1].get_text(), re.M))
+            marked = page.xpath('//div[@class="item"]/p/b[starts-with(text(), "选 ")]/text()')
+            self.assertEqual(len(marked), 189)
+            self.assertEqual(''.join(k[-1] for k in marked), keys)
+        for label, count in [('单选', 189), ('问', 100), ('应用', 99)]:
+            self.assertEqual(len(page.xpath(f'//h3[starts-with(text(), "{label} ")]')), count)
 
     def test_no_custom_theme_or_quiz(self):
         raw = (WEB / 'templates/course.html').read_text(encoding='utf-8')

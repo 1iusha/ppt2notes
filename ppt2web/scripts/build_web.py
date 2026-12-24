@@ -99,6 +99,12 @@ def section(page, n, chapters, page_links):
             a.set('href', '#home')
         elif not a.get('href').startswith('#'):
             a.attrib.update({'target': '_blank', 'rel': 'noopener'})
+    for ref in page.xpath('.//span[@data-ref-page]'):
+        number = ref.attrib.pop('data-ref-page')
+        require(re.fullmatch(r'[1-9][0-9]*', number), '引用页码须为正整数')
+        if page_links:
+            ref.tag = 'a'
+            ref.attrib.update({'href': f'notes.pdf#page={number}', 'target': '_blank', 'rel': 'noopener'})
     for table in page.xpath('.//table'):
         cells = table.xpath('.//td')
         small = (bool(cells) and all(cell.text_content().strip() in ('0', '1') for cell in cells)
@@ -163,11 +169,10 @@ def website(doc, slug, parent, attached=False, page_links=False, related=None):
         secondary = f'<a class="outline" href="notes.pdf" target="_blank" rel="noopener">{icon("file")}预览 PDF</a>'
         fallback = '，或直接<a href="notes.pdf">打开 PDF</a>'
     back = f'<a href="../">{esc(parent)} {icon("diag")}</a>' if parent else ''
-    if related:
-        label, path = related
+    for label, path in related or []:
         require(not parent and label.strip() and re.fullmatch(r'(?:\.\./|\./)?(?:[a-z0-9-]+/)*', path)
                 and path, '请给出同站课程名称和相对目录，勿与 --parent 混用')
-        back = f'<a href="{esc(path)}">{esc(label)} {icon("diag")}</a>'
+        back += f'<a href="{esc(path)}">{esc(label)} {icon("diag")}</a>'
     hint = esc(cover.get('data-hint',''))
     shell = Template((ASSETS / 'shell.html').read_text(encoding='utf-8'))
     return shell.substitute(title=title, slug=slug, legacy=legacy, length=' long' if len(name)>4 else '',
@@ -221,7 +226,7 @@ if __name__ == '__main__':
     parser.add_argument('html', type=Path)
     parser.add_argument('--slug', required=True, help='unique course id')
     parser.add_argument('--out', type=Path, required=True, help='dedicated site directory')
-    parser.add_argument('--related', nargs=2, metavar=('NAME','PATH'), help='sibling course and relative directory')
+    parser.add_argument('--related', action='append', nargs=2, metavar=('NAME','PATH'), help='sibling course and relative directory (repeatable)')
     parser.add_argument('--check', action='store_true', help='compare against a clean rebuild without editing the site')
     parser.add_argument('--parent', help='label for an optional link to ../')
     parser.add_argument('--pdf', type=Path, help='optional existing PDF for preview and download')

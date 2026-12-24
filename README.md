@@ -7,9 +7,13 @@
 | 打印、批注、考前复习 | [ppt2notes](SKILL.md) | [讲义 HTML](templates/notes.html) | A4 PDF，带目录、例题和速查表 |
 | 在手机或电脑上阅读 | [ppt2web](ppt2web/SKILL.md) | [网页 HTML](ppt2web/templates/course.html) | 静态网站，支持视频目录、搜索、速查和阅读进度 |
 
-**在线阅读**　[数字逻辑](https://1iusha.github.io/)　·　[离散数学](https://1iusha.github.io/discrete-math/)　·　[网页源稿与构建参数](examples/README.md#在线阅读页)
+**在线阅读**　[计算机系统基础](https://1iusha.github.io/computer-systems/)　·　[数字逻辑](https://1iusha.github.io/)　·　[离散数学](https://1iusha.github.io/discrete-math/)　·　[网页源稿与构建参数](examples/README.md#在线阅读页)
 
-**打印样张与原课件**　[数字逻辑设计 · 18 页](examples/数字逻辑设计/数字逻辑设计-知识点与例题精讲.pdf)　·　[计算机系统基础 · 23 页](examples/计算机系统基础/计算机系统基础-知识点与例题精讲.pdf)　·　[离散数学 · 26 份课件](雨课堂课件/离散数学/README.md)
+**计算机系统基础**　[期末讲义 · 442 页](examples/计算机系统基础/计算机系统基础-期末题库与课件大题详解.pdf)　·　[题型索引](https://1iusha.github.io/computer-systems/#p2)　·　[考前速查](https://1iusha.github.io/computer-systems/#p76)
+
+覆盖第 1、3 至 8 章。网页版可搜索 138 组课件大题、189 道单选、99 道应用题和 100 个问答，并按题跳转到 PDF。
+
+**打印样张与原课件**　[数字逻辑设计 · 18 页](examples/数字逻辑设计/数字逻辑设计-知识点与例题精讲.pdf)　·　[计算机系统基础旧版 · 23 页](examples/计算机系统基础/计算机系统基础-知识点与例题精讲.pdf)　·　[离散数学 · 26 份课件](雨课堂课件/离散数学/README.md)
 
 ## 从自己的课件开始
 

@@ -72,7 +72,7 @@ with sync_playwright() as pw:
         tab.click('#resume')
         tab.wait_for_selector(first+':visible')
         capture('lesson')
-        pdf_page = 1
+        pdf_page = 0
         for n in range(2,total+2):
             tab.evaluate('n => location.hash = "p"+n', n)
             tab.wait_for_selector(f'#p{n}:visible')

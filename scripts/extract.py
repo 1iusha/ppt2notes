@@ -1,14 +1,7 @@
-# -*- coding: utf-8 -*-
-"""把一个 .pptx 拆成逐页文本 JSON，供后续整理知识点。
-
-用法： py -3.14 extract.py src/xxx.pptx out/xxx.json
-输出： {"file":..., "slides":[{"no":1,"title":"...","text":["..."],"table":[[...]], "notes":"..."}]}
-"""
+"""Extract PPTX text, notes and tables, or PDF text by page. Never guess OCR text."""
+import argparse
 import json
-import os
-import sys
-
-from pptx import Presentation
+from pathlib import Path
 
 
 def shape_texts(shapes):
@@ -33,7 +26,9 @@ def shape_texts(shapes):
     return out
 
 
-def main(src, dst):
+def from_pptx(src):
+    from pptx import Presentation
+
     prs = Presentation(src)
     slides = []
     for i, s in enumerate(prs.slides, 1):
@@ -52,12 +47,46 @@ def main(src, dst):
         slides.append({"no": i, "title": title, "text": text,
                        "tables": [x["table"] for x in items if not isinstance(x, str)],
                        "notes": notes})
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    with open(dst, "w", encoding="utf-8") as f:
-        json.dump({"file": os.path.basename(src), "slides": slides}, f,
-                  ensure_ascii=False, indent=1)
-    print(f"{os.path.basename(src)}: {len(slides)} slides -> {dst}")
+    return slides
 
 
-if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+def from_pdf(src):
+    import pymupdf
+
+    slides = []
+    with pymupdf.open(src) as doc:
+        if doc.needs_pass:
+            raise ValueError('请先提供已解锁的 PDF')
+        for number, page in enumerate(doc, 1):
+            text = page.get_text('text', sort=True)
+            lines = [line.strip() for line in text.splitlines() if line.strip()]
+            slides.append({'no': number, 'title': '', 'text': lines, 'tables': [],
+                           'notes': '', 'needs_ocr': not lines})
+    return slides
+
+
+def main(src, dst):
+    src, dst = Path(src), Path(dst)
+    if dst.suffix.lower() != '.json' or (dst.exists() and dst.samefile(src)):
+        raise ValueError('输出请使用独立的 .json 文件')
+    if src.suffix.lower() == '.pdf':
+        slides = from_pdf(src)
+    elif src.suffix.lower() == '.pptx':
+        slides = from_pptx(src)
+    else:
+        raise ValueError('仅支持 .pptx 和 .pdf，旧版 PPT 请先转换为 PPTX')
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(json.dumps({'file': src.name, 'slides': slides},
+                              ensure_ascii=False, indent=2), encoding='utf8')
+    missing = sum(row.get('needs_ocr', False) for row in slides)
+    print(f'{src.name} → {dst}，共 {len(slides)} 页')
+    if missing:
+        print(f'{missing} 页未提取到文字，请核对空白页或补做 OCR。')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source', type=Path)
+    parser.add_argument('output', type=Path)
+    args = parser.parse_args()
+    main(args.source, args.output)

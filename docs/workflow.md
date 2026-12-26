@@ -33,6 +33,13 @@ python scripts/extract.py course/demo/raw/chapter1.pptx course/demo/out/chapter1
 
 ### 雨课堂 PDF
 
+```sh
+python -m pip install pymupdf
+python scripts/extract.py course/demo/raw/chapter1.pdf chapter1.json
+```
+
+可以直接输出到当前目录。每一页都有 `no` 和 `text` 字段。未提取到文字的页面保留原页码，标记为 `needs_ocr: true`，不自动识别图片。PDF 不推断标题、表格结构或备注。提取到文字的页面仍可能含图片公式。
+
 先按文件名、章号和页数建索引，标出重复页、缺章和作业页。图片型 PDF 可用 PyMuPDF 渲染页图，再用 OCR 定位文字。对照原图复核取反线、上下标、图表和公式。保留原始页码，补充练习单独标明。
 
 ## 整理内容

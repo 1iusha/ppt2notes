@@ -80,7 +80,7 @@ def validate(doc):
     return pages, chapters, extra
 
 
-def section(page, n, chapters, page_links):
+def section(page, n, chapters, page_links, related):
     kind = page.get('data-kind', 'lesson')
     label = '复习工具'
     for ch in chapters:
@@ -99,6 +99,15 @@ def section(page, n, chapters, page_links):
             a.set('href', '#home')
         elif not a.get('href').startswith('#'):
             a.attrib.update({'target': '_blank', 'rel': 'noopener'})
+    # A standalone build keeps readable citations even without a sibling course.
+    destinations = dict(related or [])
+    for ref in page.xpath('.//span[@data-related]'):
+        label = ref.attrib.pop('data-related')
+        anchor = ref.attrib.pop('data-section', '')
+        require(re.fullmatch(r'p[1-9][0-9]*', anchor), '跨课程引用须指向 pN')
+        if label in destinations:
+            ref.tag = 'a'
+            ref.set('href', destinations[label] + 'index.html#' + anchor)
     for ref in page.xpath('.//span[@data-ref-page]'):
         number = ref.attrib.pop('data-ref-page')
         require(re.fullmatch(r'[1-9][0-9]*', number), '引用页码须为正整数')
@@ -182,7 +191,7 @@ def website(doc, slug, parent, attached=False, page_links=False, related=None):
         stats=' · '.join(stats), numbers='<i></i>'.join(stats), down=icon('down'), check=icon('check'),
         first=chapters[0]['first'], index=extra['index'], total=len(chapters), units=units, menu=menu,
         hint=f'<p class="hint">{hint}</p>' if hint else '', tools=tools,
-        sections=''.join(section(p,n,chapters,page_links) for n,p in enumerate(pages,2)))
+        sections=''.join(section(p,n,chapters,page_links,related) for n,p in enumerate(pages,2)))
 
 
 def build(args):
